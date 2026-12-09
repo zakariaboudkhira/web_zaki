@@ -38,6 +38,9 @@ body {
   filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
 }
 .img-btn {
+  position: relative;
+  width: 95px;
+  max-width: 32vw;
   background: transparent;
   border: none;
   outline: none;
@@ -60,20 +63,32 @@ body {
   background: transparent;
 }
 .btn-img {
-  width: 95px;
-  max-width: 32vw;
+  width: 100%;
   height: auto;
   display: block;
-  opacity: 1;
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
-  transition: opacity 0.35s ease, transform 0.3s ease, filter 0.35s ease;
+  transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
 }
-.img-btn:hover .btn-img {
-  transform: scale(1.04);
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.38));
+.btn-white {
+  position: relative;
+  opacity: 1;
+  z-index: 1;
 }
-.btn-img.fade {
+.btn-black {
+  position: absolute;
+  top: 0;
+  left: 0;
   opacity: 0;
+  z-index: 2;
+}
+.img-btn:hover .btn-white {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
+}
+.img-btn:hover .btn-black {
+  opacity: 1;
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
 }

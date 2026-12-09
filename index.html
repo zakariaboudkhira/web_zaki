@@ -10,27 +10,9 @@
   <main class="hero">
     <img src="logo.png" alt="ZAKI" class="main-logo" />
     <button type="button" class="img-btn" id="signBtn" aria-label="Sign In">
-      <img src="white.png" alt="" class="btn-img" id="btnImg" />
+      <img src="white.png" alt="Sign In" class="btn-img btn-white" />
+      <img src="black.png" alt="" aria-hidden="true" class="btn-img btn-black" />
     </button>
   </main>
-  <script>
-    const signBtn = document.getElementById("signBtn");
-    const btnImg = document.getElementById("btnImg");
-    let switchTimer = null;
-    function swapButtonImage(nextSrc) {
-      clearTimeout(switchTimer);
-      btnImg.classList.add("fade");
-      switchTimer = setTimeout(() => {
-        btnImg.src = nextSrc;
-        if (btnImg.complete) {
-          requestAnimationFrame(() => btnImg.classList.remove("fade"));
-        } else {
-          btnImg.onload = () => btnImg.classList.remove("fade");
-        }
-      }, 180);
-    }
-    signBtn.addEventListener("mouseenter", () => swapButtonImage("black.png"));
-    signBtn.addEventListener("mouseleave", () => swapButtonImage("white.png"));
-  </script>
 </body>
 </html>
