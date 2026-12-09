@@ -46,6 +46,8 @@ body {
   display: block;
   user-select: none;
   -webkit-user-drag: none;
+  transform: scale(1);
+  transition: transform 0.35s ease;
 }
 .img-btn:focus,
 .img-btn:focus-visible,
@@ -64,7 +66,7 @@ body {
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
-  transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+  transition: opacity 0.45s ease, filter 0.45s ease;
 }
 .btn-white {
   position: relative;
@@ -77,13 +79,14 @@ body {
   opacity: 0;
   z-index: 2;
 }
+.img-btn.tap-active {
+  transform: scale(1.08);
+}
 .img-btn.tap-active .btn-white {
   opacity: 0;
-  transform: scale(1.04);
 }
 .img-btn.tap-active .btn-black {
   opacity: 1;
-  transform: scale(1.04);
   filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
 }
 @media (hover: hover) and (pointer: fine) {
@@ -91,13 +94,17 @@ body {
     transform: translateY(-2px) scale(1.02);
     filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
   }
+  .img-btn:hover {
+    transform: scale(1.04);
+  }
+  .img-btn:hover:active {
+    transform: scale(1.08);
+  }
   .img-btn:hover .btn-white {
     opacity: 0;
-    transform: scale(1.04);
   }
   .img-btn:hover .btn-black {
     opacity: 1;
-    transform: scale(1.04);
     filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
   }
 }
