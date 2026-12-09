@@ -6,6 +6,126 @@
     <title>لوحتي المحلية</title>
     <style>
         body {
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التواصل وفتح حساب</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>بوابة التواصل وفتح الحساب</h1>
+      <p>اختر القسم المطلوب للتواصل المباشر أو إنشاء حساب جديد</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('contact', this)">التواصل معنا</button>
+      <button class="tab-btn" onclick="showTab('register', this)">فتح حساب جديد</button>
+    </div>
+
+    <!-- قسم التواصل -->
+    <section id="contact" class="card active">
+      <h2>نموذج التواصل</h2>
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="cName">الاسم الكامل</label>
+          <input type="text" id="cName" placeholder="اكتب اسمك هنا" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cEmail">البريد الإلكتروني</label>
+          <input type="email" id="cEmail" placeholder="name@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cSubject">الموضوع</label>
+          <input type="text" id="cSubject" placeholder="عنوان رسالتك" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cMsg">الرسالة</label>
+          <textarea id="cMsg" rows="4" placeholder="اكتب تفاصيل رسالتك..." required></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">إرسال الرسالة</button>
+        <div id="contactMsg" class="message-box"></div>
+      </form>
+    </section>
+
+    <!-- قسم فتح حساب -->
+    <section id="register" class="card">
+      <h2>فتح حساب جديد</h2>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="rUser">اسم المستخدم</label>
+          <input type="text" id="rUser" placeholder="اختر اسم مستخدم" required />
+        </div>
+
+        <div class="form-group">
+          <label for="rEmail">البريد الإلكتروني</label>
+          <input type="email" id="rEmail" placeholder="name@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="rPass">كلمة المرور</label>
+          <input type="password" id="rPass" minlength="6" placeholder="6 أحرف أو أكثر" required />
+        </div>
+
+        <div class="form-group">
+          <label for="rConfirm">تأكيد كلمة المرور</label>
+          <input type="password" id="rConfirm" minlength="6" placeholder="أعد إدخال كلمة المرور" required />
+        </div>
+
+        <button type="submit" class="submit-btn">إنشاء الحساب</button>
+        <div id="registerMsg" class="message-box"></div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const box = document.getElementById('contactMsg');
+      box.className = 'message-box success';
+      box.textContent = 'تم تجهيز رسالتك بنجاح! (واجهة تجريبية على GitHub Pages).';
+      this.reset();
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('rPass').value;
+      const p2 = document.getElementById('rConfirm').value;
+      const box = document.getElementById('registerMsg');
+
+      if (p1 !== p2) {
+        box.className = 'message-box success';
+        box.style.background = 'rgba(239, 68, 68, 0.15)';
+        box.style.borderColor = '#ef4444';
+        box.style.color = '#fca5a5';
+        box.textContent = 'كلمتا المرور غير متطابقتين.';
+        return;
+      }
+
+      box.style.background = '';
+      box.style.borderColor = '';
+      box.style.color = '';
+      box.className = 'message-box success';
+      box.textContent = 'تم التحقق من بيانات الحساب بنجاح!';
+      this.reset();
+    });
+  </script>
+</body>
+</html>
             font-family: Arial, sans-serif;
             background-color: #121212;
             color: #f5f5f5;
