@@ -39,17 +39,15 @@ body {
 }
 .img-btn {
   position: relative;
-  width: 95px;
-  max-width: 32vw;
+  width: 120px;
+  max-width: 36vw;
   background: transparent;
   border: none;
   outline: none;
   box-shadow: none;
   padding: 0;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -64,7 +62,8 @@ body {
 }
 .btn-img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
@@ -78,14 +77,13 @@ body {
 }
 .btn-black {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   opacity: 0;
   z-index: 2;
 }
 .img-btn:hover .btn-white {
+  opacity: 0;
   transform: scale(1.04);
-  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
 }
 .img-btn:hover .btn-black {
   opacity: 1;
