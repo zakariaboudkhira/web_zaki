@@ -16,18 +16,31 @@
   </main>
   <script>
     const signBtn = document.getElementById("signBtn");
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches || ("ontouchstart" in window);
     let tapTimer = null;
     function clearTapIfNotHovered() {
       if (!signBtn.matches(":hover")) {
         signBtn.classList.remove("tap-active");
       }
     }
+    signBtn.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch" || isTouchDevice) {
+        signBtn.classList.add("tap-active");
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          signBtn.classList.remove("tap-active");
+        }, 650);
+      }
+    });
     signBtn.addEventListener("click", () => {
-      signBtn.classList.add("tap-active");
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => {
-        clearTapIfNotHovered();
-      }, 650);
+      if (isTouchDevice) {
+        signBtn.classList.add("tap-active");
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          signBtn.classList.remove("tap-active");
+          signBtn.blur();
+        }, 650);
+      }
     });
     signBtn.addEventListener("mouseleave", () => {
       clearTimeout(tapTimer);
