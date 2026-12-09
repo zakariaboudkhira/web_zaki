@@ -2,11 +2,9 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: system-ui, -apple-system, sans-serif;
 }
 body {
   background-color: #000000;
-  color: #ffffff;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -19,58 +17,45 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 44px;
-  text-align: center;
+  gap: 46px;
 }
 .main-logo {
-  width: 245px;
-  max-width: 72vw;
+  width: 260px;
+  max-width: 75vw;
   height: auto;
   display: block;
-  object-fit: contain;
+  mix-blend-mode: screen;
   animation: logoFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
 }
 .main-logo:hover {
   transform: scale(1.04);
-  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.22));
+  filter: brightness(1.08);
 }
-.signin-btn {
+.img-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 20px;
-  border-radius: 999px;
-  border: 1px solid #333333;
-  background-color: #0d0d0d;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  cursor: pointer;
   animation: btnRiseUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.signin-btn:hover {
-  background-color: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.18);
+.img-btn:hover {
+  transform: translateY(-2px) scale(1.04);
 }
-.signin-btn:active {
-  transform: translateY(0) scale(0.97);
+.img-btn:active {
+  transform: translateY(1px) scale(0.97);
 }
-.btn-icon {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  object-fit: cover;
-  transition: transform 0.4s ease, opacity 0.35s ease;
-}
-.signin-btn:hover .btn-icon {
-  transform: scale(1.1);
+.btn-img {
+  width: 130px;
+  max-width: 45vw;
+  height: auto;
+  display: block;
+  mix-blend-mode: screen;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
 @keyframes logoFadeIn {
   from { opacity: 0; transform: scale(0.92) translateY(-10px); }

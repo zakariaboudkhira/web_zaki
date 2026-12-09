@@ -8,28 +8,27 @@
 </head>
 <body>
   <main class="hero">
-    <img src="logo.jpg" alt="ZAKI Logo" class="main-logo" />
-    <button type="button" class="signin-btn" id="signInBtn">
-      <img src="white.jpg" alt="" class="btn-icon" id="btnImg" />
-      <span>Sign In</span>
+    <img src="logo.jpg" alt="ZAKI" class="main-logo" />
+    <button type="button" class="img-btn" id="signBtn" aria-label="Sign In">
+      <img src="white.jpg" alt="" class="btn-img" id="btnImg" />
     </button>
   </main>
   <script>
-    const signInBtn = document.getElementById("signInBtn");
+    const signBtn = document.getElementById("signBtn");
     const btnImg = document.getElementById("btnImg");
-    signInBtn.addEventListener("mouseenter", () => {
-      btnImg.style.opacity = "0.25";
+    signBtn.addEventListener("mouseenter", () => {
+      btnImg.style.opacity = "0.2";
       setTimeout(() => {
         btnImg.src = "black.jpg";
         btnImg.style.opacity = "1";
-      }, 150);
+      }, 160);
     });
-    signInBtn.addEventListener("mouseleave", () => {
-      btnImg.style.opacity = "0.25";
+    signBtn.addEventListener("mouseleave", () => {
+      btnImg.style.opacity = "0.2";
       setTimeout(() => {
         btnImg.src = "white.jpg";
         btnImg.style.opacity = "1";
-      }, 150);
+      }, 160);
     });
   </script>
 </body>
