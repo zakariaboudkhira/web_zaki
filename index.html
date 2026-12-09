@@ -16,20 +16,18 @@
   <script>
     const signBtn = document.getElementById("signBtn");
     const btnImg = document.getElementById("btnImg");
-    signBtn.addEventListener("mouseenter", () => {
-      btnImg.style.opacity = "0.2";
-      setTimeout(() => {
-        btnImg.src = "black.jpg";
-        btnImg.style.opacity = "1";
-      }, 160);
-    });
-    signBtn.addEventListener("mouseleave", () => {
-      btnImg.style.opacity = "0.2";
-      setTimeout(() => {
-        btnImg.src = "white.jpg";
-        btnImg.style.opacity = "1";
-      }, 160);
-    });
+    let switchTimer = null;
+    function swapButtonImage(nextSrc) {
+      clearTimeout(switchTimer);
+      btnImg.classList.add("fade");
+      switchTimer = setTimeout(() => {
+        btnImg.src = nextSrc;
+        btnImg.onload = () => btnImg.classList.remove("fade");
+        if (btnImg.complete) btnImg.classList.remove("fade");
+      }, 180);
+    }
+    signBtn.addEventListener("mouseenter", () => swapButtonImage("black.jpg"));
+    signBtn.addEventListener("mouseleave", () => swapButtonImage("white.jpg"));
   </script>
 </body>
 </html>

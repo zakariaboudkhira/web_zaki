@@ -17,20 +17,13 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 46px;
+  gap: 36px;
 }
 .main-logo {
-  width: 260px;
-  max-width: 75vw;
+  width: 240px;
+  max-width: 70vw;
   height: auto;
   display: block;
-  mix-blend-mode: screen;
-  animation: logoFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
-}
-.main-logo:hover {
-  transform: scale(1.04);
-  filter: brightness(1.08);
 }
 .img-btn {
   background: transparent;
@@ -40,28 +33,15 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  animation: btnRiseUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.img-btn:hover {
-  transform: translateY(-2px) scale(1.04);
-}
-.img-btn:active {
-  transform: translateY(1px) scale(0.97);
 }
 .btn-img {
-  width: 130px;
-  max-width: 45vw;
+  width: 95px;
+  max-width: 32vw;
   height: auto;
   display: block;
-  mix-blend-mode: screen;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  opacity: 1;
+  transition: opacity 0.35s ease;
 }
-@keyframes logoFadeIn {
-  from { opacity: 0; transform: scale(0.92) translateY(-10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-@keyframes btnRiseUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+.btn-img.fade {
+  opacity: 0;
 }
