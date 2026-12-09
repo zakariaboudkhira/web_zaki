@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحتي المحلية</title>
-    <style>
-        body {
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>التواصل وفتح حساب</title>
@@ -124,75 +116,5 @@
       this.reset();
     });
   </script>
-</body>
-</html>
-            font-family: Arial, sans-serif;
-            background-color: #121212;
-            color: #f5f5f5;
-            margin: 0;
-            padding: 40px;
-            line-height: 1.7;
-        }
-        .container {
-            max-width: 750px;
-            margin: auto;
-            background-color: #1e1e1e;
-            padding: 25px;
-            border-radius: 10px;
-            border: 1px solid #333;
-        }
-        h1 {
-            color: #4ea8de;
-            margin-top: 0;
-        }
-        .card {
-            background-color: #272727;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
-        button {
-            background-color: #4ea8de;
-            color: #121212;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-        button:hover {
-            background-color: #64b5f6;
-        }
-        #message {
-            margin-top: 12px;
-            color: #80ed99;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="container">
-        <h1>مرحباً بك في موقعك المحلي</h1>
-        <p>هذا الموقع يعمل مباشرة من حاسوبك دون الحاجة إلى اتصال بالإنترنت.</p>
-
-        <div class="card">
-            <h2>قسم المهام السريعة</h2>
-            <p>جرّب الضغط على الزر بالأسفل لاختبار التفاعل الفوري:</p>
-            <button id="testBtn">اضغط هنا</button>
-            <div id="message"></div>
-        </div>
-    </div>
-
-    <script>
-        const btn = document.getElementById("testBtn");
-        const msg = document.getElementById("message");
-
-        btn.addEventListener("click", () => {
-            msg.textContent = "ممتاز! الصفحة تعمل بنجاح بدون إنترنت.";
-        });
-    </script>
-
 </body>
 </html>
