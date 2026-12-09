@@ -2,15 +2,19 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  overflow: hidden;
 }
 body {
-  background-color: #000000;
-  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  overflow: hidden;
 }
 .hero {
   display: flex;
@@ -24,15 +28,36 @@ body {
   max-width: 70vw;
   height: auto;
   display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.28));
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+.main-logo:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
 }
 .img-btn {
   background: transparent;
   border: none;
+  outline: none;
+  box-shadow: none;
   padding: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.img-btn:focus,
+.img-btn:focus-visible,
+.img-btn:active,
+.img-btn:hover {
+  outline: none;
+  box-shadow: none;
+  border: none;
+  background: transparent;
 }
 .btn-img {
   width: 95px;
@@ -40,7 +65,14 @@ body {
   height: auto;
   display: block;
   opacity: 1;
-  transition: opacity 0.35s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
+  transition: opacity 0.35s ease, transform 0.3s ease, filter 0.35s ease;
+}
+.img-btn:hover .btn-img {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.38));
 }
 .btn-img.fade {
   opacity: 0;
