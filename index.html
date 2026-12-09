@@ -14,5 +14,25 @@
       <img src="black.png" alt="" aria-hidden="true" class="btn-img btn-black" />
     </button>
   </main>
+  <script>
+    const signBtn = document.getElementById("signBtn");
+    let tapTimer = null;
+    function clearTapIfNotHovered() {
+      if (!signBtn.matches(":hover")) {
+        signBtn.classList.remove("tap-active");
+      }
+    }
+    signBtn.addEventListener("click", () => {
+      signBtn.classList.add("tap-active");
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        clearTapIfNotHovered();
+      }, 650);
+    });
+    signBtn.addEventListener("mouseleave", () => {
+      clearTimeout(tapTimer);
+      signBtn.classList.remove("tap-active");
+    });
+  </script>
 </body>
 </html>
