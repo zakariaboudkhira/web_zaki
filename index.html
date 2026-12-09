@@ -3,63 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZAKI | Sign Up</title>
+  <title>ZAKI</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="signup-box">
-    <div class="logo-wrap">
-      <img src="logo.jpg" alt="ZAKI Logo" class="site-logo" />
-    </div>
-
-    <form id="signUpForm">
-      <div class="form-group">
-        <input type="text" id="username" placeholder="Username" required />
-      </div>
-
-      <div class="form-group">
-        <input type="email" id="email" placeholder="Email" required />
-      </div>
-
-      <div class="form-group">
-        <input type="password" id="password" minlength="6" placeholder="Password" required />
-      </div>
-
-      <button type="submit" class="signup-btn" id="signUpBtn">
-        <img src="white.jpg" alt="Sign Up" class="btn-thumb" id="btnImg" />
-        <span>Sign Up</span>
-      </button>
-
-      <p class="status-msg" id="statusMsg"></p>
-    </form>
+  <main class="hero">
+    <img src="logo.jpg" alt="ZAKI Logo" class="main-logo" />
+    <button type="button" class="signin-btn" id="signInBtn">
+      <img src="white.jpg" alt="" class="btn-icon" id="btnImg" />
+      <span>Sign In</span>
+    </button>
   </main>
-
   <script>
-    const btn = document.getElementById('signUpBtn');
-    const btnImg = document.getElementById('btnImg');
-    const statusMsg = document.getElementById('statusMsg');
-
-    btn.addEventListener('mouseenter', () => {
-      btnImg.style.opacity = '0.35';
+    const signInBtn = document.getElementById("signInBtn");
+    const btnImg = document.getElementById("btnImg");
+    signInBtn.addEventListener("mouseenter", () => {
+      btnImg.style.opacity = "0.25";
       setTimeout(() => {
-        btnImg.src = 'black.jpg';
-        btnImg.style.opacity = '1';
+        btnImg.src = "black.jpg";
+        btnImg.style.opacity = "1";
       }, 150);
     });
-
-    btn.addEventListener('mouseleave', () => {
-      btnImg.style.opacity = '0.35';
+    signInBtn.addEventListener("mouseleave", () => {
+      btnImg.style.opacity = "0.25";
       setTimeout(() => {
-        btnImg.src = 'white.jpg';
-        btnImg.style.opacity = '1';
+        btnImg.src = "white.jpg";
+        btnImg.style.opacity = "1";
       }, 150);
-    });
-
-    document.getElementById('signUpForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      statusMsg.textContent = 'Account details ready.';
-      statusMsg.classList.add('show');
-      this.reset();
     });
   </script>
 </body>

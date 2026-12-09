@@ -4,7 +4,6 @@
   padding: 0;
   font-family: system-ui, -apple-system, sans-serif;
 }
-
 body {
   background-color: #000000;
   color: #ffffff;
@@ -12,138 +11,72 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 24px;
+  overflow: hidden;
 }
-
-.signup-box {
-  width: 100%;
-  max-width: 440px;
-  background: #0a0a0a;
-  border: 1px solid #222222;
-  border-radius: 18px;
-  padding: 28px 24px;
-  animation: smoothAppear 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.logo-wrap {
-  text-align: center;
-  margin-bottom: 22px;
-}
-
-.site-logo {
-  width: 112px;
-  height: 112px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid #333333;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease;
-}
-
-.site-logo:hover {
-  transform: scale(1.06);
-  border-color: #ffffff;
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.16);
-}
-
-.form-group {
-  margin-bottom: 15px;
-}
-
-input {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid #262626;
-  background: #050505;
-  color: #ffffff;
-  font-size: 0.98rem;
-  transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
-}
-
-input::placeholder {
-  color: #737373;
-}
-
-input:focus {
-  outline: none;
-  background: #0e0e0e;
-  border-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
-}
-
-/* زر Sign Up بالشكل الجديد مع انتقال انسيابي بين white.jpg و black.jpg */
-.signup-btn {
-  width: 68%;
-  margin: 24px auto 0;
-  padding: 10px 14px;
-  border-radius: 999px;
-  border: 1px solid #3a3a3a;
-  background: #111111;
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  cursor: pointer;
+.hero {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  transition:
-    background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 44px;
+  text-align: center;
 }
-
-.signup-btn:hover {
-  background: #ffffff;
+.main-logo {
+  width: 245px;
+  max-width: 72vw;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  animation: logoFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+.main-logo:hover {
+  transform: scale(1.04);
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.22));
+}
+.signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid #333333;
+  background-color: #0d0d0d;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  animation: btnRiseUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.signin-btn:hover {
+  background-color: #ffffff;
   color: #000000;
   border-color: #ffffff;
-  transform: translateY(3px) scale(1.02);
-  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.18);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.18);
 }
-
-.signup-btn:active {
-  transform: translateY(4px) scale(0.98);
+.signin-btn:active {
+  transform: translateY(0) scale(0.97);
 }
-
-.btn-thumb {
-  width: 24px;
-  height: 24px;
+.btn-icon {
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  transition: transform 0.4s ease, opacity 0.35s ease;
 }
-
-.signup-btn:hover .btn-thumb {
-  transform: scale(1.12);
+.signin-btn:hover .btn-icon {
+  transform: scale(1.1);
 }
-
-.status-msg {
-  margin-top: 14px;
-  text-align: center;
-  font-size: 0.9rem;
-  color: #d4d4d4;
-  min-height: 22px;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
+@keyframes logoFadeIn {
+  from { opacity: 0; transform: scale(0.92) translateY(-10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
-
-.status-msg.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@keyframes smoothAppear {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes btnRiseUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
