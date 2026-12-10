@@ -36,19 +36,28 @@ body {
   pointer-events: none;
 }
 
-.loader-ring {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-top-color: #ffffff;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
-  animation: spinLoader 0.85s linear infinite;
+.loader-img {
+  width: 120px;
+  max-width: 34vw;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: pulseGlow 1.6s ease-in-out infinite;
 }
 
-@keyframes spinLoader {
-  to {
-    transform: rotate(360deg);
+@keyframes pulseGlow {
+  0% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.12));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.72));
+  }
+  100% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.12));
   }
 }
 
@@ -57,14 +66,15 @@ body {
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 2px;
   width: fit-content;
   max-width: 92vw;
-  transform: translateY(-20px);
+  transform: translateY(-18px);
 }
 
 .main-logo {
   align-self: center;
+  margin-bottom: 14px;
   width: 240px;
   max-width: 70vw;
   height: auto;
@@ -126,22 +136,24 @@ body {
 .lang-btn {
   position: relative;
   align-self: flex-start;
-  margin-left: 8px;
-  width: 136px;
-  height: 56px;
+  margin-left: 0;
+  margin-top: 2px;
+  width: 172px;
+  height: 72px;
   background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   outline: none;
   user-select: none;
 }
 
 .lang-img {
   position: absolute;
+  left: 0;
   max-width: 100%;
   max-height: 100%;
   width: auto;

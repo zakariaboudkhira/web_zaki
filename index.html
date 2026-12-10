@@ -4,42 +4,83 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZAKI</title>
-  <link rel="preload" as="image" href="logo.png?v=6" />
-  <link rel="preload" as="image" href="message.png?v=6" />
-  <link rel="preload" as="image" href="messar.png?v=6" />
-  <link rel="preload" as="image" href="en.png?v=6" />
-  <link rel="preload" as="image" href="ar.png?v=6" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="preload" as="image" href="loading.png?v=7" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=7" />
+  <link rel="preload" as="image" href="message.png?v=7" />
+  <link rel="preload" as="image" href="messar.png?v=7" />
+  <link rel="preload" as="image" href="en.png?v=7" />
+  <link rel="preload" as="image" href="ar.png?v=7" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
-    <div class="loader-ring"></div>
+    <img
+      src="loading.png?v=7"
+      alt=""
+      class="loader-img"
+      id="loaderImg"
+      fetchpriority="high"
+      decoding="sync"
+    />
   </div>
 
   <main class="hero">
-    <img src="logo.png?v=6" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+    <img src="logo.png?v=7" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
     <div class="message-stage" id="messageStage">
-      <img src="message.png?v=6" alt="Message EN" class="message-img is-active" id="msgEn" decoding="async" />
-      <img src="messar.png?v=6" alt="Message AR" class="message-img" id="msgAr" decoding="async" />
+      <img src="message.png?v=7" alt="Message EN" class="message-img is-active" id="msgEn" decoding="async" />
+      <img src="messar.png?v=7" alt="Message AR" class="message-img" id="msgAr" decoding="async" />
     </div>
 
     <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-      <img src="en.png?v=6" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-      <img src="ar.png?v=6" alt="AR" class="lang-img" id="langAr" decoding="async" />
+      <img src="en.png?v=7" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+      <img src="ar.png?v=7" alt="AR" class="lang-img" id="langAr" decoding="async" />
     </button>
   </main>
 
   <script>
     const loader = document.getElementById("loader");
+    const loaderImg = document.getElementById("loaderImg");
     const startTime = Date.now();
-    let loaderDone = false;
+    let loaderClosed = false;
 
-    function closeLoader() {
-      if (!loader || loaderDone) return;
-      loaderDone = true;
+    const contentImages = [
+      document.getElementById("logoImg"),
+      document.getElementById("msgEn"),
+      document.getElementById("msgAr"),
+      document.getElementById("langEn"),
+      document.getElementById("langAr")
+    ].filter(Boolean);
+
+    function waitSingleImage(img) {
+      return new Promise((resolve) => {
+        if (img.complete && img.naturalWidth > 0) {
+          if (typeof img.decode === "function") {
+            img.decode().then(resolve).catch(resolve);
+          } else {
+            resolve();
+          }
+          return;
+        }
+        const onDone = () => {
+          img.removeEventListener("load", onDone);
+          img.removeEventListener("error", onDone);
+          if (typeof img.decode === "function" && img.naturalWidth > 0) {
+            img.decode().then(resolve).catch(resolve);
+          } else {
+            resolve();
+          }
+        };
+        img.addEventListener("load", onDone, { once: true });
+        img.addEventListener("error", onDone, { once: true });
+      });
+    }
+
+    function finishLoader() {
+      if (!loader || loaderClosed) return;
+      loaderClosed = true;
       const elapsed = Date.now() - startTime;
-      const waitTime = Math.max(0, 450 - elapsed);
+      const minShow = Math.max(0, 500 - elapsed);
       setTimeout(() => {
         loader.classList.add("hidden");
         setTimeout(() => {
@@ -47,11 +88,19 @@
             loader.remove();
           }
         }, 500);
-      }, waitTime);
+      }, minShow);
     }
 
-    window.addEventListener("load", closeLoader);
-    setTimeout(closeLoader, 2500);
+    const allContentReady = Promise.all(contentImages.map(waitSingleImage));
+    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 12000));
+
+    if (loaderImg) {
+      waitSingleImage(loaderImg).then(() => {
+        Promise.race([allContentReady, safetyTimeout]).then(finishLoader);
+      });
+    } else {
+      Promise.race([allContentReady, safetyTimeout]).then(finishLoader);
+    }
 
     const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
