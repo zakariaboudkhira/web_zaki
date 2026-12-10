@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZAKI</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
@@ -12,55 +12,32 @@
   </div>
 
   <main class="hero">
-    <h1 class="brand-title">ZAKI</h1>
-
-    <div class="message-box" id="messageBox">
-      <div class="mouse-glow" id="mouseGlow" aria-hidden="true"></div>
-      <img src="message.png" alt="Intro Message" class="message-img" />
-    </div>
+    <img src="logo.png?v=3" alt="ZAKI" class="main-logo" />
+    <img src="message.png?v=3" alt="Message" class="message-img" />
   </main>
 
   <script>
-    // Preloader fade-out controller
     const loader = document.getElementById("loader");
     const startTime = Date.now();
-    let loaderHidden = false;
+    let loaderDone = false;
 
-    function hideLoader() {
-      if (!loader || loaderHidden) return;
-      loaderHidden = true;
+    function closeLoader() {
+      if (!loader || loaderDone) return;
+      loaderDone = true;
       const elapsed = Date.now() - startTime;
-      const delay = Math.max(0, 450 - elapsed);
+      const waitTime = Math.max(0, 450 - elapsed);
       setTimeout(() => {
         loader.classList.add("hidden");
         setTimeout(() => {
-          if (loader && loader.parentNode) loader.remove();
+          if (loader && loader.parentNode) {
+            loader.remove();
+          }
         }, 500);
-      }, delay);
+      }, waitTime);
     }
 
-    window.addEventListener("load", hideLoader);
-    setTimeout(hideLoader, 2500);
-
-    // Desktop-only cursor glow behind message.png
-    const messageBox = document.getElementById("messageBox");
-    const mouseGlow = document.getElementById("mouseGlow");
-    const isDesktopPointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-    if (isDesktopPointer && messageBox && mouseGlow) {
-      messageBox.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse") return;
-        const rect = messageBox.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        mouseGlow.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-        mouseGlow.classList.add("active");
-      });
-
-      messageBox.addEventListener("pointerleave", () => {
-        mouseGlow.classList.remove("active");
-      });
-    }
+    window.addEventListener("load", closeLoader);
+    setTimeout(closeLoader, 2500);
   </script>
 </body>
 </html>

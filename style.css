@@ -9,8 +9,6 @@ html, body {
   width: 100%;
   height: 100%;
   background-color: #000000;
-  color: #ffffff;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
 }
 
@@ -21,7 +19,6 @@ body {
   padding: 24px;
 }
 
-/* Preloader styles */
 .loader-overlay {
   position: fixed;
   inset: 0;
@@ -55,7 +52,6 @@ body {
   }
 }
 
-/* Hero and brand title */
 .hero {
   display: flex;
   flex-direction: column;
@@ -66,53 +62,18 @@ body {
   max-width: 720px;
 }
 
-.brand-title {
-  font-size: clamp(2.6rem, 7vw, 4.2rem);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  padding-inline-start: 0.24em;
-  color: #ffffff;
+.main-logo {
+  width: 240px;
+  max-width: 70vw;
+  height: auto;
+  display: block;
   user-select: none;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
-  transition: transform 0.35s ease, text-shadow 0.35s ease;
-}
-
-/* Message container and cursor glow */
-.message-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  border-radius: 16px;
-  overflow: hidden;
-  isolation: isolate;
-  max-width: 100%;
-}
-
-.mouse-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 72%);
-  filter: blur(6px);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 0;
-  will-change: transform, opacity;
-  transition: opacity 0.28s ease;
-}
-
-.mouse-glow.active {
-  opacity: 1;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.28));
+  transition: transform 0.35s ease, filter 0.35s ease;
 }
 
 .message-img {
-  position: relative;
-  z-index: 1;
   max-width: 100%;
   width: auto;
   height: auto;
@@ -125,8 +86,8 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .brand-title:hover {
-    transform: translateY(-2px);
-    text-shadow: 0 0 26px rgba(255, 255, 255, 0.42);
+  .main-logo:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
   }
 }
