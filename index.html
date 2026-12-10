@@ -3,23 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>ZAKI</title>
-  <link rel="preload" as="image" href="loading.png?v=8" fetchpriority="high" />
-  <link rel="preload" as="image" href="logo.png?v=8" />
-  <link rel="preload" as="image" href="message.png?v=8" />
-  <link rel="preload" as="image" href="messar.png?v=8" />
-  <link rel="preload" as="image" href="continue.png?v=8" />
-  <link rel="preload" as="image" href="continueS.png?v=8" />
-  <link rel="preload" as="image" href="signmesen.png?v=8" />
-  <link rel="preload" as="image" href="signmesar.png?v=8" />
-  <link rel="preload" as="image" href="en.png?v=8" />
-  <link rel="preload" as="image" href="ar.png?v=8" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="zaki.jpg" />
+  <link rel="preload" as="image" href="loading.png?v=9" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=9" />
+  <link rel="preload" as="image" href="continue.png?v=9" />
+  <link rel="preload" as="image" href="continueS.png?v=9" />
+  <link rel="preload" as="image" href="signmesen.png?v=9" />
+  <link rel="preload" as="image" href="signmesar.png?v=9" />
+  <link rel="preload" as="image" href="en.png?v=9" />
+  <link rel="preload" as="image" href="ar.png?v=9" />
+  <link rel="preload" as="image" href="downloadwhite.png?v=9" />
+  <link rel="preload" as="image" href="dowloadblack.png?v=9" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
     <img
-      src="loading.png?v=8"
+      draggable="false"
+      src="loading.png?v=9"
       alt=""
       class="loader-img"
       id="loaderImg"
@@ -28,28 +35,44 @@
     />
   </div>
 
+  <button type="button" class="install-app-btn" id="installAppBtn" hidden>Install</button>
+
   <main class="hero" id="heroView">
-    <img draggable="false" src="logo.png?v=8" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+    <img draggable="false" src="logo.png?v=9" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
     <div class="message-stage is-active" id="introStage">
-      <img draggable="false" src="message.png?v=8" alt="Message EN" class="message-img is-active" id="msgIntroEn" decoding="async" />
-      <img draggable="false" src="messar.png?v=8" alt="Message AR" class="message-img" id="msgIntroAr" decoding="async" />
+      <div class="welcome-card" id="welcomeCard">
+        <div class="welcome-text is-active" id="msgIntroEn" dir="ltr" lang="en">
+          <p class="welcome-lead">Welcome to zaki.</p>
+          <p>We are building a new space to connect and share moments your way.</p>
+          <p>The platform is still in development, and we are glad to have you with us from the start.</p>
+        </div>
+        <div class="welcome-text" id="msgIntroAr" dir="rtl" lang="ar">
+          <p class="welcome-lead">مرحباً بك في zaki.</p>
+          <p>نحن نبني مساحة جديدة للتواصل ومشاركة اللحظات بطريقتك الخاصة.</p>
+          <p>المنصة لا تزال في مرحلة التطوير، ويسعدنا وجودك معنا منذ البداية.</p>
+        </div>
+      </div>
     </div>
 
     <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
-      <img draggable="false" src="signmesen.png?v=8" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
-      <img draggable="false" src="signmesar.png?v=8" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
+      <img draggable="false" src="signmesen.png?v=9" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
+      <img draggable="false" src="signmesar.png?v=9" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
+      <button type="button" class="download-android-btn" id="downloadAndroidBtn" aria-label="Download for Android">
+        <img draggable="false" src="downloadwhite.png?v=9" alt="Download for Android" class="dl-img is-active" id="dlWhite" decoding="async" />
+        <img draggable="false" src="dowloadblack.png?v=9" alt="Downloading for Android" class="dl-img" id="dlBlack" decoding="async" />
+      </button>
     </div>
 
     <div class="controls-row">
       <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-        <img draggable="false" src="en.png?v=8" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-        <img draggable="false" src="ar.png?v=8" alt="AR" class="lang-img" id="langAr" decoding="async" />
+        <img draggable="false" src="en.png?v=9" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img draggable="false" src="ar.png?v=9" alt="AR" class="lang-img" id="langAr" decoding="async" />
       </button>
 
       <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
-        <img draggable="false" src="continue.png?v=8" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
-        <img draggable="false" src="continueS.png?v=8" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+        <img draggable="false" src="continue.png?v=9" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img draggable="false" src="continueS.png?v=9" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
       </button>
     </div>
   </main>
@@ -171,6 +194,8 @@
     let isSignInScreen = false;
 
     function syncActiveMessages() {
+      document.documentElement.lang = isArabic ? "ar" : "en";
+      document.documentElement.dir = isArabic ? "rtl" : "ltr";
       if (isArabic) {
         msgIntroEn.classList.remove("is-active");
         msgIntroAr.classList.add("is-active");
@@ -247,13 +272,85 @@
         }, 550);
       });
     }
-  
+
+    const downloadAndroidBtn = document.getElementById("downloadAndroidBtn");
+    const dlWhite = document.getElementById("dlWhite");
+    const dlBlack = document.getElementById("dlBlack");
+    attachTouchPulse(downloadAndroidBtn);
+
+    if (downloadAndroidBtn) {
+      downloadAndroidBtn.addEventListener("click", () => {
+        if (dlWhite && dlBlack) {
+          dlWhite.classList.remove("is-active");
+          dlBlack.classList.add("is-active");
+        }
+        const apkUrl = "zaki-android.apk";
+        const link = document.createElement("a");
+        link.href = apkUrl;
+        link.setAttribute("download", "zaki-android.apk");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => {
+          if (dlBlack && dlWhite) {
+            dlBlack.classList.remove("is-active");
+            dlWhite.classList.add("is-active");
+          }
+        }, 900);
+      });
+    }
+
+    const installAppBtn = document.getElementById("installAppBtn");
+    let deferredInstallPrompt = null;
+
+    function isAppInstalled() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    if (installAppBtn && isAppInstalled()) {
+      installAppBtn.hidden = true;
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn && !isAppInstalled()) {
+        installAppBtn.hidden = false;
+      }
+    });
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          installAppBtn.hidden = true;
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) {
+        installAppBtn.hidden = true;
+      }
+    });
+
     document.addEventListener("contextmenu", (e) => {
       e.preventDefault();
     });
     document.addEventListener("dragstart", (e) => {
       e.preventDefault();
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
