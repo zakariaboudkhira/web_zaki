@@ -191,9 +191,9 @@ body {
 
 .continue-btn {
   position: relative;
-  width: 220px;
-  height: 88px;
-  transform: translateY(-10px);
+  width: 225px;
+  height: 90px;
+  transform: translateY(-14px);
   background: transparent;
   border: none;
   padding: 0;
@@ -254,7 +254,6 @@ body {
     filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.62));
   }
 }
-
 /* DESKTOP_LAYOUT_START */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   body {
@@ -325,9 +324,9 @@ body {
   }
 
   .continue-btn {
-    width: 265px;
-    height: 102px;
-    transform: translateY(-14px);
+    width: 270px;
+    height: 106px;
+    transform: translateY(-18px);
     background: transparent;
     border: none;
     box-shadow: none;
