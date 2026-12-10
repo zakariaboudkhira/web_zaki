@@ -4,18 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZAKI</title>
-  <link rel="preload" as="image" href="loading.png?v=7" fetchpriority="high" />
-  <link rel="preload" as="image" href="logo.png?v=7" />
-  <link rel="preload" as="image" href="message.png?v=7" />
-  <link rel="preload" as="image" href="messar.png?v=7" />
-  <link rel="preload" as="image" href="en.png?v=7" />
-  <link rel="preload" as="image" href="ar.png?v=7" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="preload" as="image" href="loading.png?v=8" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=8" />
+  <link rel="preload" as="image" href="message.png?v=8" />
+  <link rel="preload" as="image" href="messar.png?v=8" />
+  <link rel="preload" as="image" href="continue.png?v=8" />
+  <link rel="preload" as="image" href="continueS.png?v=8" />
+  <link rel="preload" as="image" href="signmesen.png?v=8" />
+  <link rel="preload" as="image" href="signmesar.png?v=8" />
+  <link rel="preload" as="image" href="en.png?v=8" />
+  <link rel="preload" as="image" href="ar.png?v=8" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
     <img
-      src="loading.png?v=7"
+      src="loading.png?v=8"
       alt=""
       class="loader-img"
       id="loaderImg"
@@ -24,36 +28,47 @@
     />
   </div>
 
-  <main class="hero">
-    <img src="logo.png?v=7" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+  <main class="hero" id="heroView">
+    <img src="logo.png?v=8" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
-    <div class="message-stage" id="messageStage">
-      <img src="message.png?v=7" alt="Message EN" class="message-img is-active" id="msgEn" decoding="async" />
-      <img src="messar.png?v=7" alt="Message AR" class="message-img" id="msgAr" decoding="async" />
+    <div class="message-stage is-active" id="introStage">
+      <img src="message.png?v=8" alt="Message EN" class="message-img is-active" id="msgIntroEn" decoding="async" />
+      <img src="messar.png?v=8" alt="Message AR" class="message-img" id="msgIntroAr" decoding="async" />
     </div>
 
-    <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-      <img src="en.png?v=7" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-      <img src="ar.png?v=7" alt="AR" class="lang-img" id="langAr" decoding="async" />
-    </button>
+    <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
+      <img src="signmesen.png?v=8" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
+      <img src="signmesar.png?v=8" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
+    </div>
+
+    <div class="controls-row">
+      <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
+        <img src="en.png?v=8" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img src="ar.png?v=8" alt="AR" class="lang-img" id="langAr" decoding="async" />
+      </button>
+
+      <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
+        <img src="continue.png?v=8" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img src="continueS.png?v=8" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+      </button>
+    </div>
   </main>
 
   <script>
     const loader = document.getElementById("loader");
     const loaderImg = document.getElementById("loaderImg");
     const startTime = Date.now();
-    let loaderClosed = false;
+    let initialLoaderClosed = false;
+    let loaderBusy = false;
 
-    const contentImages = [
-      document.getElementById("logoImg"),
-      document.getElementById("msgEn"),
-      document.getElementById("msgAr"),
-      document.getElementById("langEn"),
-      document.getElementById("langAr")
-    ].filter(Boolean);
+    const allTrackedImages = Array.from(document.querySelectorAll("img"));
 
     function waitSingleImage(img) {
       return new Promise((resolve) => {
+        if (!img) {
+          resolve();
+          return;
+        }
         if (img.complete && img.naturalWidth > 0) {
           if (typeof img.decode === "function") {
             img.decode().then(resolve).catch(resolve);
@@ -76,31 +91,42 @@
       });
     }
 
-    function finishLoader() {
-      if (!loader || loaderClosed) return;
-      loaderClosed = true;
+    function showLoaderOverlay() {
+      if (!loader) return Promise.resolve();
+      if (loader.parentNode !== document.body) {
+        document.body.appendChild(loader);
+      }
+      void loader.offsetWidth;
+      loader.classList.remove("hidden");
+      return new Promise((resolve) => setTimeout(resolve, 120));
+    }
+
+    function hideLoaderOverlay(minDurationMs) {
+      if (!loader) return Promise.resolve();
       const elapsed = Date.now() - startTime;
-      const minShow = Math.max(0, 500 - elapsed);
-      setTimeout(() => {
-        loader.classList.add("hidden");
+      const waitMs = Math.max(0, minDurationMs - elapsed);
+      return new Promise((resolve) => {
         setTimeout(() => {
-          if (loader && loader.parentNode) {
-            loader.remove();
-          }
-        }, 500);
-      }, minShow);
-    }
-
-    const allContentReady = Promise.all(contentImages.map(waitSingleImage));
-    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 12000));
-
-    if (loaderImg) {
-      waitSingleImage(loaderImg).then(() => {
-        Promise.race([allContentReady, safetyTimeout]).then(finishLoader);
+          loader.classList.add("hidden");
+          setTimeout(() => {
+            resolve();
+          }, 460);
+        }, waitMs);
       });
-    } else {
-      Promise.race([allContentReady, safetyTimeout]).then(finishLoader);
     }
+
+    const allContentReady = Promise.all(
+      allTrackedImages.filter((el) => el !== loaderImg).map(waitSingleImage)
+    );
+    const initialSafetyTimeout = new Promise((resolve) => setTimeout(resolve, 12000));
+
+    waitSingleImage(loaderImg).then(() => {
+      Promise.race([allContentReady, initialSafetyTimeout]).then(() => {
+        if (initialLoaderClosed) return;
+        initialLoaderClosed = true;
+        hideLoaderOverlay(500);
+      });
+    });
 
     const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -120,45 +146,105 @@
     }
 
     const logoImg = document.getElementById("logoImg");
-    const messageStage = document.getElementById("messageStage");
+    const introStage = document.getElementById("introStage");
+    const signinStage = document.getElementById("signinStage");
     const langBtn = document.getElementById("langBtn");
-    const msgEn = document.getElementById("msgEn");
-    const msgAr = document.getElementById("msgAr");
+    const continueBtn = document.getElementById("continueBtn");
+
+    const msgIntroEn = document.getElementById("msgIntroEn");
+    const msgIntroAr = document.getElementById("msgIntroAr");
+    const msgSignEn = document.getElementById("msgSignEn");
+    const msgSignAr = document.getElementById("msgSignAr");
     const langEn = document.getElementById("langEn");
     const langAr = document.getElementById("langAr");
+    const contDefault = document.getElementById("contDefault");
+    const contSelected = document.getElementById("contSelected");
 
     attachTouchPulse(logoImg);
-    attachTouchPulse(messageStage);
+    attachTouchPulse(introStage);
+    attachTouchPulse(signinStage);
     attachTouchPulse(langBtn);
+    attachTouchPulse(continueBtn);
 
     let isArabic = false;
-    let isSwitching = false;
+    let isSwitchingLang = false;
+    let isSignInScreen = false;
 
-    function applyLanguageState(toArabic) {
-      if (isSwitching) return;
-      isSwitching = true;
-
-      if (toArabic) {
-        msgEn.classList.remove("is-active");
-        msgAr.classList.add("is-active");
+    function syncActiveMessages() {
+      if (isArabic) {
+        msgIntroEn.classList.remove("is-active");
+        msgIntroAr.classList.add("is-active");
+        msgSignEn.classList.remove("is-active");
+        msgSignAr.classList.add("is-active");
         langEn.classList.remove("is-active");
         langAr.classList.add("is-active");
       } else {
-        msgAr.classList.remove("is-active");
-        msgEn.classList.add("is-active");
+        msgIntroAr.classList.remove("is-active");
+        msgIntroEn.classList.add("is-active");
+        msgSignAr.classList.remove("is-active");
+        msgSignEn.classList.add("is-active");
         langAr.classList.remove("is-active");
         langEn.classList.add("is-active");
       }
+    }
 
-      isArabic = toArabic;
+    function applyLanguageState(toArabic) {
+      if (isSwitchingLang) return;
+      isSwitchingLang = true;
+      isArabic = Boolean(toArabic);
+      syncActiveMessages();
       setTimeout(() => {
-        isSwitching = false;
+        isSwitchingLang = false;
       }, 360);
     }
 
     if (langBtn) {
       langBtn.addEventListener("click", () => {
         applyLanguageState(!isArabic);
+      });
+    }
+
+    function switchToSignInScreen() {
+      if (isSignInScreen) return;
+      isSignInScreen = true;
+      introStage.classList.remove("is-active");
+      signinStage.classList.add("is-active");
+      signinStage.setAttribute("aria-hidden", "false");
+      if (continueBtn) {
+        continueBtn.classList.add("is-hidden");
+        continueBtn.disabled = true;
+      }
+    }
+
+    if (continueBtn) {
+      continueBtn.addEventListener("click", async () => {
+        if (loaderBusy || isSignInScreen) return;
+        loaderBusy = true;
+        continueBtn.disabled = true;
+
+        contDefault.classList.remove("is-active");
+        contSelected.classList.add("is-active");
+
+        await new Promise((resolve) => setTimeout(resolve, 260));
+        await showLoaderOverlay();
+
+        const targetImages = isArabic
+          ? [logoImg, msgSignAr, langAr]
+          : [logoImg, msgSignEn, langEn];
+
+        await Promise.race([
+          Promise.all(targetImages.map(waitSingleImage)),
+          new Promise((resolve) => setTimeout(resolve, 8000))
+        ]);
+
+        switchToSignInScreen();
+
+        setTimeout(() => {
+          loader.classList.add("hidden");
+          setTimeout(() => {
+            loaderBusy = false;
+          }, 460);
+        }, 550);
       });
     }
   </script>
