@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ZAKI</title>
   <link rel="preload" as="image" href="loading.png?v=8" fetchpriority="high" />
   <link rel="preload" as="image" href="logo.png?v=8" />
@@ -29,27 +29,27 @@
   </div>
 
   <main class="hero" id="heroView">
-    <img src="logo.png?v=8" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+    <img draggable="false" src="logo.png?v=8" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
     <div class="message-stage is-active" id="introStage">
-      <img src="message.png?v=8" alt="Message EN" class="message-img is-active" id="msgIntroEn" decoding="async" />
-      <img src="messar.png?v=8" alt="Message AR" class="message-img" id="msgIntroAr" decoding="async" />
+      <img draggable="false" src="message.png?v=8" alt="Message EN" class="message-img is-active" id="msgIntroEn" decoding="async" />
+      <img draggable="false" src="messar.png?v=8" alt="Message AR" class="message-img" id="msgIntroAr" decoding="async" />
     </div>
 
     <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
-      <img src="signmesen.png?v=8" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
-      <img src="signmesar.png?v=8" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
+      <img draggable="false" src="signmesen.png?v=8" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
+      <img draggable="false" src="signmesar.png?v=8" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
     </div>
 
     <div class="controls-row">
       <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-        <img src="en.png?v=8" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-        <img src="ar.png?v=8" alt="AR" class="lang-img" id="langAr" decoding="async" />
+        <img draggable="false" src="en.png?v=8" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img draggable="false" src="ar.png?v=8" alt="AR" class="lang-img" id="langAr" decoding="async" />
       </button>
 
       <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
-        <img src="continue.png?v=8" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
-        <img src="continueS.png?v=8" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+        <img draggable="false" src="continue.png?v=8" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img draggable="false" src="continueS.png?v=8" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
       </button>
     </div>
   </main>
@@ -247,6 +247,13 @@
         }, 550);
       });
     }
+  
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+    });
+    document.addEventListener("dragstart", (e) => {
+      e.preventDefault();
+    });
   </script>
 </body>
 </html>
