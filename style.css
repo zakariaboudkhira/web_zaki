@@ -57,10 +57,10 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 20px;
+  gap: 18px;
   width: 100%;
   max-width: 720px;
-  transform: translateY(-28px);
+  transform: translateY(-24px);
 }
 
 .main-logo {
@@ -74,17 +74,83 @@ body {
   transition: transform 0.35s ease, filter 0.35s ease;
 }
 
+.main-logo.touch-lit {
+  transform: translateY(-2px) scale(1.02);
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
+}
+
+.message-stage {
+  position: relative;
+  width: 100%;
+  max-height: 46vh;
+  height: 46vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.35s ease;
+}
+
 .message-img {
+  position: absolute;
   max-width: 100%;
+  max-height: 100%;
   width: auto;
   height: auto;
-  max-height: 46vh;
   object-fit: contain;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
+  opacity: 0;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
-  transition: filter 0.35s ease;
+  transition: opacity 0.36s ease, filter 0.35s ease;
+  pointer-events: none;
+}
+
+.message-img.is-active {
+  opacity: 1;
+}
+
+.message-stage.touch-lit .message-img.is-active {
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.44));
+}
+
+.lang-btn {
+  position: relative;
+  width: 84px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  user-select: none;
+}
+
+.lang-img {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.16));
+  transition: opacity 0.32s ease, filter 0.3s ease;
+  pointer-events: none;
+}
+
+.lang-img.is-active {
+  opacity: 1;
+}
+
+.lang-btn.touch-lit .lang-img.is-active {
+  filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.52));
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -93,7 +159,11 @@ body {
     filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
   }
 
-  .message-img:hover {
+  .message-stage:hover .message-img.is-active {
     filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.44));
+  }
+
+  .lang-btn:hover .lang-img.is-active {
+    filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.52));
   }
 }

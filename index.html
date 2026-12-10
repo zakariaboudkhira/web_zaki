@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZAKI</title>
-  <link rel="preload" as="image" href="logo.png?v=4" />
-  <link rel="preload" as="image" href="message.png?v=4" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="preload" as="image" href="logo.png?v=5" />
+  <link rel="preload" as="image" href="message.png?v=5" />
+  <link rel="preload" as="image" href="messar.png?v=5" />
+  <link rel="preload" as="image" href="en.png?v=5" />
+  <link rel="preload" as="image" href="ar.png?v=5" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
@@ -14,8 +17,17 @@
   </div>
 
   <main class="hero">
-    <img src="logo.png?v=4" alt="ZAKI" class="main-logo" decoding="async" />
-    <img src="message.png?v=4" alt="Message" class="message-img" decoding="async" />
+    <img src="logo.png?v=5" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+
+    <div class="message-stage" id="messageStage">
+      <img src="message.png?v=5" alt="Message EN" class="message-img is-active" id="msgEn" decoding="async" />
+      <img src="messar.png?v=5" alt="Message AR" class="message-img" id="msgAr" decoding="async" />
+    </div>
+
+    <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
+      <img src="en.png?v=5" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+      <img src="ar.png?v=5" alt="AR" class="lang-img" id="langAr" decoding="async" />
+    </button>
   </main>
 
   <script>
@@ -40,6 +52,66 @@
 
     window.addEventListener("load", closeLoader);
     setTimeout(closeLoader, 2500);
+
+    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    function attachTouchPulse(el) {
+      if (!el) return;
+      let pulseTimer = null;
+      el.addEventListener("pointerup", (e) => {
+        if (hasFinePointer && e.pointerType === "mouse") return;
+        el.classList.remove("touch-lit");
+        void el.offsetWidth;
+        el.classList.add("touch-lit");
+        clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => {
+          el.classList.remove("touch-lit");
+        }, 260);
+      });
+    }
+
+    const logoImg = document.getElementById("logoImg");
+    const messageStage = document.getElementById("messageStage");
+    const langBtn = document.getElementById("langBtn");
+    const msgEn = document.getElementById("msgEn");
+    const msgAr = document.getElementById("msgAr");
+    const langEn = document.getElementById("langEn");
+    const langAr = document.getElementById("langAr");
+
+    attachTouchPulse(logoImg);
+    attachTouchPulse(messageStage);
+    attachTouchPulse(langBtn);
+
+    let isArabic = false;
+    let isSwitching = false;
+
+    function applyLanguageState(toArabic) {
+      if (isSwitching) return;
+      isSwitching = true;
+
+      if (toArabic) {
+        msgEn.classList.remove("is-active");
+        msgAr.classList.add("is-active");
+        langEn.classList.remove("is-active");
+        langAr.classList.add("is-active");
+      } else {
+        msgAr.classList.remove("is-active");
+        msgEn.classList.add("is-active");
+        langAr.classList.remove("is-active");
+        langEn.classList.add("is-active");
+      }
+
+      isArabic = toArabic;
+      setTimeout(() => {
+        isSwitching = false;
+      }, 360);
+    }
+
+    if (langBtn) {
+      langBtn.addEventListener("click", () => {
+        applyLanguageState(!isArabic);
+      });
+    }
   </script>
 </body>
 </html>
