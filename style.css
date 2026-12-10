@@ -16,7 +16,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 20px 24px 36px;
 }
 
 .loader-overlay {
@@ -56,10 +56,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 28px;
+  justify-content: flex-start;
+  gap: 20px;
   width: 100%;
   max-width: 720px;
+  transform: translateY(-28px);
 }
 
 .main-logo {
@@ -77,17 +78,22 @@ body {
   max-width: 100%;
   width: auto;
   height: auto;
-  max-height: 55vh;
+  max-height: 46vh;
   object-fit: contain;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
+  transition: filter 0.35s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .main-logo:hover {
     transform: translateY(-2px) scale(1.02);
     filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
+  }
+
+  .message-img:hover {
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.44));
   }
 }
