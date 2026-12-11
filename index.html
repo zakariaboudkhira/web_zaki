@@ -701,16 +701,19 @@
 
 
 
-<!-- ZAKI Stage 1: Refined Dark PWA & Install Flow -->
-<style id="zakiStage1RefinedStyle">
+
+
+<!-- ZAKI Account First + Logo + Lang + 3 Slides -->
+<style id="zakiAppFlowStyle">
   #googleSignBtn,
   #zakiLocalAuthPanel,
   #zakiOnboardingOverlay,
+  #zakiPwaOnboarding,
   #introStage {
     display: none !important;
   }
 
-  #zakiStage1Root {
+  #zakiFlowRoot {
     position: fixed;
     inset: 0;
     z-index: 950;
@@ -718,24 +721,22 @@
     flex-direction: column;
     justify-content: space-between;
     padding: 18px 18px 24px;
-    background: radial-gradient(circle at 50% 0%, #0e0e14 0%, #030304 72%);
+    background: radial-gradient(circle at 50% 0%, #0f0f16 0%, #030304 72%);
     color: #ffffff;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
     box-sizing: border-box;
     overflow-y: auto;
   }
 
-  #zakiStage1Root * {
+  #zakiFlowRoot * {
     box-sizing: border-box;
     font-family: inherit;
   }
 
-  /* شريط علوي ثابت لا يتغير مكانه عند تبديل اللغة */
-  .zs1-topbar {
-    position: relative;
+  .zf-topbar {
     width: 100%;
     max-width: 480px;
-    min-height: 44px;
+    min-height: 42px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -743,151 +744,200 @@
     direction: ltr;
   }
 
-  .zs1-lang-btn {
-    min-width: 52px;
+  .zf-lang-btn {
+    min-width: 54px;
     height: 38px;
-    padding: 0 12px;
+    padding: 0 13px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.06);
     color: #ffffff;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-weight: 700;
-    letter-spacing: 0.5px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease;
   }
 
-  .zs1-lang-btn.is-animating {
-    transform: scale(0.88) rotate(-4deg);
-    background: rgba(255, 255, 255, 0.18);
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
+  .zf-lang-btn.is-switch {
+    transform: scale(0.86) rotate(-5deg);
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
   }
 
-  .zs1-lang-btn:active {
+  .zf-lang-btn:active {
     transform: scale(0.92);
   }
 
-  /* شعار كبير يتفاعل ويضيء عند النقر */
-  .zs1-logo-wrap {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 6px auto 14px;
-  }
-
-  .zs1-logo-wrap.is-install-top {
-    margin-top: 10px;
-    margin-bottom: 18px;
-  }
-
-  .zs1-logo {
-    width: 104px;
-    height: 104px;
-    object-fit: contain;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    user-select: none;
-    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.22));
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
-  }
-
-  .zs1-logo.is-lit {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.88)) brightness(1.18);
-  }
-
-  .zs1-middle {
+  .zf-center {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 8px 0 16px;
+    padding: 10px 0 16px;
   }
 
-  .zs1-card {
+  .zf-logo-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .zf-logo-img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    user-select: none;
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.25));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  }
+
+  .zf-logo-img.is-glow {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.92)) brightness(1.2);
+  }
+
+  .zf-logo-fallback {
+    display: none;
+    padding: 8px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff;
+    cursor: pointer;
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35));
+    transition: transform 0.2s ease, filter 0.25s ease;
+  }
+
+  .zf-logo-fallback.is-glow {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.9));
+  }
+
+  .zf-card {
     width: 100%;
-    max-width: 450px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 28px;
-    padding: 28px 22px;
+    max-width: 440px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 26px;
+    padding: 24px 20px;
     text-align: center;
     box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
-    transform-origin: center center;
   }
 
-  @keyframes zs1FlipNext {
-    0% {
-      opacity: 0;
-      transform: perspective(900px) rotateY(14deg) translateX(14px) scale(0.97);
-    }
-    100% {
-      opacity: 1;
-      transform: perspective(900px) rotateY(0deg) translateX(0) scale(1);
-    }
+  @keyframes zfSlideNext {
+    0% { opacity: 0; transform: translateX(14px) scale(0.98); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
   }
 
-  @keyframes zs1FlipPrev {
-    0% {
-      opacity: 0;
-      transform: perspective(900px) rotateY(-14deg) translateX(-14px) scale(0.97);
-    }
-    100% {
-      opacity: 1;
-      transform: perspective(900px) rotateY(0deg) translateX(0) scale(1);
-    }
+  @keyframes zfSlidePrev {
+    0% { opacity: 0; transform: translateX(-14px) scale(0.98); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
   }
 
-  .zs1-anim-next {
-    animation: zs1FlipNext 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  .zf-anim-next { animation: zfSlideNext 0.3s ease; }
+  .zf-anim-prev { animation: zfSlidePrev 0.3s ease; }
 
-  .zs1-anim-prev {
-    animation: zs1FlipPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .zs1-title {
-    margin: 0 0 12px;
-    font-size: 1.32rem;
+  .zf-title {
+    margin: 0 0 10px;
+    font-size: 1.28rem;
     font-weight: 700;
     color: #ffffff;
   }
 
-  .zs1-desc {
+  .zf-desc {
     margin: 0;
-    font-size: 0.98rem;
-    line-height: 1.85;
-    color: #b5b5c0;
+    font-size: 0.96rem;
+    line-height: 1.75;
+    color: #b8b8c4;
   }
 
-  .zs1-install-btn {
-    margin-top: 20px;
+  .zf-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0 14px;
+  }
+
+  .zf-tab {
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #0b0b10;
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .zf-tab.is-active {
+    background: #ffffff;
+    color: #030304;
+    border-color: #ffffff;
+  }
+
+  .zf-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .zf-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #08080b;
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .zf-input:focus {
+    border-color: #ffffff;
+  }
+
+  .zf-primary-btn {
+    width: 100%;
     height: 48px;
-    padding: 0 24px;
+    margin-top: 4px;
     border-radius: 14px;
     border: 1px solid #ffffff;
     background: #ffffff;
     color: #030304;
-    font-size: 0.96rem;
+    font-size: 0.98rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-    transition: transform 0.16s ease, box-shadow 0.2s ease;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+    transition: transform 0.15s ease;
   }
 
-  .zs1-install-btn:active {
-    transform: scale(0.95);
+  .zf-primary-btn:active {
+    transform: scale(0.96);
   }
 
-  .zs1-bottom {
+  .zf-msg {
+    margin-top: 12px;
+    min-height: 20px;
+    font-size: 0.88rem;
+    color: #f4f4f6;
+  }
+
+  .zf-bottom {
     width: 100%;
-    max-width: 450px;
+    max-width: 440px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -895,7 +945,7 @@
     gap: 18px;
   }
 
-  .zs1-actions {
+  .zf-actions {
     width: 100%;
     display: flex;
     align-items: center;
@@ -903,8 +953,8 @@
     gap: 12px;
   }
 
-  .zs1-btn-back,
-  .zs1-btn-next {
+  .zf-btn-back,
+  .zf-btn-next {
     flex: 1;
     height: 48px;
     border-radius: 14px;
@@ -915,33 +965,33 @@
     align-items: center;
     justify-content: center;
     white-space: nowrap;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .zs1-btn-back {
+  .zf-btn-back {
     background: #0c0c10;
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.26);
   }
 
-  .zs1-btn-next {
+  .zf-btn-next {
     background: #ffffff;
     color: #030304;
     border: 1px solid #ffffff;
     box-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
   }
 
-  .zs1-btn-back:active:not(:disabled),
-  .zs1-btn-next:active {
+  .zf-btn-back:active:not(:disabled),
+  .zf-btn-next:active {
     transform: scale(0.95);
   }
 
-  .zs1-btn-back:disabled {
+  .zf-btn-back:disabled {
     opacity: 0.26;
     cursor: not-allowed;
   }
 
-  .zs1-dots {
+  .zf-dots {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -949,7 +999,7 @@
     padding-bottom: 4px;
   }
 
-  .zs1-dot {
+  .zf-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
@@ -957,7 +1007,7 @@
     transition: all 0.25s ease;
   }
 
-  .zs1-dot.is-active {
+  .zf-dot.is-active {
     width: 16px;
     height: 16px;
     background: #ffffff;
@@ -965,73 +1015,100 @@
   }
 </style>
 
-<section id="zakiStage1Root" aria-label="ZAKI Stage 1">
-  <div class="zs1-topbar">
-    <button type="button" id="zs1LangBtn" class="zs1-lang-btn">en</button>
+<section id="zakiFlowRoot" aria-label="ZAKI Flow">
+  <div class="zf-topbar">
+    <button type="button" id="zfLangBtn" class="zf-lang-btn">en</button>
   </div>
 
-  <div class="zs1-middle" id="zs1Middle"></div>
+  <div class="zf-center" id="zfCenter"></div>
 
-  <div class="zs1-bottom" id="zs1Bottom">
-    <div class="zs1-actions">
-      <button type="button" class="zs1-btn-back" id="zs1BackBtn">عودة</button>
-      <button type="button" class="zs1-btn-next" id="zs1NextBtn">متابعة</button>
+  <div class="zf-bottom" id="zfBottom">
+    <div class="zf-actions">
+      <button type="button" class="zf-btn-back" id="zfBackBtn">عودة</button>
+      <button type="button" class="zf-btn-next" id="zfNextBtn">متابعة</button>
     </div>
-    <div class="zs1-dots" id="zs1Dots">
-      <span class="zs1-dot is-active"></span>
-      <span class="zs1-dot"></span>
-      <span class="zs1-dot"></span>
+    <div class="zf-dots" id="zfDots">
+      <span class="zf-dot is-active"></span>
+      <span class="zf-dot"></span>
+      <span class="zf-dot"></span>
     </div>
   </div>
 </section>
 
-<script id="zakiStage1RefinedScript">
+<script id="zakiAppFlowScript">
   (function () {
-    const root = document.getElementById("zakiStage1Root");
+    const ACCOUNTS_KEY = "zaki_accounts_v3";
+    const CURRENT_USER_KEY = "zaki_current_user_v3";
+    const LANG_KEY = "zaki_lang_v3";
+
+    const root = document.getElementById("zakiFlowRoot");
     if (!root) return;
 
-    const langBtn = document.getElementById("zs1LangBtn");
-    const middle = document.getElementById("zs1Middle");
-    const bottom = document.getElementById("zs1Bottom");
-    const backBtn = document.getElementById("zs1BackBtn");
-    const nextBtn = document.getElementById("zs1NextBtn");
-    const dots = Array.from(root.querySelectorAll(".zs1-dot"));
-
-    let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      render("none");
-    });
-
-    function isInstalledPwa() {
-      const standaloneDisplay = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
-      const iosStandalone = window.navigator.standalone === true;
-      return Boolean(standaloneDisplay || iosStandalone);
-    }
+    const langBtn = document.getElementById("zfLangBtn");
+    const center = document.getElementById("zfCenter");
+    const bottom = document.getElementById("zfBottom");
+    const backBtn = document.getElementById("zfBackBtn");
+    const nextBtn = document.getElementById("zfNextBtn");
+    const dots = Array.from(root.querySelectorAll(".zf-dot"));
 
     function getLang() {
-      const saved = localStorage.getItem("zaki_lang_v1");
-      if (saved === "en" || saved === "ar") return saved;
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === "ar" || saved === "en") return saved;
       const htmlLang = (document.documentElement.lang || "").toLowerCase();
       return htmlLang.startsWith("en") ? "en" : "ar";
     }
 
     function setLang(lang) {
-      localStorage.setItem("zaki_lang_v1", lang);
+      localStorage.setItem(LANG_KEY, lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     }
 
-    const I18N = {
+    function getAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function getCurrentUser() {
+      return localStorage.getItem(CURRENT_USER_KEY) || "";
+    }
+
+    function setCurrentUser(username) {
+      if (username) {
+        localStorage.setItem(CURRENT_USER_KEY, username);
+      } else {
+        localStorage.removeItem(CURRENT_USER_KEY);
+      }
+    }
+
+    const TEXTS = {
       ar: {
-        btnText: "en",
+        toggle: "en",
+        authTitle: "بيانات الحساب",
+        authDesc: "أنشئ حساباً جديداً أو سجّل الدخول باسم المستخدم وكلمة السر.",
+        tabRegister: "إنشاء حساب",
+        tabLogin: "تسجيل الدخول",
+        userPh: "اسم المستخدم",
+        passPh: "كلمة السر (8 أحرف أو أرقام على الأقل)",
+        btnRegister: "حفظ وإنشاء الحساب",
+        btnLogin: "دخول",
+        errEmpty: "يرجى إدخال اسم المستخدم وكلمة السر.",
+        errPassLen: "كلمة السر يجب أن تتكون من 8 أحرف أو أرقام على الأقل.",
+        errExists: "اسم المستخدم موجود مسبقاً، اختر اسماً آخر.",
+        okRegistered: "تم حفظ الحساب بنجاح.",
+        errNotFound: "هذا الحساب غير موجود، أنشئ حساباً أولاً.",
+        errWrongPass: "كلمة السر غير صحيحة.",
+        okLoggedIn: "تم تسجيل الدخول بنجاح.",
         back: "عودة",
         next: "متابعة",
         done: "تم",
-        installTitle: "حمّل التطبيق في هاتفك",
-        installDesc: "قم بتثبيت التطبيق على هاتفك ثم افتحه من الشاشة الرئيسية.",
-        installBtn: "تثبيت التطبيق",
         notCompletedTitle: "لم يكتمل التطبيق بعد",
         notCompletedDesc: "نحن نعمل على استكمال باقي أجزاء التطبيق قريباً.",
         slides: [
@@ -1050,13 +1127,25 @@
         ]
       },
       en: {
-        btnText: "ar",
+        toggle: "ar",
+        authTitle: "Account Details",
+        authDesc: "Create an account or sign in with your username and password.",
+        tabRegister: "Sign Up",
+        tabLogin: "Sign In",
+        userPh: "Username",
+        passPh: "Password (at least 8 characters or numbers)",
+        btnRegister: "Save & Create Account",
+        btnLogin: "Sign In",
+        errEmpty: "Please enter both username and password.",
+        errPassLen: "Password must be at least 8 characters or numbers.",
+        errExists: "Username already exists. Choose another name.",
+        okRegistered: "Account saved successfully.",
+        errNotFound: "Account not found. Please sign up first.",
+        errWrongPass: "Incorrect password.",
+        okLoggedIn: "Signed in successfully.",
         back: "Back",
         next: "Next",
         done: "Done",
-        installTitle: "Install the app on your phone",
-        installDesc: "Install the app on your phone and open it from your home screen.",
-        installBtn: "Install App",
         notCompletedTitle: "The app is not completed yet",
         notCompletedDesc: "We are working on completing the remaining parts of the app soon.",
         slides: [
@@ -1076,78 +1165,153 @@
       }
     };
 
+    let authMode = "register";
     let slideIndex = 0;
-    let finishedSlides = false;
+    let isDone = false;
+    let statusMessage = "";
+
+    function logoHtml() {
+      return `
+        <div class="zf-logo-box">
+          <img src="logo.png" alt="ZAKI" class="zf-logo-img" id="zfLogoImg" onerror="this.style.display='none';document.getElementById('zfLogoFallback').style.display='inline-flex';" />
+          <span class="zf-logo-fallback" id="zfLogoFallback">ZAKI</span>
+        </div>
+      `;
+    }
 
     function bindLogoGlow() {
-      const logo = middle.querySelector(".zs1-logo");
-      if (!logo) return;
-      logo.addEventListener("click", () => {
-        logo.classList.remove("is-lit");
-        void logo.offsetWidth;
-        logo.classList.add("is-lit");
-        setTimeout(() => logo.classList.remove("is-lit"), 420);
+      const img = document.getElementById("zfLogoImg");
+      const fb = document.getElementById("zfLogoFallback");
+      [img, fb].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("click", () => {
+          el.classList.remove("is-glow");
+          void el.offsetWidth;
+          el.classList.add("is-glow");
+          setTimeout(() => el.classList.remove("is-glow"), 420);
+        });
       });
     }
 
-    function render(animDir = "none") {
+    function render(anim = "none") {
       const lang = getLang();
       setLang(lang);
-      const t = I18N[lang];
-      langBtn.textContent = t.btnText;
+      const t = TEXTS[lang];
+      langBtn.textContent = t.toggle;
 
-      const animClass = animDir === "next" ? "zs1-anim-next" : animDir === "prev" ? "zs1-anim-prev" : "";
+      const animClass = anim === "next" ? "zf-anim-next" : anim === "prev" ? "zf-anim-prev" : "";
 
-      if (!isInstalledPwa()) {
+      // 1) واجهة ملء بيانات الحساب تأتي أولاً إذا لم يكن هناك حساب مسجل دخول
+      if (!getCurrentUser()) {
         bottom.style.display = "none";
-        middle.innerHTML = `
-          <div class="zs1-logo-wrap is-install-top">
-            <img src="logo.png" alt="ZAKI" class="zs1-logo" />
-          </div>
-          <div class="zs1-card ${animClass}">
-            <h2 class="zs1-title">${t.installTitle}</h2>
-            <p class="zs1-desc">${t.installDesc}</p>
-            <button type="button" class="zs1-install-btn" id="zs1InstallBtn">${t.installBtn}</button>
+        center.innerHTML = `
+          ${logoHtml()}
+          <div class="zf-card ${animClass}">
+            <h2 class="zf-title">${t.authTitle}</h2>
+            <p class="zf-desc">${t.authDesc}</p>
+            <div class="zf-tabs">
+              <button type="button" class="zf-tab ${authMode === "register" ? "is-active" : ""}" id="zfTabReg">${t.tabRegister}</button>
+              <button type="button" class="zf-tab ${authMode === "login" ? "is-active" : ""}" id="zfTabLog">${t.tabLogin}</button>
+            </div>
+            <div class="zf-form">
+              <input type="text" id="zfUserInput" class="zf-input" autocomplete="username" placeholder="${t.userPh}" />
+              <input type="password" id="zfPassInput" class="zf-input" autocomplete="${authMode === "register" ? "new-password" : "current-password"}" placeholder="${t.passPh}" />
+              <button type="button" id="zfSubmitBtn" class="zf-primary-btn">${authMode === "register" ? t.btnRegister : t.btnLogin}</button>
+            </div>
+            <div class="zf-msg" id="zfMsg">${statusMessage}</div>
           </div>
         `;
         bindLogoGlow();
-        const instBtn = document.getElementById("zs1InstallBtn");
-        if (instBtn) {
-          instBtn.addEventListener("click", async () => {
-            if (deferredPrompt) {
-              deferredPrompt.prompt();
-              await deferredPrompt.userChoice;
-              deferredPrompt = null;
+
+        document.getElementById("zfTabReg").addEventListener("click", () => {
+          authMode = "register";
+          statusMessage = "";
+          render("none");
+        });
+
+        document.getElementById("zfTabLog").addEventListener("click", () => {
+          authMode = "login";
+          statusMessage = "";
+          render("none");
+        });
+
+        document.getElementById("zfSubmitBtn").addEventListener("click", () => {
+          const uInput = document.getElementById("zfUserInput");
+          const pInput = document.getElementById("zfPassInput");
+          const username = (uInput.value || "").trim();
+          const password = pInput.value || "";
+
+          if (!username || !password) {
+            statusMessage = t.errEmpty;
+            render("none");
+            return;
+          }
+
+          if (password.length < 8) {
+            statusMessage = t.errPassLen;
+            render("none");
+            return;
+          }
+
+          const key = username.toLowerCase();
+          const accounts = getAccounts();
+
+          if (authMode === "register") {
+            if (accounts[key]) {
+              statusMessage = t.errExists;
+              render("none");
+              return;
             }
-          });
-        }
+            accounts[key] = { username, password, createdAt: Date.now() };
+            saveAccounts(accounts);
+            setCurrentUser(username);
+            statusMessage = "";
+            slideIndex = 0;
+            isDone = false;
+            render("next");
+          } else {
+            if (!accounts[key]) {
+              statusMessage = t.errNotFound;
+              render("none");
+              return;
+            }
+            if (accounts[key].password !== password) {
+              statusMessage = t.errWrongPass;
+              render("none");
+              return;
+            }
+            setCurrentUser(accounts[key].username);
+            statusMessage = "";
+            slideIndex = 0;
+            isDone = false;
+            render("next");
+          }
+        });
         return;
       }
 
-      if (finishedSlides) {
+      // 2) بعد تسجيل الدخول/إنشاء الحساب: رسالة "لم يكتمل التطبيق بعد" عند الضغط على "تم"
+      if (isDone) {
         bottom.style.display = "none";
-        middle.innerHTML = `
-          <div class="zs1-logo-wrap">
-            <img src="logo.png" alt="ZAKI" class="zs1-logo" />
-          </div>
-          <div class="zs1-card ${animClass}">
-            <h2 class="zs1-title">${t.notCompletedTitle}</h2>
-            <p class="zs1-desc">${t.notCompletedDesc}</p>
+        center.innerHTML = `
+          ${logoHtml()}
+          <div class="zf-card ${animClass}">
+            <h2 class="zf-title">${t.notCompletedTitle}</h2>
+            <p class="zf-desc">${t.notCompletedDesc}</p>
           </div>
         `;
         bindLogoGlow();
         return;
       }
 
+      // 3) الرسائل الثلاث
       bottom.style.display = "flex";
       const s = t.slides[slideIndex] || t.slides[0];
-      middle.innerHTML = `
-        <div class="zs1-logo-wrap">
-          <img src="logo.png" alt="ZAKI" class="zs1-logo" />
-        </div>
-        <div class="zs1-card ${animClass}">
-          <h2 class="zs1-title">${s.title}</h2>
-          <p class="zs1-desc">${s.desc}</p>
+      center.innerHTML = `
+        ${logoHtml()}
+        <div class="zf-card ${animClass}">
+          <h2 class="zf-title">${s.title}</h2>
+          <p class="zf-desc">${s.desc}</p>
         </div>
       `;
       bindLogoGlow();
@@ -1155,16 +1319,16 @@
       backBtn.textContent = t.back;
       backBtn.disabled = slideIndex === 0;
       nextBtn.textContent = slideIndex === t.slides.length - 1 ? t.done : t.next;
-      dots.forEach((d, idx) => d.classList.toggle("is-active", idx === slideIndex));
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === slideIndex));
     }
 
     langBtn.addEventListener("click", () => {
-      const nextLang = getLang() === "ar" ? "en" : "ar";
-      setLang(nextLang);
-      langBtn.classList.remove("is-animating");
+      const next = getLang() === "ar" ? "en" : "ar";
+      setLang(next);
+      langBtn.classList.remove("is-switch");
       void langBtn.offsetWidth;
-      langBtn.classList.add("is-animating");
-      setTimeout(() => langBtn.classList.remove("is-animating"), 260);
+      langBtn.classList.add("is-switch");
+      setTimeout(() => langBtn.classList.remove("is-switch"), 260);
       render("none");
     });
 
@@ -1176,17 +1340,16 @@
     });
 
     nextBtn.addEventListener("click", () => {
-      const t = I18N[getLang()];
+      const t = TEXTS[getLang()];
       if (slideIndex < t.slides.length - 1) {
         slideIndex++;
         render("next");
       } else {
-        finishedSlides = true;
+        isDone = true;
         render("next");
       }
     });
 
-    window.addEventListener("appinstalled", () => render("none"));
     render("none");
   })();
 </script>
