@@ -35,7 +35,6 @@
     />
   </div>
 
-  <button type="button" class="install-app-btn" id="installAppBtn" hidden>Install</button>
 
   <main class="hero" id="heroView">
     <img draggable="false" src="logo.png?v=10" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
@@ -274,7 +273,6 @@
       });
     }
 
-    const installAppBtn = document.getElementById("installAppBtn");
     const downloadAndroidBtn = document.getElementById("downloadAndroidBtn");
     const dlWhite = document.getElementById("dlWhite");
     const dlBlack = document.getElementById("dlBlack");
@@ -296,10 +294,7 @@
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted" && installAppBtn) {
-          installAppBtn.hidden = true;
-        }
-      } else if (dlHint) {
+              } else if (dlHint) {
         dlHint.textContent = isArabic
           ? "افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية) لتثبيت التطبيق."
           : "Open browser menu and select (Add to Home screen) to install.";
@@ -317,28 +312,16 @@
       downloadAndroidBtn.addEventListener("click", triggerPwaInstall);
     }
 
-    if (installAppBtn && isAppInstalled()) {
-      installAppBtn.hidden = true;
-    }
-
+    
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (installAppBtn && !isAppInstalled()) {
-        installAppBtn.hidden = false;
-      }
-    });
+          });
 
-    if (installAppBtn) {
-      installAppBtn.addEventListener("click", triggerPwaInstall);
-    }
-
+    
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      if (installAppBtn) {
-        installAppBtn.hidden = true;
-      }
-    });
+          });
 
     document.addEventListener("contextmenu", (e) => {
       e.preventDefault();
