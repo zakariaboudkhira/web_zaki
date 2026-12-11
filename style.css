@@ -17,7 +17,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 20px 32px;
+  padding: 18px 18px 28px;
 }
 
 .loader-overlay {
@@ -62,7 +62,6 @@ body {
   }
 }
 
-
 .hero {
   display: flex;
   flex-direction: column;
@@ -70,14 +69,14 @@ body {
   justify-content: flex-start;
   width: 100%;
   max-width: 680px;
-  transform: translateY(-10px);
+  transform: translateY(-8px);
 }
 
 .main-logo {
   align-self: center;
-  margin-bottom: 16px;
-  width: 240px;
-  max-width: 70vw;
+  margin-bottom: 14px;
+  width: 225px;
+  max-width: 68vw;
   height: auto;
   display: block;
   user-select: none;
@@ -95,34 +94,25 @@ body {
   display: none;
   position: relative;
   width: 100%;
-  height: 44vh;
-  max-height: 44vh;
-  min-width: 260px;
   align-items: center;
   justify-content: center;
-  transition: filter 0.35s ease;
 }
 
 .message-stage.is-active {
   display: flex;
 }
 
-.signin-stage {
-  margin-top: 22px;
-}
-
-.signin-stage.is-active {
+.signin-stage.is-active,
+.dev-stage.is-active {
   flex-direction: column;
-  gap: 28px;
-  height: auto;
-  max-height: none;
+  gap: 18px;
 }
 
 .welcome-card {
   position: relative;
   width: min(94%, 440px);
-  min-height: 230px;
-  padding: 24px 22px;
+  min-height: 205px;
+  padding: 22px 20px;
   background: #000000;
   border: 1.5px solid rgba(255, 255, 255, 0.78);
   border-radius: 6px;
@@ -138,7 +128,7 @@ body {
   width: 100%;
   color: #ffffff;
   font-family: "Cairo", "Space Grotesk", sans-serif;
-  font-size: clamp(14.5px, 3.8vw, 18px);
+  font-size: clamp(14.5px, 3.8vw, 17.5px);
   line-height: 1.75;
   text-align: start;
   user-select: none;
@@ -157,47 +147,10 @@ body {
   margin-bottom: 0;
 }
 
-.welcome-lead {
-  font-weight: 700;
-  font-size: 1.08em;
-  letter-spacing: 0.2px;
-}
-
-.message-img {
-  position: relative;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  display: block;
-  user-select: none;
-  -webkit-user-drag: none;
-  opacity: 0;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
-  transition: opacity 0.36s ease, filter 0.35s ease;
-  pointer-events: none;
-}
-
-.message-img:not(.is-active) {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.message-img.is-active {
-  opacity: 1;
-}
-
-.message-stage.touch-lit .message-img.is-active {
-  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.52));
-}
-
 .download-android-btn {
   position: relative;
-  width: min(88vw, 340px);
-  height: 96px;
+  width: min(88vw, 330px);
+  height: 92px;
   background: transparent;
   border: none;
   padding: 0;
@@ -217,6 +170,29 @@ body {
   filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6));
 }
 
+.google-signin-btn {
+  position: relative;
+  width: min(88vw, 330px);
+  height: 82px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  user-select: none;
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
+  transition: transform 0.2s ease, filter 0.25s ease;
+}
+
+.google-signin-btn:active,
+.google-signin-btn.touch-lit {
+  transform: scale(0.97);
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.55));
+}
+
 .dl-img {
   position: absolute;
   width: 100%;
@@ -224,25 +200,35 @@ body {
   object-fit: contain;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.16s ease;
 }
 
 .dl-img.is-active {
   opacity: 1;
 }
 
-.dl-hint {
-  color: rgba(255, 255, 255, 0.85);
+.status-banner {
+  min-height: 24px;
+  color: #ffffff;
   font-family: "Cairo", "Space Grotesk", sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   text-align: center;
-  min-height: 20px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.status-banner.is-visible {
+  opacity: 1;
+}
+
+.status-banner.is-error {
+  color: #ff6b6b;
 }
 
 .controls-row {
   direction: ltr;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -297,7 +283,7 @@ body {
   max-width: 58vw;
   height: 106px;
   flex-shrink: 0;
-  transform: translateY(-12px);
+  transform: translateY(-10px);
   background: transparent;
   border: none;
   padding: 0;
@@ -336,6 +322,69 @@ body {
 
 .continue-btn.touch-lit .continue-img.is-active {
   filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.62));
+}
+
+.account-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9500;
+}
+
+.account-modal-backdrop.is-open {
+  display: flex;
+}
+
+.account-modal-card {
+  width: min(92vw, 380px);
+  background: #000000;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+  padding: 20px;
+  color: #ffffff;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.18);
+  animation: textFadeIn 0.25s ease;
+}
+
+.account-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.account-choice-btn,
+.account-cancel-btn {
+  width: 100%;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.account-choice-btn:active,
+.account-cancel-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #ffffff;
+}
+
+.account-cancel-btn {
+  margin-bottom: 0;
+  text-align: center;
+  border-color: rgba(255, 107, 107, 0.65);
+  color: #ff9999;
 }
 
 @keyframes textFloatGlow {

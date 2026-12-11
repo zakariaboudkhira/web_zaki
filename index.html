@@ -9,24 +9,26 @@
   <title>ZAKI</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="zaki.jpg" />
-  <link rel="preload" as="image" href="loading.png?v=10" fetchpriority="high" />
-  <link rel="preload" as="image" href="logo.png?v=10" />
-  <link rel="preload" as="image" href="continue.png?v=10" />
-  <link rel="preload" as="image" href="continueS.png?v=10" />
-  <link rel="preload" as="image" href="signmesen.png?v=10" />
-  <link rel="preload" as="image" href="signmesar.png?v=10" />
-  <link rel="preload" as="image" href="en.png?v=10" />
-  <link rel="preload" as="image" href="ar.png?v=10" />
-  <link rel="preload" as="image" href="downloadwhite.png?v=10" />
-  <link rel="preload" as="image" href="dowloadblack.png?v=10" />
+  <link rel="preload" as="image" href="loading.png?v=20" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=20" />
+  <link rel="preload" as="image" href="continue.png?v=20" />
+  <link rel="preload" as="image" href="continueS.png?v=20" />
+  <link rel="preload" as="image" href="en.png?v=20" />
+  <link rel="preload" as="image" href="ar.png?v=20" />
+  <link rel="preload" as="image" href="downloadwhite.png?v=20" />
+  <link rel="preload" as="image" href="dowloadblack.png?v=20" />
+  <link rel="preload" as="image" href="signenwhite.png?v=20" />
+  <link rel="preload" as="image" href="signenblack.png?v=20" />
+  <link rel="preload" as="image" href="signarwhite.png?v=20" />
+  <link rel="preload" as="image" href="signarblack.png?v=20" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
     <img
       draggable="false"
-      src="loading.png?v=10"
+      src="loading.png?v=20"
       alt=""
       class="loader-img"
       id="loaderImg"
@@ -35,49 +37,118 @@
     />
   </div>
 
-
   <main class="hero" id="heroView">
-    <img draggable="false" src="logo.png?v=10" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+    <img draggable="false" src="logo.png?v=20" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
-    <div class="message-stage is-active" id="introStage">
-      <div class="welcome-card" id="welcomeCard">
-        <div class="welcome-text is-active" id="msgIntroEn" dir="ltr" lang="en">
-          <p class="welcome-lead">Welcome to zaki.</p>
+    <!-- الواجهة الأولى: تعريف الموقع -->
+    <div class="message-stage" id="introStage">
+      <div class="welcome-card">
+        <div class="welcome-text" id="msgIntroEn" dir="ltr" lang="en">
+          <p>Welcome to zaki.</p>
           <p>We are building a new space to connect and share moments your way.</p>
           <p>The platform is still in development, and we are glad to have you with us from the start.</p>
         </div>
         <div class="welcome-text" id="msgIntroAr" dir="rtl" lang="ar">
-          <p class="welcome-lead">مرحباً بك في zaki.</p>
+          <p>مرحباً بك في zaki.</p>
           <p>نحن نبني مساحة جديدة للتواصل ومشاركة اللحظات بطريقتك الخاصة.</p>
           <p>المنصة لا تزال في مرحلة التطوير، ويسعدنا وجودك معنا منذ البداية.</p>
         </div>
       </div>
     </div>
 
+    <!-- الواجهة الثانية: تسجيل الدخول / التحميل -->
     <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
-      <img draggable="false" src="signmesen.png?v=10" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
-      <img draggable="false" src="signmesar.png?v=10" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
-      <button type="button" class="download-android-btn" id="downloadAndroidBtn" aria-label="Download for Android">
-        <img draggable="false" src="downloadwhite.png?v=10" alt="Download for Android" class="dl-img is-active" id="dlWhite" decoding="async" />
-        <img draggable="false" src="dowloadblack.png?v=10" alt="Downloading for Android" class="dl-img" id="dlBlack" decoding="async" />
+      <div class="welcome-card">
+        <div class="welcome-text" id="msgSignEn" dir="ltr" lang="en">
+          <p>Sign in to continue;</p>
+          <p>we only verify your account, never accessing your password or info.</p>
+        </div>
+        <div class="welcome-text" id="msgSignAr" dir="rtl" lang="ar">
+          <p>سجّل الدخول للمواصلة؛</p>
+          <p>نتحقق من الحساب فقط دون الوصول لكلمة السر أو معلوماتك.</p>
+        </div>
+      </div>
+
+      <!-- يظهر فقط إذا لم يكن الموقع مثبتاً كـ PWA -->
+      <button type="button" class="download-android-btn" id="downloadAndroidBtn" aria-label="Download PWA">
+        <img draggable="false" src="downloadwhite.png?v=20" alt="Install" class="dl-img is-active" id="dlWhite" decoding="async" />
+        <img draggable="false" src="dowloadblack.png?v=20" alt="Installing" class="dl-img" id="dlBlack" decoding="async" />
       </button>
-      <p class="dl-hint" id="dlHint" aria-live="polite"></p>
+
+      <!-- يظهر عندما يكون الموقع مثبتاً كـ PWA -->
+      <button type="button" class="google-signin-btn" id="googleSignBtn" aria-label="Sign in with Google">
+        <img draggable="false" src="signenwhite.png?v=20" alt="Sign in with Google EN White" class="dl-img" id="gEnWhite" decoding="async" />
+        <img draggable="false" src="signenblack.png?v=20" alt="Sign in with Google EN Black" class="dl-img" id="gEnBlack" decoding="async" />
+        <img draggable="false" src="signarwhite.png?v=20" alt="تسجيل الدخول عبر غوغل AR White" class="dl-img" id="gArWhite" decoding="async" />
+        <img draggable="false" src="signarblack.png?v=20" alt="تسجيل الدخول عبر غوغل AR Black" class="dl-img" id="gArBlack" decoding="async" />
+      </button>
+
+      <div class="status-banner" id="statusBanner" aria-live="polite"></div>
     </div>
 
+    <!-- الواجهة الثالثة: التطبيق لا يزال قيد التطوير -->
+    <div class="message-stage dev-stage" id="devStage" aria-hidden="true">
+      <div class="welcome-card">
+        <div class="welcome-text" id="msgDevEn" dir="ltr" lang="en">
+          <p>The app is still under development.</p>
+          <p>Thank you for joining early; new features are coming soon.</p>
+        </div>
+        <div class="welcome-text" id="msgDevAr" dir="rtl" lang="ar">
+          <p>التطبيق لا يزال قيد التطوير.</p>
+          <p>شكراً لانضمامك المبكر؛ سنضيف ميزات جديدة قريباً.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- صف الأزرار الثابت (LTR دائماً) -->
     <div class="controls-row">
       <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-        <img draggable="false" src="en.png?v=10" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-        <img draggable="false" src="ar.png?v=10" alt="AR" class="lang-img" id="langAr" decoding="async" />
+        <img draggable="false" src="en.png?v=20" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img draggable="false" src="ar.png?v=20" alt="AR" class="lang-img" id="langAr" decoding="async" />
       </button>
 
       <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
-        <img draggable="false" src="continue.png?v=10" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
-        <img draggable="false" src="continueS.png?v=10" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+        <img draggable="false" src="continue.png?v=20" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img draggable="false" src="continueS.png?v=20" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
       </button>
     </div>
   </main>
 
+  <!-- نافذة اختيار حساب Google -->
+  <div class="account-modal-backdrop" id="accountModal" role="dialog" aria-modal="true">
+    <div class="account-modal-card" id="accountModalCard">
+      <div class="account-modal-title" id="accountModalTitle">Choose a Google account</div>
+      <button type="button" class="account-choice-btn" id="accChoice1">user.zaki@gmail.com</button>
+      <button type="button" class="account-choice-btn" id="accChoice2">guest.account@gmail.com</button>
+      <button type="button" class="account-cancel-btn" id="accCancelBtn">Cancel</button>
+    </div>
+  </div>
+
   <script>
+    const GOOGLE_CLIENT_ID = "";
+
+    let audioCtx = null;
+    function playSoftClick(freq = 540, duration = 0.045) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
     const loader = document.getElementById("loader");
     const loaderImg = document.getElementById("loaderImg");
     const startTime = Date.now();
@@ -88,10 +159,7 @@
 
     function waitSingleImage(img) {
       return new Promise((resolve) => {
-        if (!img) {
-          resolve();
-          return;
-        }
+        if (!img) return resolve();
         if (img.complete && img.naturalWidth > 0) {
           if (typeof img.decode === "function") {
             img.decode().then(resolve).catch(resolve);
@@ -116,9 +184,6 @@
 
     function showLoaderOverlay() {
       if (!loader) return Promise.resolve();
-      if (loader.parentNode !== document.body) {
-        document.body.appendChild(loader);
-      }
       void loader.offsetWidth;
       loader.classList.remove("hidden");
       return new Promise((resolve) => setTimeout(resolve, 120));
@@ -131,9 +196,7 @@
       return new Promise((resolve) => {
         setTimeout(() => {
           loader.classList.add("hidden");
-          setTimeout(() => {
-            resolve();
-          }, 460);
+          setTimeout(resolve, 460);
         }, waitMs);
       });
     }
@@ -147,15 +210,18 @@
       Promise.race([allContentReady, initialSafetyTimeout]).then(() => {
         if (initialLoaderClosed) return;
         initialLoaderClosed = true;
-        hideLoaderOverlay(500);
+        hideLoaderOverlay(450);
       });
     });
 
     const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    function attachTouchPulse(el) {
+    function attachTouchPulse(el, freq = 540) {
       if (!el) return;
       let pulseTimer = null;
+      el.addEventListener("pointerdown", () => {
+        playSoftClick(freq, 0.045);
+      });
       el.addEventListener("pointerup", (e) => {
         if (hasFinePointer && e.pointerType === "mouse") return;
         el.classList.remove("touch-lit");
@@ -168,173 +234,298 @@
       });
     }
 
-    const logoImg = document.getElementById("logoImg");
     const introStage = document.getElementById("introStage");
     const signinStage = document.getElementById("signinStage");
-    const langBtn = document.getElementById("langBtn");
-    const continueBtn = document.getElementById("continueBtn");
+    const devStage = document.getElementById("devStage");
 
     const msgIntroEn = document.getElementById("msgIntroEn");
     const msgIntroAr = document.getElementById("msgIntroAr");
     const msgSignEn = document.getElementById("msgSignEn");
     const msgSignAr = document.getElementById("msgSignAr");
+    const msgDevEn = document.getElementById("msgDevEn");
+    const msgDevAr = document.getElementById("msgDevAr");
+
+    const langBtn = document.getElementById("langBtn");
     const langEn = document.getElementById("langEn");
     const langAr = document.getElementById("langAr");
+
+    const continueBtn = document.getElementById("continueBtn");
     const contDefault = document.getElementById("contDefault");
     const contSelected = document.getElementById("contSelected");
-
-    attachTouchPulse(logoImg);
-    attachTouchPulse(introStage);
-    attachTouchPulse(signinStage);
-    attachTouchPulse(langBtn);
-    attachTouchPulse(continueBtn);
-
-    let isArabic = false;
-    let isSwitchingLang = false;
-    let isSignInScreen = false;
-
-    function syncActiveMessages() {
-      document.documentElement.lang = isArabic ? "ar" : "en";
-      document.documentElement.dir = isArabic ? "rtl" : "ltr";
-      if (isArabic) {
-        msgIntroEn.classList.remove("is-active");
-        msgIntroAr.classList.add("is-active");
-        msgSignEn.classList.remove("is-active");
-        msgSignAr.classList.add("is-active");
-        langEn.classList.remove("is-active");
-        langAr.classList.add("is-active");
-      } else {
-        msgIntroAr.classList.remove("is-active");
-        msgIntroEn.classList.add("is-active");
-        msgSignAr.classList.remove("is-active");
-        msgSignEn.classList.add("is-active");
-        langAr.classList.remove("is-active");
-        langEn.classList.add("is-active");
-      }
-    }
-
-    function applyLanguageState(toArabic) {
-      if (isSwitchingLang) return;
-      isSwitchingLang = true;
-      isArabic = Boolean(toArabic);
-      syncActiveMessages();
-      setTimeout(() => {
-        isSwitchingLang = false;
-      }, 360);
-    }
-
-    if (langBtn) {
-      langBtn.addEventListener("click", () => {
-        applyLanguageState(!isArabic);
-      });
-    }
-
-    function switchToSignInScreen() {
-      if (isSignInScreen) return;
-      isSignInScreen = true;
-      introStage.classList.remove("is-active");
-      signinStage.classList.add("is-active");
-      signinStage.setAttribute("aria-hidden", "false");
-      if (continueBtn) {
-        continueBtn.classList.add("is-hidden");
-        continueBtn.disabled = true;
-      }
-    }
-
-    if (continueBtn) {
-      continueBtn.addEventListener("click", async () => {
-        if (loaderBusy || isSignInScreen) return;
-        loaderBusy = true;
-        continueBtn.disabled = true;
-
-        contDefault.classList.remove("is-active");
-        contSelected.classList.add("is-active");
-
-        await new Promise((resolve) => setTimeout(resolve, 260));
-        await showLoaderOverlay();
-
-        const targetImages = isArabic
-          ? [logoImg, msgSignAr, langAr, dlWhite]
-          : [logoImg, msgSignEn, langEn, dlWhite];
-
-        await Promise.race([
-          Promise.all(targetImages.map(waitSingleImage)),
-          new Promise((resolve) => setTimeout(resolve, 8000))
-        ]);
-
-        switchToSignInScreen();
-
-        setTimeout(() => {
-          loader.classList.add("hidden");
-          setTimeout(() => {
-            loaderBusy = false;
-          }, 460);
-        }, 550);
-      });
-    }
 
     const downloadAndroidBtn = document.getElementById("downloadAndroidBtn");
     const dlWhite = document.getElementById("dlWhite");
     const dlBlack = document.getElementById("dlBlack");
-    const dlHint = document.getElementById("dlHint");
-    attachTouchPulse(downloadAndroidBtn);
-    let deferredInstallPrompt = null;
 
-    function isAppInstalled() {
-      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const googleSignBtn = document.getElementById("googleSignBtn");
+    const gEnWhite = document.getElementById("gEnWhite");
+    const gEnBlack = document.getElementById("gEnBlack");
+    const gArWhite = document.getElementById("gArWhite");
+    const gArBlack = document.getElementById("gArBlack");
+
+    const statusBanner = document.getElementById("statusBanner");
+    const accountModal = document.getElementById("accountModal");
+    const accountModalCard = document.getElementById("accountModalCard");
+    const accountModalTitle = document.getElementById("accountModalTitle");
+    const accChoice1 = document.getElementById("accChoice1");
+    const accChoice2 = document.getElementById("accChoice2");
+    const accCancelBtn = document.getElementById("accCancelBtn");
+
+    attachTouchPulse(langBtn, 580);
+    attachTouchPulse(continueBtn, 640);
+    attachTouchPulse(downloadAndroidBtn, 620);
+    attachTouchPulse(googleSignBtn, 620);
+
+    function isInstalledPwa() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith("android-app://")
+      );
     }
 
-    async function triggerPwaInstall() {
-      if (dlWhite && dlBlack) {
-        dlWhite.classList.remove("is-active");
-        dlBlack.classList.add("is-active");
+    let isArabic = false;
+    let isSwitchingLang = false;
+    let isGooglePressed = false;
+    let currentScreen = isInstalledPwa() ? "signin" : "intro";
+
+    function syncGoogleButtonVisual() {
+      gEnWhite.classList.remove("is-active");
+      gEnBlack.classList.remove("is-active");
+      gArWhite.classList.remove("is-active");
+      gArBlack.classList.remove("is-active");
+
+      if (isArabic) {
+        if (isGooglePressed) {
+          gArBlack.classList.add("is-active");
+        } else {
+          gArWhite.classList.add("is-active");
+        }
+      } else {
+        if (isGooglePressed) {
+          gEnBlack.classList.add("is-active");
+        } else {
+          gEnWhite.classList.add("is-active");
+        }
+      }
+    }
+
+    function syncLanguageContent() {
+      document.documentElement.lang = isArabic ? "ar" : "en";
+      document.documentElement.dir = isArabic ? "rtl" : "ltr";
+
+      msgIntroEn.classList.toggle("is-active", !isArabic);
+      msgIntroAr.classList.toggle("is-active", isArabic);
+      msgSignEn.classList.toggle("is-active", !isArabic);
+      msgSignAr.classList.toggle("is-active", isArabic);
+      msgDevEn.classList.toggle("is-active", !isArabic);
+      msgDevAr.classList.toggle("is-active", isArabic);
+
+      langEn.classList.toggle("is-active", !isArabic);
+      langAr.classList.toggle("is-active", isArabic);
+
+      if (accountModalTitle) {
+        accountModalTitle.textContent = isArabic ? "اختر حساب Google" : "Choose a Google account";
+      }
+      if (accCancelBtn) {
+        accCancelBtn.textContent = isArabic ? "إلغاء" : "Cancel";
+      }
+      if (accountModalCard) {
+        accountModalCard.setAttribute("dir", isArabic ? "rtl" : "ltr");
       }
 
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-              } else if (dlHint) {
-        dlHint.textContent = isArabic
-          ? "افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية) لتثبيت التطبيق."
-          : "Open browser menu and select (Add to Home screen) to install.";
+      syncGoogleButtonVisual();
+    }
+
+    function syncScreenState() {
+      const installed = isInstalledPwa();
+
+      introStage.classList.toggle("is-active", currentScreen === "intro" && !installed);
+      signinStage.classList.toggle("is-active", currentScreen === "signin");
+      signinStage.setAttribute("aria-hidden", currentScreen === "signin" ? "false" : "true");
+
+      devStage.classList.toggle("is-active", currentScreen === "dev");
+      devStage.setAttribute("aria-hidden", currentScreen === "dev" ? "false" : "true");
+
+      if (currentScreen === "intro" && !installed) {
+        continueBtn.classList.remove("is-hidden");
+        continueBtn.disabled = false;
+      } else {
+        continueBtn.classList.add("is-hidden");
+        continueBtn.disabled = true;
       }
+
+      downloadAndroidBtn.style.display = installed ? "none" : "flex";
+      googleSignBtn.style.display = installed ? "flex" : "none";
+      syncGoogleButtonVisual();
+    }
+
+    function showStatusMessage(text, isError = false) {
+      if (!statusBanner) return;
+      statusBanner.textContent = text;
+      statusBanner.classList.toggle("is-error", isError);
+      statusBanner.classList.add("is-visible");
+    }
+
+    function clearStatusMessage() {
+      if (!statusBanner) return;
+      statusBanner.textContent = "";
+      statusBanner.classList.remove("is-error", "is-visible");
+    }
+
+    langBtn.addEventListener("click", () => {
+      if (isSwitchingLang) return;
+      isSwitchingLang = true;
+      isArabic = !isArabic;
+      syncLanguageContent();
+      setTimeout(() => {
+        isSwitchingLang = false;
+      }, 280);
+    });
+
+    continueBtn.addEventListener("click", async () => {
+      if (loaderBusy || currentScreen !== "intro") return;
+      loaderBusy = true;
+      continueBtn.disabled = true;
+      clearStatusMessage();
+
+      contDefault.classList.remove("is-active");
+      contSelected.classList.add("is-active");
+
+      await new Promise((r) => setTimeout(r, 220));
+      await showLoaderOverlay();
+
+      currentScreen = "signin";
+      syncScreenState();
 
       setTimeout(() => {
-        if (dlBlack && dlWhite) {
-          dlBlack.classList.remove("is-active");
-          dlWhite.classList.add("is-active");
-        }
-      }, 900);
-    }
+        loader.classList.add("hidden");
+        setTimeout(() => {
+          loaderBusy = false;
+        }, 460);
+      }, 450);
+    });
 
-    if (downloadAndroidBtn) {
-      downloadAndroidBtn.addEventListener("click", triggerPwaInstall);
-    }
-
-    
+    let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-          });
+    });
 
-    
+    downloadAndroidBtn.addEventListener("click", async () => {
+      dlWhite.classList.remove("is-active");
+      dlBlack.classList.add("is-active");
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+      } else {
+        showStatusMessage(
+          isArabic
+            ? "افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية) لتثبيت التطبيق."
+            : "Open browser menu and select (Add to Home screen) to install.",
+          false
+        );
+      }
+
+      setTimeout(() => {
+        dlBlack.classList.remove("is-active");
+        dlWhite.classList.add("is-active");
+      }, 650);
+    });
+
+    function handleLoginError() {
+      isGooglePressed = false;
+      syncGoogleButtonVisual();
+      currentScreen = "signin";
+      syncScreenState();
+      showStatusMessage(isArabic ? "حدث خطأ" : "An error occurred", true);
+    }
+
+    async function handleAccountChosen() {
+      accountModal.classList.remove("is-open");
+      clearStatusMessage();
+      await showLoaderOverlay();
+      currentScreen = "dev";
+      syncScreenState();
+      setTimeout(() => {
+        loader.classList.add("hidden");
+        isGooglePressed = false;
+        syncGoogleButtonVisual();
+      }, 450);
+    }
+
+    googleSignBtn.addEventListener("click", () => {
+      if (loaderBusy) return;
+      clearStatusMessage();
+      isGooglePressed = true;
+      syncGoogleButtonVisual();
+
+      if (GOOGLE_CLIENT_ID && window.google && window.google.accounts && window.google.accounts.id) {
+        try {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: (response) => {
+              if (response && response.credential) {
+                handleAccountChosen();
+              } else {
+                handleLoginError();
+              }
+            }
+          });
+          window.google.accounts.id.prompt((notification) => {
+            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+              accountModal.classList.add("is-open");
+            }
+          });
+          return;
+        } catch (_) {}
+      }
+
+      accountModal.classList.add("is-open");
+    });
+
+    accChoice1.addEventListener("click", () => {
+      playSoftClick(660, 0.05);
+      handleAccountChosen();
+    });
+
+    accChoice2.addEventListener("click", () => {
+      playSoftClick(660, 0.05);
+      handleAccountChosen();
+    });
+
+    accCancelBtn.addEventListener("click", () => {
+      playSoftClick(420, 0.05);
+      accountModal.classList.remove("is-open");
+      handleLoginError();
+    });
+
+    accountModal.addEventListener("click", (e) => {
+      if (e.target === accountModal) {
+        accountModal.classList.remove("is-open");
+        handleLoginError();
+      }
+    });
+
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-          });
+      currentScreen = "signin";
+      syncScreenState();
+    });
 
-    document.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-    });
-    document.addEventListener("dragstart", (e) => {
-      e.preventDefault();
-    });
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    document.addEventListener("dragstart", (e) => e.preventDefault());
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    syncLanguageContent();
+    syncScreenState();
   </script>
 </body>
 </html>
