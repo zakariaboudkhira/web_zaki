@@ -745,26 +745,32 @@
   }
 
   .zf-lang-btn {
-    min-width: 54px;
-    height: 38px;
-    padding: 0 13px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
-    font-size: 0.92rem;
-    font-weight: 700;
+    height: 40px;
+    padding: 0;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  }
+
+  .zf-lang-btn img {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+    transition: transform 0.22s ease, filter 0.25s ease;
   }
 
   .zf-lang-btn.is-switch {
-    transform: scale(0.86) rotate(-5deg);
-    background: rgba(255, 255, 255, 0.22);
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
+    transform: scale(0.84) rotate(-4deg);
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.65));
   }
 
   .zf-lang-btn:active {
@@ -1197,7 +1203,7 @@
       const lang = getLang();
       setLang(lang);
       const t = TEXTS[lang];
-      langBtn.textContent = t.toggle;
+      langBtn.innerHTML = `<img src="${lang === 'ar' ? 'ar.png' : 'en.png'}" alt="${lang}" />`;
 
       const animClass = anim === "next" ? "zf-anim-next" : anim === "prev" ? "zf-anim-prev" : "";
 
