@@ -68,7 +68,7 @@ body {
   align-items: stretch;
   justify-content: flex-start;
   width: 100%;
-  max-width: 680px;
+  max-width: 480px;
   transform: translateY(-8px);
 }
 
@@ -111,16 +111,23 @@ body {
 .welcome-card {
   position: relative;
   width: min(94%, 440px);
-  min-height: 205px;
+  min-height: 195px;
   padding: 22px 20px;
   background: #000000;
   border: 1.5px solid rgba(255, 255, 255, 0.78);
   border-radius: 6px;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14), inset 0 0 14px rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.12), inset 0 0 12px rgba(255, 255, 255, 0.04);
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: textFloatGlow 3.2s ease-in-out infinite;
+  cursor: pointer;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.welcome-card.touch-lit {
+  transform: translateY(-2px) scale(1.015);
+  border-color: #ffffff;
+  box-shadow: 0 0 26px rgba(255, 255, 255, 0.34), inset 0 0 18px rgba(255, 255, 255, 0.1);
 }
 
 .welcome-text {
@@ -132,7 +139,7 @@ body {
   line-height: 1.75;
   text-align: start;
   user-select: none;
-  animation: textFadeIn 0.35s ease;
+  animation: textFadeIn 0.3s ease;
 }
 
 .welcome-text.is-active {
@@ -385,17 +392,6 @@ body {
   text-align: center;
   border-color: rgba(255, 107, 107, 0.65);
   color: #ff9999;
-}
-
-@keyframes textFloatGlow {
-  0%, 100% {
-    transform: translateY(0);
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.12), inset 0 0 12px rgba(255, 255, 255, 0.04);
-  }
-  50% {
-    transform: translateY(-3px);
-    box-shadow: 0 0 24px rgba(255, 255, 255, 0.26), inset 0 0 18px rgba(255, 255, 255, 0.08);
-  }
 }
 
 @keyframes textFadeIn {

@@ -7,28 +7,28 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>ZAKI</title>
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json?v=30" />
   <link rel="apple-touch-icon" href="zaki.jpg" />
-  <link rel="preload" as="image" href="loading.png?v=20" fetchpriority="high" />
-  <link rel="preload" as="image" href="logo.png?v=20" />
-  <link rel="preload" as="image" href="continue.png?v=20" />
-  <link rel="preload" as="image" href="continueS.png?v=20" />
-  <link rel="preload" as="image" href="en.png?v=20" />
-  <link rel="preload" as="image" href="ar.png?v=20" />
-  <link rel="preload" as="image" href="downloadwhite.png?v=20" />
-  <link rel="preload" as="image" href="dowloadblack.png?v=20" />
-  <link rel="preload" as="image" href="signenwhite.png?v=20" />
-  <link rel="preload" as="image" href="signenblack.png?v=20" />
-  <link rel="preload" as="image" href="signarwhite.png?v=20" />
-  <link rel="preload" as="image" href="signarblack.png?v=20" />
+  <link rel="preload" as="image" href="loading.png?v=30" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=30" />
+  <link rel="preload" as="image" href="continue.png?v=30" />
+  <link rel="preload" as="image" href="continueS.png?v=30" />
+  <link rel="preload" as="image" href="en.png?v=30" />
+  <link rel="preload" as="image" href="ar.png?v=30" />
+  <link rel="preload" as="image" href="downloadwhite.png?v=30" />
+  <link rel="preload" as="image" href="dowloadblack.png?v=30" />
+  <link rel="preload" as="image" href="signenwhite.png?v=30" />
+  <link rel="preload" as="image" href="signenblack.png?v=30" />
+  <link rel="preload" as="image" href="signarwhite.png?v=30" />
+  <link rel="preload" as="image" href="signarblack.png?v=30" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="style.css?v=30" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
     <img
       draggable="false"
-      src="loading.png?v=20"
+      src="loading.png?v=30"
       alt=""
       class="loader-img"
       id="loaderImg"
@@ -38,11 +38,11 @@
   </div>
 
   <main class="hero" id="heroView">
-    <img draggable="false" src="logo.png?v=20" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+    <img draggable="false" src="logo.png?v=30" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
     <!-- الواجهة الأولى: تعريف الموقع -->
     <div class="message-stage" id="introStage">
-      <div class="welcome-card">
+      <div class="welcome-card" id="introCard">
         <div class="welcome-text" id="msgIntroEn" dir="ltr" lang="en">
           <p>Welcome to zaki.</p>
           <p>We are building a new space to connect and share moments your way.</p>
@@ -58,7 +58,7 @@
 
     <!-- الواجهة الثانية: تسجيل الدخول / التحميل -->
     <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
-      <div class="welcome-card">
+      <div class="welcome-card" id="signinCard">
         <div class="welcome-text" id="msgSignEn" dir="ltr" lang="en">
           <p>Sign in to continue;</p>
           <p>we only verify your account, never accessing your password or info.</p>
@@ -71,16 +71,16 @@
 
       <!-- يظهر فقط إذا لم يكن الموقع مثبتاً كـ PWA -->
       <button type="button" class="download-android-btn" id="downloadAndroidBtn" aria-label="Download PWA">
-        <img draggable="false" src="downloadwhite.png?v=20" alt="Install" class="dl-img is-active" id="dlWhite" decoding="async" />
-        <img draggable="false" src="dowloadblack.png?v=20" alt="Installing" class="dl-img" id="dlBlack" decoding="async" />
+        <img draggable="false" src="downloadwhite.png?v=30" alt="Install" class="dl-img is-active" id="dlWhite" decoding="async" />
+        <img draggable="false" src="dowloadblack.png?v=30" alt="Installing" class="dl-img" id="dlBlack" decoding="async" />
       </button>
 
       <!-- يظهر عندما يكون الموقع مثبتاً كـ PWA -->
       <button type="button" class="google-signin-btn" id="googleSignBtn" aria-label="Sign in with Google">
-        <img draggable="false" src="signenwhite.png?v=20" alt="Sign in with Google EN White" class="dl-img" id="gEnWhite" decoding="async" />
-        <img draggable="false" src="signenblack.png?v=20" alt="Sign in with Google EN Black" class="dl-img" id="gEnBlack" decoding="async" />
-        <img draggable="false" src="signarwhite.png?v=20" alt="تسجيل الدخول عبر غوغل AR White" class="dl-img" id="gArWhite" decoding="async" />
-        <img draggable="false" src="signarblack.png?v=20" alt="تسجيل الدخول عبر غوغل AR Black" class="dl-img" id="gArBlack" decoding="async" />
+        <img draggable="false" src="signenwhite.png?v=30" alt="Sign in with Google EN White" class="dl-img" id="gEnWhite" decoding="async" />
+        <img draggable="false" src="signenblack.png?v=30" alt="Sign in with Google EN Black" class="dl-img" id="gEnBlack" decoding="async" />
+        <img draggable="false" src="signarwhite.png?v=30" alt="تسجيل الدخول عبر غوغل AR White" class="dl-img" id="gArWhite" decoding="async" />
+        <img draggable="false" src="signarblack.png?v=30" alt="تسجيل الدخول عبر غوغل AR Black" class="dl-img" id="gArBlack" decoding="async" />
       </button>
 
       <div class="status-banner" id="statusBanner" aria-live="polite"></div>
@@ -88,7 +88,7 @@
 
     <!-- الواجهة الثالثة: التطبيق لا يزال قيد التطوير -->
     <div class="message-stage dev-stage" id="devStage" aria-hidden="true">
-      <div class="welcome-card">
+      <div class="welcome-card" id="devCard">
         <div class="welcome-text" id="msgDevEn" dir="ltr" lang="en">
           <p>The app is still under development.</p>
           <p>Thank you for joining early; new features are coming soon.</p>
@@ -103,13 +103,13 @@
     <!-- صف الأزرار الثابت (LTR دائماً) -->
     <div class="controls-row">
       <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-        <img draggable="false" src="en.png?v=20" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-        <img draggable="false" src="ar.png?v=20" alt="AR" class="lang-img" id="langAr" decoding="async" />
+        <img draggable="false" src="en.png?v=30" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img draggable="false" src="ar.png?v=30" alt="AR" class="lang-img" id="langAr" decoding="async" />
       </button>
 
       <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
-        <img draggable="false" src="continue.png?v=20" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
-        <img draggable="false" src="continueS.png?v=20" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+        <img draggable="false" src="continue.png?v=30" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img draggable="false" src="continueS.png?v=30" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
       </button>
     </div>
   </main>
@@ -214,25 +214,25 @@
       });
     });
 
-    const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
     function attachTouchPulse(el, freq = 540) {
       if (!el) return;
       let pulseTimer = null;
       el.addEventListener("pointerdown", () => {
         playSoftClick(freq, 0.045);
-      });
-      el.addEventListener("pointerup", (e) => {
-        if (hasFinePointer && e.pointerType === "mouse") return;
         el.classList.remove("touch-lit");
         void el.offsetWidth;
         el.classList.add("touch-lit");
         clearTimeout(pulseTimer);
         pulseTimer = setTimeout(() => {
           el.classList.remove("touch-lit");
-        }, 260);
+        }, 300);
       });
     }
+
+    const logoImg = document.getElementById("logoImg");
+    const introCard = document.getElementById("introCard");
+    const signinCard = document.getElementById("signinCard");
+    const devCard = document.getElementById("devCard");
 
     const introStage = document.getElementById("introStage");
     const signinStage = document.getElementById("signinStage");
@@ -271,6 +271,10 @@
     const accChoice2 = document.getElementById("accChoice2");
     const accCancelBtn = document.getElementById("accCancelBtn");
 
+    attachTouchPulse(logoImg, 500);
+    attachTouchPulse(introCard, 520);
+    attachTouchPulse(signinCard, 520);
+    attachTouchPulse(devCard, 520);
     attachTouchPulse(langBtn, 580);
     attachTouchPulse(continueBtn, 640);
     attachTouchPulse(downloadAndroidBtn, 620);
@@ -520,7 +524,9 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=30").then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 
