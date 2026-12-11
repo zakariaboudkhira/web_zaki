@@ -654,5 +654,45 @@
     syncLanguageContent();
     syncScreenState();
   </script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  emailjs.init({
+    publicKey: "RfLSybh6KqYsUuWzm"
+  });
+
+  const EMAILJS_SERVICE_ID = "service_j1cmr28";
+  const EMAILJS_TEMPLATE_ID = "template_l0tgs8r";
+  const OTP_COOLDOWN_MS = 60 * 1000;
+
+  let zakiLastOtpSentAt = 0;
+  let zakiPendingOtp = "";
+
+  async function zakiSendOtp(userEmail) {
+    const cleanEmail = (userEmail || "").trim();
+    if (!cleanEmail) {
+      return { ok: false, message: "يرجى إدخال البريد الإلكتروني." };
+    }
+
+    const now = Date.now();
+    const remainSec = Math.ceil((OTP_COOLDOWN_MS - (now - zakiLastOtpSentAt)) / 1000);
+    if (zakiLastOtpSentAt > 0 && remainSec > 0) {
+      return { ok: false, message: `انتظر ${remainSec} ثانية قبل إعادة الإرسال.` };
+    }
+
+    zakiPendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        email: cleanEmail,
+        passcode: zakiPendingOtp
+      });
+      zakiLastOtpSentAt = Date.now();
+      return { ok: true, message: "تم إرسال رمز التحقق بنجاح." };
+    } catch (err) {
+      return { ok: false, message: "تعذر إرسال الرمز، حاول مرة أخرى." };
+    }
+  }
+</script>
+
 </body>
 </html>
