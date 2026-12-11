@@ -711,9 +711,10 @@
     flex-direction: column;
     justify-content: space-between;
     padding: 24px 18px;
-    background: radial-gradient(circle at top, #171722 0%, #070709 70%);
+    background: radial-gradient(circle at top, #181824 0%, #070709 72%);
     color: #ffffff;
     box-sizing: border-box;
+    overflow-y: auto;
   }
 
   #zakiOnboardingOverlay.is-hidden {
@@ -736,8 +737,8 @@
     height: 64px;
     border-radius: 18px;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 22px rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.18);
     background: #121218;
   }
 
@@ -746,29 +747,35 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px 0;
+    padding: 18px 0;
   }
 
   .zaki-ob-card {
     width: 100%;
     max-width: 460px;
-    background: rgba(18, 18, 24, 0.92);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 22px;
     padding: 26px 22px;
     text-align: center;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.68);
     animation: zakiCardIn 0.28s ease;
   }
 
   @keyframes zakiCardIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .zaki-ob-title {
     margin: 0 0 10px;
-    font-size: 1.3rem;
+    font-size: 1.32rem;
     font-weight: 700;
     color: #ffffff;
   }
@@ -776,19 +783,19 @@
   .zaki-ob-desc {
     margin: 0;
     font-size: 0.98rem;
-    line-height: 1.75;
-    color: #b8b8c2;
+    line-height: 1.78;
+    color: #b8b8c4;
   }
 
   .zaki-ob-note {
     margin-top: 14px;
     padding: 12px 14px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     font-size: 0.9rem;
     line-height: 1.65;
-    color: #f4f4f5;
+    color: #f4f4f6;
   }
 
   .zaki-ob-bottom {
@@ -820,23 +827,34 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    white-space: nowrap;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
   }
 
   .zaki-btn-back {
-    background: #14141b;
+    background: #14141c;
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.08);
   }
 
   .zaki-btn-next {
     background: #ffffff;
     color: #09090b;
     border: 1px solid #ffffff;
-    box-shadow: 0 0 16px rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
   }
 
-  .zaki-btn-back:active,
+  .zaki-btn-back:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+  }
+
+  .zaki-btn-next:hover {
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
+  }
+
+  .zaki-btn-back:active:not(:disabled),
   .zaki-btn-next:active {
     transform: scale(0.95);
   }
@@ -844,6 +862,7 @@
   .zaki-btn-back:disabled {
     opacity: 0.28;
     cursor: not-allowed;
+    box-shadow: none;
   }
 
   .zaki-ob-dots {
@@ -869,7 +888,6 @@
     box-shadow: 0 0 16px rgba(255, 255, 255, 0.9);
   }
 
-  /* لوحة إنشاء الحساب وتسجيل الدخول بالاسم وكلمة السر */
   #zakiLocalAuthPanel {
     position: fixed;
     inset: 0;
@@ -913,7 +931,7 @@
     height: 54px;
     border-radius: 15px;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.22);
   }
 
   .zaki-mode-switch {
@@ -939,6 +957,7 @@
     background: #ffffff;
     color: #09090b;
     border-color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.28);
   }
 
   .zaki-field {
@@ -975,6 +994,7 @@
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.28);
   }
 
   .zaki-auth-msg {
