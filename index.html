@@ -694,312 +694,648 @@
   }
 </script>
 
-<script>
+
+
+
+<!-- ZAKI Clean Onboarding & Local Username/Password Auth -->
+<style id="zakiCleanStyles">
+  #googleSignBtn {
+    display: none !important;
+  }
+
+  #zakiOnboardingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 18px;
+    background: radial-gradient(circle at top, #171722 0%, #070709 70%);
+    color: #ffffff;
+    box-sizing: border-box;
+  }
+
+  #zakiOnboardingOverlay.is-hidden {
+    display: none !important;
+  }
+
+  #zakiOnboardingOverlay * {
+    box-sizing: border-box;
+  }
+
+  .zaki-ob-top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 6px;
+  }
+
+  .zaki-ob-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.16);
+    background: #121218;
+  }
+
+  .zaki-ob-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+  }
+
+  .zaki-ob-card {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(18, 18, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    animation: zakiCardIn 0.28s ease;
+  }
+
+  @keyframes zakiCardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .zaki-ob-title {
+    margin: 0 0 10px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .zaki-ob-desc {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: #b8b8c2;
+  }
+
+  .zaki-ob-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #f4f4f5;
+  }
+
+  .zaki-ob-bottom {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .zaki-ob-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .zaki-btn-back,
+  .zaki-btn-next {
+    flex: 1;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+
+  .zaki-btn-back {
+    background: #14141b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .zaki-btn-next {
+    background: #ffffff;
+    color: #09090b;
+    border: 1px solid #ffffff;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.28);
+  }
+
+  .zaki-btn-back:active,
+  .zaki-btn-next:active {
+    transform: scale(0.95);
+  }
+
+  .zaki-btn-back:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+  }
+
+  .zaki-ob-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .zaki-ob-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transition: all 0.25s ease;
+  }
+
+  .zaki-ob-dot.is-active {
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.9);
+  }
+
+  /* لوحة إنشاء الحساب وتسجيل الدخول بالاسم وكلمة السر */
+  #zakiLocalAuthPanel {
+    position: fixed;
+    inset: 0;
+    z-index: 960;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 5, 8, 0.88);
+    backdrop-filter: blur(6px);
+    box-sizing: border-box;
+  }
+
+  #zakiLocalAuthPanel.is-open {
+    display: flex;
+  }
+
+  #zakiLocalAuthPanel * {
+    box-sizing: border-box;
+  }
+
+  .zaki-auth-box {
+    width: 100%;
+    max-width: 420px;
+    background: #121218;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 22px;
+    padding: 24px 20px;
+    color: #ffffff;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
+  }
+
+  .zaki-auth-top {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .zaki-auth-top img {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .zaki-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .zaki-mode-btn {
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #181822;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .zaki-mode-btn.is-selected {
+    background: #ffffff;
+    color: #09090b;
+    border-color: #ffffff;
+  }
+
+  .zaki-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .zaki-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #0c0c10;
+    color: #ffffff;
+    font-size: 0.96rem;
+    outline: none;
+  }
+
+  .zaki-input:focus {
+    border-color: #ffffff;
+  }
+
+  .zaki-submit-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 6px;
+    border-radius: 14px;
+    border: 1px solid #ffffff;
+    background: #ffffff;
+    color: #09090b;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .zaki-auth-msg {
+    margin-top: 12px;
+    min-height: 22px;
+    font-size: 0.9rem;
+    text-align: center;
+    color: #e4e4e7;
+  }
+
+  .zaki-session-bar {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.88rem;
+  }
+
+  .zaki-session-bar.is-visible {
+    display: flex;
+  }
+
+  .zaki-logout-btn {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #1b1b24;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+</style>
+
+<section id="zakiOnboardingOverlay" aria-label="ZAKI Onboarding">
+  <div class="zaki-ob-top">
+    <img src="logo.png?v=40" alt="ZAKI" class="zaki-ob-logo" />
+  </div>
+
+  <div class="zaki-ob-center">
+    <div class="zaki-ob-card" id="zakiObCard"></div>
+  </div>
+
+  <div class="zaki-ob-bottom">
+    <div class="zaki-ob-actions">
+      <button type="button" class="zaki-btn-back" id="zakiObBackBtn">عودة</button>
+      <button type="button" class="zaki-btn-next" id="zakiObNextBtn">متابعة</button>
+    </div>
+
+    <div class="zaki-ob-dots" id="zakiObDots">
+      <span class="zaki-ob-dot is-active"></span>
+      <span class="zaki-ob-dot"></span>
+      <span class="zaki-ob-dot"></span>
+    </div>
+  </div>
+</section>
+
+<section id="zakiLocalAuthPanel" aria-label="Account Auth">
+  <div class="zaki-auth-box">
+    <div class="zaki-auth-top">
+      <img src="logo.png?v=40" alt="ZAKI" />
+    </div>
+
+    <div class="zaki-mode-switch">
+      <button type="button" class="zaki-mode-btn is-selected" id="zakiModeRegisterBtn">إنشاء حساب</button>
+      <button type="button" class="zaki-mode-btn" id="zakiModeLoginBtn">تسجيل الدخول</button>
+    </div>
+
+    <div class="zaki-field">
+      <input type="text" id="zakiUsernameInput" class="zaki-input" autocomplete="username" placeholder="اسم الحساب" />
+      <input type="password" id="zakiPassInput" class="zaki-input" autocomplete="current-password" placeholder="كلمة السر" />
+    </div>
+
+    <button type="button" id="zakiAuthSubmitBtn" class="zaki-submit-btn">إنشاء حساب</button>
+
+    <div class="zaki-auth-msg" id="zakiAuthMsg"></div>
+
+    <div class="zaki-session-bar" id="zakiSessionBar">
+      <span id="zakiActiveUserLabel"></span>
+      <button type="button" class="zaki-logout-btn" id="zakiLogoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+</section>
+
+<script id="zakiCleanScript">
   (function () {
-    const USERS_KEY = "zaki_saved_users_v1";
-    const SESSION_KEY = "zaki_active_session_v1";
+    const ACCOUNTS_KEY = "zaki_accounts_v2";
+    const CURRENT_USER_KEY = "zaki_current_user_v2";
 
-    const inputs = Array.from(document.querySelectorAll("input"));
-    const emailInput = inputs[0] || null;
-    const otpInput = inputs[1] || null;
+    const overlay = document.getElementById("zakiOnboardingOverlay");
+    const authPanel = document.getElementById("zakiLocalAuthPanel");
+    if (!overlay || !authPanel) return;
 
-    const emailContinueBtn = document.getElementById("emailContinueBtn");
-    const otpContinueBtn = document.getElementById("otpContinueBtn");
+    const cardEl = document.getElementById("zakiObCard");
+    const backBtn = document.getElementById("zakiObBackBtn");
+    const nextBtn = document.getElementById("zakiObNextBtn");
+    const dots = Array.from(overlay.querySelectorAll(".zaki-ob-dot"));
 
-    function getUsers() {
+    const modeRegBtn = document.getElementById("zakiModeRegisterBtn");
+    const modeLogBtn = document.getElementById("zakiModeLoginBtn");
+    const userInput = document.getElementById("zakiUsernameInput");
+    const passInput = document.getElementById("zakiPassInput");
+    const submitBtn = document.getElementById("zakiAuthSubmitBtn");
+    const msgEl = document.getElementById("zakiAuthMsg");
+    const sessionBar = document.getElementById("zakiSessionBar");
+    const activeUserLabel = document.getElementById("zakiActiveUserLabel");
+    const logoutBtn = document.getElementById("zakiLogoutBtn");
+
+    function getLang() {
+      const l = (document.documentElement.lang || "").toLowerCase();
+      return l.startsWith("en") ? "en" : "ar";
+    }
+
+    const TEXTS = {
+      ar: {
+        back: "عودة",
+        next: "متابعة",
+        done: "تم",
+        register: "إنشاء حساب",
+        login: "تسجيل الدخول",
+        logout: "تسجيل الخروج",
+        userPlaceholder: "اسم الحساب",
+        passPlaceholder: "كلمة السر",
+        slides: [
+          {
+            title: "مرحباً بك في ZAKI",
+            desc: "أهلاً بك في موقع ZAKI للتواصل ومشاركة اللحظات بواجهة بسيطة وسريعة.",
+            note: ""
+          },
+          {
+            title: "الدخول إلى البروفايل",
+            desc: "بعد إنشاء حسابك أو تسجيل الدخول، يمكنك الوصول إلى ملفك الشخصي ومراجعة معلوماتك بسهولة.",
+            note: "مثال: افتح حسابك باسم المستخدم وكلمة السر ← انتقل إلى البروفايل لعرض بياناتك."
+          },
+          {
+            title: "كيف يعمل الشات في الموقع",
+            desc: "يتيح لك قسم الشات التواصل وإرسال الرسائل مباشرة داخل الموقع بشكل منظم وسريع.",
+            note: "مثال: ادخل إلى قسم الشات ← اختر المحادثة ← اكتب رسالتك وأرسلها."
+          }
+        ],
+        errEmpty: "يرجى إدخال اسم الحساب وكلمة السر.",
+        errShortPass: "كلمة السر يجب أن تكون 4 أحرف على الأقل.",
+        errExists: "اسم الحساب مستخدم مسبقاً، اختر اسماً آخر أو سجّل الدخول.",
+        okCreated: "تم إنشاء الحساب وحفظه بنجاح.",
+        errNotFound: "هذا الحساب غير موجود، قم بإنشاء حساب أولاً.",
+        errWrongPass: "كلمة السر غير صحيحة.",
+        okLoggedIn: "تم تسجيل الدخول بنجاح.",
+        loggedInAs: "الحساب النشط: "
+      },
+      en: {
+        back: "Back",
+        next: "Next",
+        done: "Done",
+        register: "Create Account",
+        login: "Sign In",
+        logout: "Log Out",
+        userPlaceholder: "Username",
+        passPlaceholder: "Password",
+        slides: [
+          {
+            title: "Welcome to ZAKI",
+            desc: "Welcome to ZAKI, a simple and fast space to connect and share moments.",
+            note: ""
+          },
+          {
+            title: "Accessing Your Profile",
+            desc: "Once signed in with your username and password, you can open your profile and manage your info.",
+            note: "Example: Sign in with your account → Open Profile → View or update your details."
+          },
+          {
+            title: "How Chat Works",
+            desc: "The Chat section lets you start conversations and exchange messages smoothly.",
+            note: "Example: Go to Chat → Pick a conversation → Type and send your message."
+          }
+        ],
+        errEmpty: "Please enter both username and password.",
+        errShortPass: "Password must be at least 4 characters.",
+        errExists: "This username is already taken. Try another or sign in.",
+        okCreated: "Account created and saved successfully.",
+        errNotFound: "Account not found. Please create an account first.",
+        errWrongPass: "Incorrect password.",
+        okLoggedIn: "Signed in successfully.",
+        loggedInAs: "Signed in as: "
+      }
+    };
+
+    let slideIdx = 0;
+    let authMode = "register"; // "register" | "login"
+
+    function loadAccounts() {
       try {
-        return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
       } catch (_) {
         return {};
       }
     }
 
-    function saveUsers(users) {
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    function saveAccounts(acc) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc));
     }
 
-    function setSession(email) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ email, loggedInAt: Date.now() }));
-      document.dispatchEvent(new CustomEvent("zaki:authenticated", { detail: { email } }));
+    function getCurrentUser() {
+      return localStorage.getItem(CURRENT_USER_KEY) || "";
     }
 
-    const hostContainer =
-      (emailContinueBtn && emailContinueBtn.parentElement) ||
-      (otpContinueBtn && otpContinueBtn.parentElement) ||
-      document.body;
-
-    const statusBox = document.createElement("div");
-    statusBox.id = "zakiAuthStatus";
-    statusBox.style.cssText = "margin-top:10px;font-size:0.9rem;text-align:center;color:#e4e4e7;";
-    hostContainer.appendChild(statusBox);
-
-    const passwordBox = document.createElement("div");
-    passwordBox.id = "zakiPasswordBox";
-    passwordBox.style.cssText = "display:none;margin-top:12px;gap:8px;flex-direction:column;";
-    passwordBox.innerHTML = `
-      <input type="password" id="zakiPasswordInput" placeholder="أدخل كلمة السر" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#14141a;color:#fff;width:100%;" />
-      <button type="button" id="zakiPasswordSubmitBtn" style="padding:10px 14px;border-radius:10px;border:none;background:#fff;color:#09090b;font-weight:700;cursor:pointer;">تأكيد كلمة السر</button>
-    `;
-    hostContainer.appendChild(passwordBox);
-
-    const passwordInput = document.getElementById("zakiPasswordInput");
-    const passwordSubmitBtn = document.getElementById("zakiPasswordSubmitBtn");
-
-    let pendingFlow = null;
-    let activeEmail = "";
-
-    function showPasswordPrompt(mode, email, hintText) {
-      pendingFlow = mode;
-      activeEmail = email;
-      passwordBox.style.display = "flex";
-      passwordInput.value = "";
-      passwordSubmitBtn.textContent = mode === "register" ? "حفظ كلمة السر والدخول" : "تسجيل الدخول";
-      statusBox.textContent = hintText;
-      passwordInput.focus();
+    function setCurrentUser(username) {
+      if (username) {
+        localStorage.setItem(CURRENT_USER_KEY, username);
+      } else {
+        localStorage.removeItem(CURRENT_USER_KEY);
+      }
+      renderSessionState();
     }
 
-    if (emailContinueBtn) {
-      emailContinueBtn.addEventListener("click", async () => {
-        const email = (emailInput ? emailInput.value : "").trim().toLowerCase();
-        if (!email) {
-          statusBox.textContent = "يرجى إدخال البريد الإلكتروني أولاً.";
-          return;
-        }
-
-        const users = getUsers();
-        if (users[email] && users[email].password) {
-          showPasswordPrompt("login", email, "هذا الحساب محفوظ على هذا المتصفح. أدخل كلمة السر للدخول مباشرة.");
-          return;
-        }
-
-        passwordBox.style.display = "none";
-        activeEmail = email;
-        statusBox.textContent = "جارٍ إرسال رمز التحقق...";
-
-        const res = await zakiSendOtp(email);
-        statusBox.textContent = res.message;
-      });
+    function renderSessionState() {
+      const t = TEXTS[getLang()];
+      const active = getCurrentUser();
+      if (active) {
+        sessionBar.classList.add("is-visible");
+        activeUserLabel.textContent = t.loggedInAs + active;
+      } else {
+        sessionBar.classList.remove("is-visible");
+        activeUserLabel.textContent = "";
+      }
     }
 
-    if (otpContinueBtn) {
-      otpContinueBtn.addEventListener("click", () => {
-        const enteredCode = (otpInput ? otpInput.value : "").trim();
-        const email = (emailInput ? emailInput.value : activeEmail).trim().toLowerCase();
-
-        if (!email) {
-          statusBox.textContent = "أدخل البريد الإلكتروني أولاً.";
-          return;
-        }
-        if (!zakiPendingOtp) {
-          statusBox.textContent = "أرسل رمز التحقق أولاً.";
-          return;
-        }
-        if (enteredCode !== zakiPendingOtp) {
-          statusBox.textContent = "رمز التحقق غير صحيح.";
-          return;
-        }
-
-        zakiPendingOtp = "";
-        showPasswordPrompt("register", email, "تم التحقق بنجاح! أنشئ كلمة سر لحسابك (4 أحرف أو أكثر):");
-      });
+    function applyAuthMode(mode) {
+      authMode = mode;
+      const t = TEXTS[getLang()];
+      modeRegBtn.classList.toggle("is-selected", mode === "register");
+      modeLogBtn.classList.toggle("is-selected", mode === "login");
+      submitBtn.textContent = mode === "register" ? t.register : t.login;
+      msgEl.textContent = "";
     }
 
-    if (passwordSubmitBtn) {
-      passwordSubmitBtn.addEventListener("click", () => {
-        const pass = passwordInput.value;
-        if (!pass || pass.length < 4) {
-          statusBox.textContent = "كلمة السر يجب أن تكون 4 أحرف على الأقل.";
-          return;
-        }
+    function renderSlide() {
+      const lang = getLang();
+      const t = TEXTS[lang];
+      const slide = t.slides[slideIdx] || t.slides[0];
 
-        const users = getUsers();
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
-        if (pendingFlow === "register") {
-          users[activeEmail] = { password: pass, createdAt: Date.now() };
-          saveUsers(users);
-          passwordBox.style.display = "none";
-          statusBox.textContent = "تم حفظ الحساب وكلمة السر بنجاح.";
-          setSession(activeEmail);
-        } else if (pendingFlow === "login") {
-          if (users[activeEmail] && users[activeEmail].password === pass) {
-            passwordBox.style.display = "none";
-            statusBox.textContent = "تم تسجيل الدخول بنجاح.";
-            setSession(activeEmail);
-          } else {
-            statusBox.textContent = "كلمة السر غير صحيحة.";
-          }
-        }
-      });
-    }
-  })();
-</script>
+      cardEl.style.animation = "none";
+      void cardEl.offsetWidth;
+      cardEl.style.animation = "zakiCardIn 0.28s ease";
 
-<!-- ZAKI Stage 1: 3-Step Onboarding -->
-<section id="zakiStage1Onboarding" style="display:none;min-height:100dvh;padding:24px 18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at top,#171722 0%,#070709 68%);color:#ffffff;">
-  <style>
-    #zakiStage1Onboarding * { box-sizing: border-box; }
-    #zakiStage1Onboarding .z1-top { display:flex; justify-content:center; align-items:center; padding-top:6px; }
-    #zakiStage1Onboarding .z1-logo { width:64px; height:64px; border-radius:18px; object-fit:cover; border:1px solid rgba(255,255,255,0.18); box-shadow:0 0 22px rgba(255,255,255,0.16); background:#13131a; }
-    #zakiStage1Onboarding .z1-main { flex:1; display:flex; align-items:center; justify-content:center; padding:18px 0; }
-    #zakiStage1Onboarding .z1-card { width:100%; max-width:450px; background:linear-gradient(160deg,rgba(255,255,255,0.06),rgba(255,255,255,0.015)); border:1px solid rgba(255,255,255,0.16); border-radius:22px; padding:26px 22px; text-align:center; box-shadow:0 18px 42px rgba(0,0,0,0.65); animation:z1FadeIn 0.32s ease; }
-    @keyframes z1FadeIn { from { opacity:0; transform:translateY(10px) scale(0.98); } to { opacity:1; transform:translateY(0) scale(1); } }
-    #zakiStage1Onboarding .z1-title { font-size:1.3rem; font-weight:700; margin:0 0 12px; color:#ffffff; }
-    #zakiStage1Onboarding .z1-desc { font-size:0.98rem; line-height:1.75; margin:0; color:#b4b4be; }
-    #zakiStage1Onboarding .z1-example { margin-top:16px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,0.04); border:1px dashed rgba(255,255,255,0.22); font-size:0.9rem; line-height:1.65; color:#f4f4f5; }
-    #zakiStage1Onboarding .z1-bottom { width:100%; max-width:450px; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:20px; }
-    #zakiStage1Onboarding .z1-controls { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    #zakiStage1Onboarding .z1-arrow { width:52px; height:52px; border-radius:50%; border:1px solid rgba(255,255,255,0.2); background:#121218; color:#ffffff; font-size:1.3rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
-    #zakiStage1Onboarding .z1-arrow:active { transform:scale(0.84); box-shadow:0 0 18px rgba(255,255,255,0.65); }
-    #zakiStage1Onboarding .z1-arrow:disabled { opacity:0.25; cursor:not-allowed; box-shadow:none; }
-    #zakiStage1Onboarding .z1-next { flex:1; height:52px; border-radius:16px; border:1px solid rgba(255,255,255,0.35); background:#ffffff; color:#09090b; font-size:1rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:transform 0.16s ease, box-shadow 0.2s ease; }
-    #zakiStage1Onboarding .z1-next:active { transform:scale(0.95); box-shadow:0 0 18px rgba(255,255,255,0.65); }
-    #zakiStage1Onboarding .z1-dots { display:flex; align-items:center; justify-content:center; gap:12px; padding-bottom:6px; }
-    #zakiStage1Onboarding .z1-dot { width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,0.38); transition:all 0.26s ease; }
-    #zakiStage1Onboarding .z1-dot.is-active { width:16px; height:16px; background:#ffffff; box-shadow:0 0 16px rgba(255,255,255,0.9); }
-  </style>
-
-  <div class="z1-top">
-    <img src="logo.png?v=40" alt="ZAKI" class="z1-logo" />
-  </div>
-
-  <div class="z1-main">
-    <div class="z1-card" id="z1Card"></div>
-  </div>
-
-  <div class="z1-bottom">
-    <div class="z1-controls">
-      <button type="button" class="z1-arrow" id="z1BackBtn" aria-label="Back">→</button>
-      <button type="button" class="z1-next" id="z1NextBtn">←</button>
-    </div>
-    <div class="z1-dots" id="z1Dots">
-      <span class="z1-dot is-active"></span>
-      <span class="z1-dot"></span>
-      <span class="z1-dot"></span>
-    </div>
-  </div>
-</section>
-
-<script>
-  (function () {
-    const stage = document.getElementById("zakiStage1Onboarding");
-    if (!stage) return;
-
-    const card = document.getElementById("z1Card");
-    const backBtn = document.getElementById("z1BackBtn");
-    const nextBtn = document.getElementById("z1NextBtn");
-    const dots = Array.from(stage.querySelectorAll(".z1-dot"));
-
-    function currentLang() {
-      const langAttr = (document.documentElement.lang || "").toLowerCase();
-      if (langAttr.startsWith("en")) return "en";
-      return "ar";
-    }
-
-    function isRTL() {
-      const dir = document.documentElement.dir || document.body.dir || getComputedStyle(document.body).direction;
-      return dir === "rtl" || currentLang() === "ar";
-    }
-
-    const CONTENT = {
-      ar: [
-        {
-          title: "مرحباً بك في ZAKI",
-          desc: "أهلاً بك في منصتك للتواصل ومشاركة اللحظات بسهولة ووضوح.",
-          example: ""
-        },
-        {
-          title: "الدخول إلى البروفايل",
-          desc: "يمكنك الوصول إلى ملفك الشخصي ومتابعة بياناتك وصورتك بسهولة من الواجهة.",
-          example: "مثال: اضغط على صورة البروفايل في الأعلى ← افتح الملف الشخصي ← استعرض أو حدّث معلوماتك."
-        },
-        {
-          title: "كيف يعمل الشات في الموقع",
-          desc: "من خلال قسم الشات يمكنك بدء المحادثات وتبادل الرسائل بسلاسة مع الآخرين.",
-          example: "مثال: انتقل إلى تبويب الشات ← اختر المحادثة ← اكتب رسالتك وأرسلها."
-        }
-      ],
-      en: [
-        {
-          title: "Welcome to ZAKI",
-          desc: "A simple welcome to your space for connecting and sharing moments.",
-          example: ""
-        },
-        {
-          title: "Accessing Your Profile",
-          desc: "Open your profile to view and manage your account details and profile picture.",
-          example: "Example: Tap the profile avatar at the top → Open profile → View or update your details."
-        },
-        {
-          title: "How Chat Works in ZAKI",
-          desc: "Use the Chat section to start conversations and exchange messages smoothly.",
-          example: "Example: Open the Chat tab → Pick a conversation → Type and send your message."
-        }
-      ]
-    };
-
-    let index = 0;
-
-    function render() {
-      const rtl = isRTL();
-      const lang = currentLang();
-      const list = CONTENT[lang] || CONTENT.ar;
-      const item = list[index] || list[0];
-
-      card.style.animation = "none";
-      void card.offsetWidth;
-      card.style.animation = "z1FadeIn 0.32s ease";
-
-      card.innerHTML = `
-        <h2 class="z1-title">${item.title}</h2>
-        <p class="z1-desc">${item.desc}</p>
-        ${item.example ? `<div class="z1-example">${item.example}</div>` : ""}
+      cardEl.innerHTML = `
+        <h2 class="zaki-ob-title">${slide.title}</h2>
+        <p class="zaki-ob-desc">${slide.desc}</p>
+        ${slide.note ? `<div class="zaki-ob-note">${slide.note}</div>` : ""}
       `;
 
-      // الأسهم حسب اتجاه الكتابة
-      backBtn.textContent = rtl ? "→" : "←";
-      backBtn.disabled = index === 0;
+      backBtn.textContent = t.back;
+      backBtn.disabled = slideIdx === 0;
+      nextBtn.textContent = slideIdx === t.slides.length - 1 ? t.done : t.next;
 
-      if (index === list.length - 1) {
-        nextBtn.textContent = lang === "en" ? "Done" : "تم";
-      } else {
-        nextBtn.textContent = rtl ? "←" : "→";
-      }
+      dots.forEach((d, idx) => d.classList.toggle("is-active", idx === slideIdx));
 
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("is-active", i === index);
-      });
+      modeRegBtn.textContent = t.register;
+      modeLogBtn.textContent = t.login;
+      logoutBtn.textContent = t.logout;
+      userInput.placeholder = t.userPlaceholder;
+      passInput.placeholder = t.passPlaceholder;
+      submitBtn.textContent = authMode === "register" ? t.register : t.login;
+      renderSessionState();
     }
 
-    // إخفاء واجهة "قيد التطوير" إن وُجدت وإظهار واجهة الترحيب الجديدة
-    const devIntro = document.getElementById("introStage");
-    if (devIntro) devIntro.style.display = "none";
-    stage.style.display = "flex";
-
     backBtn.addEventListener("click", () => {
-      if (index > 0) {
-        index--;
-        render();
+      if (slideIdx > 0) {
+        slideIdx--;
+        renderSlide();
       }
     });
 
     nextBtn.addEventListener("click", () => {
-      const lang = currentLang();
-      const list = CONTENT[lang] || CONTENT.ar;
-      if (index < list.length - 1) {
-        index++;
-        render();
+      const t = TEXTS[getLang()];
+      if (slideIdx < t.slides.length - 1) {
+        slideIdx++;
+        renderSlide();
       } else {
-        stage.style.display = "none";
-        document.dispatchEvent(new CustomEvent("zaki:stage1Completed"));
+        overlay.classList.add("is-hidden");
+        if (!getCurrentUser()) {
+          authPanel.classList.add("is-open");
+        }
       }
+    });
+
+    modeRegBtn.addEventListener("click", () => applyAuthMode("register"));
+    modeLogBtn.addEventListener("click", () => applyAuthMode("login"));
+
+    submitBtn.addEventListener("click", () => {
+      const t = TEXTS[getLang()];
+      const username = (userInput.value || "").trim();
+      const password = passInput.value || "";
+
+      if (!username || !password) {
+        msgEl.textContent = t.errEmpty;
+        return;
+      }
+
+      if (password.length < 4) {
+        msgEl.textContent = t.errShortPass;
+        return;
+      }
+
+      const key = username.toLowerCase();
+      const accounts = loadAccounts();
+
+      if (authMode === "register") {
+        if (accounts[key]) {
+          msgEl.textContent = t.errExists;
+          return;
+        }
+        accounts[key] = {
+          username,
+          password,
+          createdAt: Date.now()
+        };
+        saveAccounts(accounts);
+        setCurrentUser(username);
+        msgEl.textContent = t.okCreated;
+        passInput.value = "";
+        authPanel.classList.remove("is-open");
+        document.dispatchEvent(new CustomEvent("zaki:authSuccess", { detail: { username, mode: "register" } }));
+      } else {
+        if (!accounts[key]) {
+          msgEl.textContent = t.errNotFound;
+          return;
+        }
+        if (accounts[key].password !== password) {
+          msgEl.textContent = t.errWrongPass;
+          return;
+        }
+        setCurrentUser(accounts[key].username);
+        msgEl.textContent = t.okLoggedIn;
+        passInput.value = "";
+        authPanel.classList.remove("is-open");
+        document.dispatchEvent(new CustomEvent("zaki:authSuccess", { detail: { username: accounts[key].username, mode: "login" } }));
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      setCurrentUser("");
+      applyAuthMode("login");
+      authPanel.classList.add("is-open");
     });
 
     const langBtn = document.getElementById("langBtn");
     if (langBtn) {
-      langBtn.addEventListener("click", () => setTimeout(render, 50));
+      langBtn.addEventListener("click", () => setTimeout(renderSlide, 60));
     }
 
-    render();
+    // إذا كان هناك حساب مسجل دخول مسبقاً، نفتح مباشرة دون تعطيل
+    if (getCurrentUser()) {
+      overlay.classList.add("is-hidden");
+      authPanel.classList.remove("is-open");
+    }
+
+    renderSlide();
   })();
 </script>
 
