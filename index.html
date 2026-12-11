@@ -703,8 +703,10 @@
 
 
 
-<!-- ZAKI Account First + Logo + Lang + 3 Slides -->
-<style id="zakiAppFlowStyle">
+
+
+<!-- ZAKI Complete Flow: Auth + Logo/Lang + 3 Slides + Main App (Stage 2) -->
+<style id="zakiMainAppStyle">
   #googleSignBtn,
   #zakiLocalAuthPanel,
   #zakiOnboardingOverlay,
@@ -721,7 +723,7 @@
     flex-direction: column;
     justify-content: space-between;
     padding: 18px 18px 24px;
-    background: radial-gradient(circle at 50% 0%, #0f0f16 0%, #030304 72%);
+    background: radial-gradient(circle at 50% 0%, #101018 0%, #030304 72%);
     color: #ffffff;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
     box-sizing: border-box;
@@ -735,8 +737,8 @@
 
   .zf-topbar {
     width: 100%;
-    max-width: 480px;
-    min-height: 42px;
+    max-width: 500px;
+    min-height: 50px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -745,32 +747,34 @@
   }
 
   .zf-lang-btn {
-    height: 40px;
-    padding: 0;
-    border-radius: 14px;
-    border: none;
-    background: transparent;
+    height: 46px;
+    padding: 4px 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.06);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, box-shadow 0.25s ease;
   }
 
   .zf-lang-btn img {
-    height: 36px;
+    height: 38px;
     width: auto;
     object-fit: contain;
     display: block;
     pointer-events: none;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.35));
     transition: transform 0.22s ease, filter 0.25s ease;
   }
 
   .zf-lang-btn.is-switch {
     transform: scale(0.84) rotate(-4deg);
-    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.65));
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.7);
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.85));
   }
 
   .zf-lang-btn:active {
@@ -791,50 +795,50 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
   .zf-logo-img {
-    width: 96px;
-    height: 96px;
+    width: 124px;
+    height: 124px;
     object-fit: contain;
     background: transparent;
     border: none;
     cursor: pointer;
     user-select: none;
-    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.25));
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.32));
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
   }
 
   .zf-logo-img.is-glow {
-    transform: scale(1.12);
-    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.92)) brightness(1.2);
+    transform: scale(1.13);
+    filter: drop-shadow(0 0 34px rgba(255, 255, 255, 0.95)) brightness(1.22);
   }
 
   .zf-logo-fallback {
     display: none;
-    padding: 8px 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    font-size: 1.5rem;
+    padding: 10px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 1.7rem;
     font-weight: 800;
     letter-spacing: 2px;
     color: #ffffff;
     cursor: pointer;
-    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35));
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.4));
     transition: transform 0.2s ease, filter 0.25s ease;
   }
 
   .zf-logo-fallback.is-glow {
     transform: scale(1.1);
-    filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.9));
+    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.95));
   }
 
   .zf-card {
     width: 100%;
-    max-width: 440px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    max-width: 450px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 26px;
     padding: 24px 20px;
     text-align: center;
@@ -856,7 +860,7 @@
 
   .zf-title {
     margin: 0 0 10px;
-    font-size: 1.28rem;
+    font-size: 1.3rem;
     font-weight: 700;
     color: #ffffff;
   }
@@ -876,12 +880,12 @@
   }
 
   .zf-tab {
-    height: 42px;
+    height: 44px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     background: #0b0b10;
     color: #ffffff;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -943,7 +947,7 @@
 
   .zf-bottom {
     width: 100%;
-    max-width: 440px;
+    max-width: 450px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -1019,11 +1023,171 @@
     background: #ffffff;
     box-shadow: 0 0 16px rgba(255, 255, 255, 0.9);
   }
+
+  /* الواجهة الرئيسية للتطبيق (المرحلة الثانية) */
+  #zakiMainAppShell {
+    position: fixed;
+    inset: 0;
+    z-index: 970;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 50% 0%, #101018 0%, #030304 75%);
+    color: #ffffff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+    box-sizing: border-box;
+  }
+
+  #zakiMainAppShell.is-open {
+    display: flex;
+  }
+
+  #zakiMainAppShell * {
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+
+  .zma-header {
+    width: 100%;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    direction: ltr;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .zma-small-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    cursor: pointer;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+    transition: transform 0.2s ease, filter 0.25s ease;
+  }
+
+  .zma-small-logo:active {
+    transform: scale(0.92);
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.85));
+  }
+
+  @keyframes zmaAvatarPulse {
+    0%, 100% {
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45), 0 0 24px rgba(255, 255, 255, 0.16);
+      transform: scale(1);
+    }
+    50% {
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.85), 0 0 34px rgba(255, 255, 255, 0.32);
+      transform: scale(1.04);
+    }
+  }
+
+  .zma-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff, #cfcfd8);
+    color: #030304;
+    border: 2px solid #ffffff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    animation: zmaAvatarPulse 2.6s infinite ease-in-out;
+  }
+
+  .zma-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zma-view-card {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+
+  .zma-view-title {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .zma-view-sub {
+    margin: 0 0 16px;
+    font-size: 0.92rem;
+    color: #b4b4c0;
+  }
+
+  .zma-logout-btn {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #14141c;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* شريط سفلي من 3 أيقونات فقط بدون كتابة تكبر وتضيء عند التفعيل */
+  .zma-dock {
+    width: 100%;
+    padding: 12px 24px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: rgba(5, 5, 8, 0.95);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .zma-dock-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 18px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+
+  .zma-dock-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .zma-dock-btn.is-active {
+    transform: scale(1.2);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.65);
+  }
 </style>
 
 <section id="zakiFlowRoot" aria-label="ZAKI Flow">
   <div class="zf-topbar">
-    <button type="button" id="zfLangBtn" class="zf-lang-btn">en</button>
+    <button type="button" id="zfLangBtn" class="zf-lang-btn" aria-label="Language"></button>
   </div>
 
   <div class="zf-center" id="zfCenter"></div>
@@ -1041,21 +1205,47 @@
   </div>
 </section>
 
-<script id="zakiAppFlowScript">
+<section id="zakiMainAppShell" aria-label="ZAKI Main App">
+  <header class="zma-header">
+    <img src="logo.png" alt="ZAKI" class="zma-small-logo" id="zmaSmallLogo" />
+    <div class="zma-avatar" id="zmaAvatar">Z</div>
+  </header>
+
+  <main class="zma-body" id="zmaBody"></main>
+
+  <nav class="zma-dock" aria-label="Navigation">
+    <button type="button" class="zma-dock-btn" data-tab="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button type="button" class="zma-dock-btn is-active" data-tab="chat" aria-label="Chat">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button type="button" class="zma-dock-btn" data-tab="news" aria-label="News">
+      <svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8"/><path d="M10 10h8"/><path d="M10 14h5"/></svg>
+    </button>
+  </nav>
+</section>
+
+<script id="zakiMainAppScript">
   (function () {
     const ACCOUNTS_KEY = "zaki_accounts_v3";
     const CURRENT_USER_KEY = "zaki_current_user_v3";
     const LANG_KEY = "zaki_lang_v3";
 
-    const root = document.getElementById("zakiFlowRoot");
-    if (!root) return;
+    const flowRoot = document.getElementById("zakiFlowRoot");
+    const appShell = document.getElementById("zakiMainAppShell");
+    if (!flowRoot || !appShell) return;
 
     const langBtn = document.getElementById("zfLangBtn");
     const center = document.getElementById("zfCenter");
     const bottom = document.getElementById("zfBottom");
     const backBtn = document.getElementById("zfBackBtn");
     const nextBtn = document.getElementById("zfNextBtn");
-    const dots = Array.from(root.querySelectorAll(".zf-dot"));
+    const dots = Array.from(flowRoot.querySelectorAll(".zf-dot"));
+
+    const avatarEl = document.getElementById("zmaAvatar");
+    const bodyEl = document.getElementById("zmaBody");
+    const dockBtns = Array.from(appShell.querySelectorAll(".zma-dock-btn"));
 
     function getLang() {
       const saved = localStorage.getItem(LANG_KEY);
@@ -1078,45 +1268,49 @@
       }
     }
 
-    function saveAccounts(accounts) {
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    function saveAccounts(acc) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc));
     }
 
-    function getCurrentUser() {
-      return localStorage.getItem(CURRENT_USER_KEY) || "";
+    function getCurrentUserKey() {
+      return (localStorage.getItem(CURRENT_USER_KEY) || "").toLowerCase();
     }
 
-    function setCurrentUser(username) {
-      if (username) {
-        localStorage.setItem(CURRENT_USER_KEY, username);
+    function setCurrentUserKey(key) {
+      if (key) {
+        localStorage.setItem(CURRENT_USER_KEY, key.toLowerCase());
       } else {
         localStorage.removeItem(CURRENT_USER_KEY);
       }
     }
 
+    function getActiveAccount() {
+      const key = getCurrentUserKey();
+      if (!key) return null;
+      const acc = getAccounts();
+      return acc[key] || null;
+    }
+
     const TEXTS = {
       ar: {
-        toggle: "en",
         authTitle: "بيانات الحساب",
         authDesc: "أنشئ حساباً جديداً أو سجّل الدخول باسم المستخدم وكلمة السر.",
         tabRegister: "إنشاء حساب",
         tabLogin: "تسجيل الدخول",
-        userPh: "اسم المستخدم",
+        displayNamePh: "الاسم العادي",
+        usernamePh: "اسم المستخدم (فريد)",
         passPh: "كلمة السر (8 أحرف أو أرقام على الأقل)",
         btnRegister: "حفظ وإنشاء الحساب",
         btnLogin: "دخول",
-        errEmpty: "يرجى إدخال اسم المستخدم وكلمة السر.",
+        errEmptyReg: "يرجى إدخال الاسم العادي واسم المستخدم وكلمة السر.",
+        errEmptyLog: "يرجى إدخال اسم المستخدم وكلمة السر.",
         errPassLen: "كلمة السر يجب أن تتكون من 8 أحرف أو أرقام على الأقل.",
-        errExists: "اسم المستخدم موجود مسبقاً، اختر اسماً آخر.",
-        okRegistered: "تم حفظ الحساب بنجاح.",
-        errNotFound: "هذا الحساب غير موجود، أنشئ حساباً أولاً.",
+        errUserTaken: "اسم المستخدم مستعمل من قبل، اختر اسماً آخر.",
+        errNotFound: "اسم المستخدم غير موجود، أنشئ حساباً أولاً.",
         errWrongPass: "كلمة السر غير صحيحة.",
-        okLoggedIn: "تم تسجيل الدخول بنجاح.",
         back: "عودة",
         next: "متابعة",
         done: "تم",
-        notCompletedTitle: "لم يكتمل التطبيق بعد",
-        notCompletedDesc: "نحن نعمل على استكمال باقي أجزاء التطبيق قريباً.",
         slides: [
           {
             title: "مرحباً بك في ZAKI",
@@ -1130,30 +1324,34 @@
             title: "كيف يعمل الشات في الموقع",
             desc: "يسمح لك قسم الشات ببدء المحادثات وإرسال الرسائل بوضوح وسلاسة."
           }
-        ]
+        ],
+        chatTitle: "الشات",
+        chatSub: "مساحة المحادثات جاهزة للبدء.",
+        newsTitle: "الأخبار",
+        newsSub: "آخر التحديثات والمستجدات في ZAKI.",
+        settingsTitle: "الإعدادات",
+        settingsSub: "إدارة الحساب واللغة.",
+        logout: "تسجيل الخروج"
       },
       en: {
-        toggle: "ar",
         authTitle: "Account Details",
-        authDesc: "Create an account or sign in with your username and password.",
+        authDesc: "Create a new account or sign in with your username and password.",
         tabRegister: "Sign Up",
         tabLogin: "Sign In",
-        userPh: "Username",
+        displayNamePh: "Display Name",
+        usernamePh: "Username (unique)",
         passPh: "Password (at least 8 characters or numbers)",
         btnRegister: "Save & Create Account",
         btnLogin: "Sign In",
-        errEmpty: "Please enter both username and password.",
+        errEmptyReg: "Please enter your display name, username, and password.",
+        errEmptyLog: "Please enter your username and password.",
         errPassLen: "Password must be at least 8 characters or numbers.",
-        errExists: "Username already exists. Choose another name.",
-        okRegistered: "Account saved successfully.",
-        errNotFound: "Account not found. Please sign up first.",
+        errUserTaken: "This username is already taken. Choose another one.",
+        errNotFound: "Username not found. Please sign up first.",
         errWrongPass: "Incorrect password.",
-        okLoggedIn: "Signed in successfully.",
         back: "Back",
         next: "Next",
         done: "Done",
-        notCompletedTitle: "The app is not completed yet",
-        notCompletedDesc: "We are working on completing the remaining parts of the app soon.",
         slides: [
           {
             title: "Welcome to ZAKI",
@@ -1167,14 +1365,28 @@
             title: "How Chat Works",
             desc: "Use Chat to start conversations and send messages smoothly."
           }
-        ]
+        ],
+        chatTitle: "Chat",
+        chatSub: "Your conversations space is ready.",
+        newsTitle: "News",
+        newsSub: "Latest updates and announcements in ZAKI.",
+        settingsTitle: "Settings",
+        settingsSub: "Manage your account and language.",
+        logout: "Log Out"
       }
     };
 
     let authMode = "register";
     let slideIndex = 0;
-    let isDone = false;
+    let enteredMainApp = false;
+    let activeTab = "chat";
     let statusMessage = "";
+
+    function updateLangButton() {
+      const lang = getLang();
+      const src = lang === "ar" ? "ar.png" : "en.png";
+      langBtn.innerHTML = `<img src="${src}" alt="${lang}" />`;
+    }
 
     function logoHtml() {
       return `
@@ -1199,16 +1411,78 @@
       });
     }
 
-    function render(anim = "none") {
+    function renderMainApp() {
+      const lang = getLang();
+      const t = TEXTS[lang];
+      const account = getActiveAccount();
+      const nameToShow = (account && (account.displayName || account.username)) || "Z";
+      avatarEl.textContent = nameToShow.trim().charAt(0).toUpperCase() || "Z";
+
+      dockBtns.forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.tab === activeTab);
+      });
+
+      if (activeTab === "settings") {
+        bodyEl.innerHTML = `
+          <div class="zma-view-card">
+            <h2 class="zma-view-title">${t.settingsTitle}</h2>
+            <p class="zma-view-sub">${nameToShow} — ${t.settingsSub}</p>
+            <button type="button" class="zma-logout-btn" id="zmaLogoutBtn">${t.logout}</button>
+          </div>
+        `;
+        const logBtn = document.getElementById("zmaLogoutBtn");
+        if (logBtn) {
+          logBtn.addEventListener("click", () => {
+            setCurrentUserKey("");
+            enteredMainApp = false;
+            slideIndex = 0;
+            statusMessage = "";
+            appShell.classList.remove("is-open");
+            flowRoot.style.display = "flex";
+            renderFlow("prev");
+          });
+        }
+        return;
+      }
+
+      if (activeTab === "news") {
+        bodyEl.innerHTML = `
+          <div class="zma-view-card">
+            <h2 class="zma-view-title">${t.newsTitle}</h2>
+            <p class="zma-view-sub">${t.newsSub}</p>
+          </div>
+        `;
+        return;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="zma-view-card">
+          <h2 class="zma-view-title">${t.chatTitle}</h2>
+          <p class="zma-view-sub">${t.chatSub}</p>
+        </div>
+      `;
+    }
+
+    function renderFlow(anim = "none") {
       const lang = getLang();
       setLang(lang);
+      updateLangButton();
       const t = TEXTS[lang];
-      langBtn.innerHTML = `<img src="${lang === 'ar' ? 'ar.png' : 'en.png'}" alt="${lang}" />`;
+
+      const activeAccount = getActiveAccount();
+      if (activeAccount && enteredMainApp) {
+        flowRoot.style.display = "none";
+        appShell.classList.add("is-open");
+        renderMainApp();
+        return;
+      }
+
+      appShell.classList.remove("is-open");
+      flowRoot.style.display = "flex";
 
       const animClass = anim === "next" ? "zf-anim-next" : anim === "prev" ? "zf-anim-prev" : "";
 
-      // 1) واجهة ملء بيانات الحساب تأتي أولاً إذا لم يكن هناك حساب مسجل دخول
-      if (!getCurrentUser()) {
+      if (!activeAccount) {
         bottom.style.display = "none";
         center.innerHTML = `
           ${logoHtml()}
@@ -1220,7 +1494,8 @@
               <button type="button" class="zf-tab ${authMode === "login" ? "is-active" : ""}" id="zfTabLog">${t.tabLogin}</button>
             </div>
             <div class="zf-form">
-              <input type="text" id="zfUserInput" class="zf-input" autocomplete="username" placeholder="${t.userPh}" />
+              ${authMode === "register" ? `<input type="text" id="zfDisplayNameInput" class="zf-input" autocomplete="name" placeholder="${t.displayNamePh}" />` : ""}
+              <input type="text" id="zfUserInput" class="zf-input" autocomplete="username" placeholder="${t.usernamePh}" />
               <input type="password" id="zfPassInput" class="zf-input" autocomplete="${authMode === "register" ? "new-password" : "current-password"}" placeholder="${t.passPh}" />
               <button type="button" id="zfSubmitBtn" class="zf-primary-btn">${authMode === "register" ? t.btnRegister : t.btnLogin}</button>
             </div>
@@ -1232,30 +1507,39 @@
         document.getElementById("zfTabReg").addEventListener("click", () => {
           authMode = "register";
           statusMessage = "";
-          render("none");
+          renderFlow("none");
         });
 
         document.getElementById("zfTabLog").addEventListener("click", () => {
           authMode = "login";
           statusMessage = "";
-          render("none");
+          renderFlow("none");
         });
 
         document.getElementById("zfSubmitBtn").addEventListener("click", () => {
+          const dInput = document.getElementById("zfDisplayNameInput");
           const uInput = document.getElementById("zfUserInput");
           const pInput = document.getElementById("zfPassInput");
+
+          const displayName = dInput ? (dInput.value || "").trim() : "";
           const username = (uInput.value || "").trim();
           const password = pInput.value || "";
 
-          if (!username || !password) {
-            statusMessage = t.errEmpty;
-            render("none");
+          if (authMode === "register") {
+            if (!displayName || !username || !password) {
+              statusMessage = t.errEmptyReg;
+              renderFlow("none");
+              return;
+            }
+          } else if (!username || !password) {
+            statusMessage = t.errEmptyLog;
+            renderFlow("none");
             return;
           }
 
           if (password.length < 8) {
             statusMessage = t.errPassLen;
-            render("none");
+            renderFlow("none");
             return;
           }
 
@@ -1264,53 +1548,43 @@
 
           if (authMode === "register") {
             if (accounts[key]) {
-              statusMessage = t.errExists;
-              render("none");
+              statusMessage = t.errUserTaken;
+              renderFlow("none");
               return;
             }
-            accounts[key] = { username, password, createdAt: Date.now() };
+            accounts[key] = {
+              displayName,
+              username,
+              password,
+              createdAt: Date.now()
+            };
             saveAccounts(accounts);
-            setCurrentUser(username);
+            setCurrentUserKey(key);
             statusMessage = "";
             slideIndex = 0;
-            isDone = false;
-            render("next");
+            enteredMainApp = false;
+            renderFlow("next");
           } else {
             if (!accounts[key]) {
               statusMessage = t.errNotFound;
-              render("none");
+              renderFlow("none");
               return;
             }
             if (accounts[key].password !== password) {
               statusMessage = t.errWrongPass;
-              render("none");
+              renderFlow("none");
               return;
             }
-            setCurrentUser(accounts[key].username);
+            setCurrentUserKey(key);
             statusMessage = "";
             slideIndex = 0;
-            isDone = false;
-            render("next");
+            enteredMainApp = false;
+            renderFlow("next");
           }
         });
         return;
       }
 
-      // 2) بعد تسجيل الدخول/إنشاء الحساب: رسالة "لم يكتمل التطبيق بعد" عند الضغط على "تم"
-      if (isDone) {
-        bottom.style.display = "none";
-        center.innerHTML = `
-          ${logoHtml()}
-          <div class="zf-card ${animClass}">
-            <h2 class="zf-title">${t.notCompletedTitle}</h2>
-            <p class="zf-desc">${t.notCompletedDesc}</p>
-          </div>
-        `;
-        bindLogoGlow();
-        return;
-      }
-
-      // 3) الرسائل الثلاث
       bottom.style.display = "flex";
       const s = t.slides[slideIndex] || t.slides[0];
       center.innerHTML = `
@@ -1335,13 +1609,18 @@
       void langBtn.offsetWidth;
       langBtn.classList.add("is-switch");
       setTimeout(() => langBtn.classList.remove("is-switch"), 260);
-      render("none");
+      if (getActiveAccount() && enteredMainApp) {
+        updateLangButton();
+        renderMainApp();
+      } else {
+        renderFlow("none");
+      }
     });
 
     backBtn.addEventListener("click", () => {
       if (slideIndex > 0) {
         slideIndex--;
-        render("prev");
+        renderFlow("prev");
       }
     });
 
@@ -1349,14 +1628,21 @@
       const t = TEXTS[getLang()];
       if (slideIndex < t.slides.length - 1) {
         slideIndex++;
-        render("next");
+        renderFlow("next");
       } else {
-        isDone = true;
-        render("next");
+        enteredMainApp = true;
+        renderFlow("next");
       }
     });
 
-    render("none");
+    dockBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab || "chat";
+        renderMainApp();
+      });
+    });
+
+    renderFlow("none");
   })();
 </script>
 
