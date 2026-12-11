@@ -9,24 +9,24 @@
   <title>ZAKI</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="zaki.jpg" />
-  <link rel="preload" as="image" href="loading.png?v=9" fetchpriority="high" />
-  <link rel="preload" as="image" href="logo.png?v=9" />
-  <link rel="preload" as="image" href="continue.png?v=9" />
-  <link rel="preload" as="image" href="continueS.png?v=9" />
-  <link rel="preload" as="image" href="signmesen.png?v=9" />
-  <link rel="preload" as="image" href="signmesar.png?v=9" />
-  <link rel="preload" as="image" href="en.png?v=9" />
-  <link rel="preload" as="image" href="ar.png?v=9" />
-  <link rel="preload" as="image" href="downloadwhite.png?v=9" />
-  <link rel="preload" as="image" href="dowloadblack.png?v=9" />
+  <link rel="preload" as="image" href="loading.png?v=10" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=10" />
+  <link rel="preload" as="image" href="continue.png?v=10" />
+  <link rel="preload" as="image" href="continueS.png?v=10" />
+  <link rel="preload" as="image" href="signmesen.png?v=10" />
+  <link rel="preload" as="image" href="signmesar.png?v=10" />
+  <link rel="preload" as="image" href="en.png?v=10" />
+  <link rel="preload" as="image" href="ar.png?v=10" />
+  <link rel="preload" as="image" href="downloadwhite.png?v=10" />
+  <link rel="preload" as="image" href="dowloadblack.png?v=10" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
     <img
       draggable="false"
-      src="loading.png?v=9"
+      src="loading.png?v=10"
       alt=""
       class="loader-img"
       id="loaderImg"
@@ -38,7 +38,7 @@
   <button type="button" class="install-app-btn" id="installAppBtn" hidden>Install</button>
 
   <main class="hero" id="heroView">
-    <img draggable="false" src="logo.png?v=9" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+    <img draggable="false" src="logo.png?v=10" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
 
     <div class="message-stage is-active" id="introStage">
       <div class="welcome-card" id="welcomeCard">
@@ -56,23 +56,24 @@
     </div>
 
     <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
-      <img draggable="false" src="signmesen.png?v=9" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
-      <img draggable="false" src="signmesar.png?v=9" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
+      <img draggable="false" src="signmesen.png?v=10" alt="Sign in EN" class="message-img is-active" id="msgSignEn" decoding="async" />
+      <img draggable="false" src="signmesar.png?v=10" alt="Sign in AR" class="message-img" id="msgSignAr" decoding="async" />
       <button type="button" class="download-android-btn" id="downloadAndroidBtn" aria-label="Download for Android">
-        <img draggable="false" src="downloadwhite.png?v=9" alt="Download for Android" class="dl-img is-active" id="dlWhite" decoding="async" />
-        <img draggable="false" src="dowloadblack.png?v=9" alt="Downloading for Android" class="dl-img" id="dlBlack" decoding="async" />
+        <img draggable="false" src="downloadwhite.png?v=10" alt="Download for Android" class="dl-img is-active" id="dlWhite" decoding="async" />
+        <img draggable="false" src="dowloadblack.png?v=10" alt="Downloading for Android" class="dl-img" id="dlBlack" decoding="async" />
       </button>
+      <p class="dl-hint" id="dlHint" aria-live="polite"></p>
     </div>
 
     <div class="controls-row">
       <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-        <img draggable="false" src="en.png?v=9" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-        <img draggable="false" src="ar.png?v=9" alt="AR" class="lang-img" id="langAr" decoding="async" />
+        <img draggable="false" src="en.png?v=10" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img draggable="false" src="ar.png?v=10" alt="AR" class="lang-img" id="langAr" decoding="async" />
       </button>
 
       <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
-        <img draggable="false" src="continue.png?v=9" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
-        <img draggable="false" src="continueS.png?v=9" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+        <img draggable="false" src="continue.png?v=10" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img draggable="false" src="continueS.png?v=10" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
       </button>
     </div>
   </main>
@@ -254,8 +255,8 @@
         await showLoaderOverlay();
 
         const targetImages = isArabic
-          ? [logoImg, msgSignAr, langAr]
-          : [logoImg, msgSignEn, langEn];
+          ? [logoImg, msgSignAr, langAr, dlWhite]
+          : [logoImg, msgSignEn, langEn, dlWhite];
 
         await Promise.race([
           Promise.all(targetImages.map(waitSingleImage)),
@@ -273,39 +274,47 @@
       });
     }
 
+    const installAppBtn = document.getElementById("installAppBtn");
     const downloadAndroidBtn = document.getElementById("downloadAndroidBtn");
     const dlWhite = document.getElementById("dlWhite");
     const dlBlack = document.getElementById("dlBlack");
+    const dlHint = document.getElementById("dlHint");
     attachTouchPulse(downloadAndroidBtn);
-
-    if (downloadAndroidBtn) {
-      downloadAndroidBtn.addEventListener("click", () => {
-        if (dlWhite && dlBlack) {
-          dlWhite.classList.remove("is-active");
-          dlBlack.classList.add("is-active");
-        }
-        const apkUrl = "zaki-android.apk";
-        const link = document.createElement("a");
-        link.href = apkUrl;
-        link.setAttribute("download", "zaki-android.apk");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setTimeout(() => {
-          if (dlBlack && dlWhite) {
-            dlBlack.classList.remove("is-active");
-            dlWhite.classList.add("is-active");
-          }
-        }, 900);
-      });
-    }
-
-    const installAppBtn = document.getElementById("installAppBtn");
     let deferredInstallPrompt = null;
 
     function isAppInstalled() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    async function triggerPwaInstall() {
+      if (dlWhite && dlBlack) {
+        dlWhite.classList.remove("is-active");
+        dlBlack.classList.add("is-active");
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted" && installAppBtn) {
+          installAppBtn.hidden = true;
+        }
+      } else if (dlHint) {
+        dlHint.textContent = isArabic
+          ? "افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية) لتثبيت التطبيق."
+          : "Open browser menu and select (Add to Home screen) to install.";
+      }
+
+      setTimeout(() => {
+        if (dlBlack && dlWhite) {
+          dlBlack.classList.remove("is-active");
+          dlWhite.classList.add("is-active");
+        }
+      }, 900);
+    }
+
+    if (downloadAndroidBtn) {
+      downloadAndroidBtn.addEventListener("click", triggerPwaInstall);
     }
 
     if (installAppBtn && isAppInstalled()) {
@@ -321,15 +330,7 @@
     });
 
     if (installAppBtn) {
-      installAppBtn.addEventListener("click", async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted") {
-          installAppBtn.hidden = true;
-        }
-      });
+      installAppBtn.addEventListener("click", triggerPwaInstall);
     }
 
     window.addEventListener("appinstalled", () => {
