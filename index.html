@@ -699,150 +699,195 @@
 
 
 
-<!-- ZAKI PWA-Aware Stage 1 Onboarding -->
-<style id="zakiStage1PwaStyle">
+
+
+<!-- ZAKI Stage 1: Refined Dark PWA & Install Flow -->
+<style id="zakiStage1RefinedStyle">
   #googleSignBtn,
   #zakiLocalAuthPanel,
-  #zakiOnboardingOverlay {
+  #zakiOnboardingOverlay,
+  #introStage {
     display: none !important;
   }
 
-  #zakiPwaOnboarding {
+  #zakiStage1Root {
     position: fixed;
     inset: 0;
     z-index: 950;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 20px 18px 24px;
-    background: radial-gradient(circle at top, #181824 0%, #070709 72%);
+    padding: 18px 18px 24px;
+    background: radial-gradient(circle at 50% 0%, #0e0e14 0%, #030304 72%);
     color: #ffffff;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
     box-sizing: border-box;
     overflow-y: auto;
   }
 
-  #zakiPwaOnboarding * {
+  #zakiStage1Root * {
     box-sizing: border-box;
     font-family: inherit;
   }
 
-  .zpwa-top {
+  /* شريط علوي ثابت لا يتغير مكانه عند تبديل اللغة */
+  .zs1-topbar {
+    position: relative;
     width: 100%;
     max-width: 480px;
+    min-height: 44px;
     margin: 0 auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    direction: ltr;
   }
 
-  .zpwa-brand {
+  .zs1-lang-btn {
+    min-width: 52px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
   }
 
-  .zpwa-logo {
-    width: 52px;
-    height: 52px;
+  .zs1-lang-btn.is-animating {
+    transform: scale(0.88) rotate(-4deg);
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.45);
+  }
+
+  .zs1-lang-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* شعار كبير يتفاعل ويضيء عند النقر */
+  .zs1-logo-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 6px auto 14px;
+  }
+
+  .zs1-logo-wrap.is-install-top {
+    margin-top: 10px;
+    margin-bottom: 18px;
+  }
+
+  .zs1-logo {
+    width: 104px;
+    height: 104px;
     object-fit: contain;
     background: transparent;
     border: none;
-    box-shadow: none;
-    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.25));
-  }
-
-  .zpwa-lang-btn {
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: #14141c;
-    color: #ffffff;
-    font-size: 0.9rem;
-    font-weight: 700;
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    user-select: none;
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.22));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
   }
 
-  .zpwa-lang-btn:active {
-    transform: scale(0.95);
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.28);
+  .zs1-logo.is-lit {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.88)) brightness(1.18);
   }
 
-  .zpwa-center {
+  .zs1-middle {
     flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 18px 0;
+    padding: 8px 0 16px;
   }
 
-  .zpwa-card {
+  .zs1-card {
     width: 100%;
-    max-width: 460px;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 22px;
-    padding: 26px 22px;
+    max-width: 450px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 28px;
+    padding: 28px 22px;
     text-align: center;
-    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.65);
-    animation: zpwaFade 0.28s ease;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
+    transform-origin: center center;
   }
 
-  @keyframes zpwaFade {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes zs1FlipNext {
+    0% {
+      opacity: 0;
+      transform: perspective(900px) rotateY(14deg) translateX(14px) scale(0.97);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(900px) rotateY(0deg) translateX(0) scale(1);
+    }
   }
 
-  .zpwa-title {
-    margin: 0 0 10px;
-    font-size: 1.3rem;
+  @keyframes zs1FlipPrev {
+    0% {
+      opacity: 0;
+      transform: perspective(900px) rotateY(-14deg) translateX(-14px) scale(0.97);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(900px) rotateY(0deg) translateX(0) scale(1);
+    }
+  }
+
+  .zs1-anim-next {
+    animation: zs1FlipNext 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .zs1-anim-prev {
+    animation: zs1FlipPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .zs1-title {
+    margin: 0 0 12px;
+    font-size: 1.32rem;
     font-weight: 700;
     color: #ffffff;
   }
 
-  .zpwa-desc {
+  .zs1-desc {
     margin: 0;
     font-size: 0.98rem;
-    line-height: 1.8;
-    color: #c2c2cc;
+    line-height: 1.85;
+    color: #b5b5c0;
   }
 
-  .zpwa-note {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    font-size: 0.9rem;
-    line-height: 1.65;
-    color: #f4f4f6;
-  }
-
-  .zpwa-install-action {
-    margin-top: 18px;
-    height: 46px;
-    padding: 0 20px;
+  .zs1-install-btn {
+    margin-top: 20px;
+    height: 48px;
+    padding: 0 24px;
     border-radius: 14px;
     border: 1px solid #ffffff;
     background: #ffffff;
-    color: #09090b;
-    font-size: 0.95rem;
+    color: #030304;
+    font-size: 0.96rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
-    transition: transform 0.15s ease;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
   }
 
-  .zpwa-install-action:active {
+  .zs1-install-btn:active {
     transform: scale(0.95);
   }
 
-  .zpwa-bottom {
+  .zs1-bottom {
     width: 100%;
-    max-width: 460px;
+    max-width: 450px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -850,7 +895,7 @@
     gap: 18px;
   }
 
-  .zpwa-actions {
+  .zs1-actions {
     width: 100%;
     display: flex;
     align-items: center;
@@ -858,8 +903,8 @@
     gap: 12px;
   }
 
-  .zpwa-btn-back,
-  .zpwa-btn-next {
+  .zs1-btn-back,
+  .zs1-btn-next {
     flex: 1;
     height: 48px;
     border-radius: 14px;
@@ -873,30 +918,30 @@
     transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
 
-  .zpwa-btn-back {
-    background: #14141c;
+  .zs1-btn-back {
+    background: #0c0c10;
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.26);
   }
 
-  .zpwa-btn-next {
+  .zs1-btn-next {
     background: #ffffff;
-    color: #09090b;
+    color: #030304;
     border: 1px solid #ffffff;
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
   }
 
-  .zpwa-btn-back:active:not(:disabled),
-  .zpwa-btn-next:active {
+  .zs1-btn-back:active:not(:disabled),
+  .zs1-btn-next:active {
     transform: scale(0.95);
   }
 
-  .zpwa-btn-back:disabled {
-    opacity: 0.28;
+  .zs1-btn-back:disabled {
+    opacity: 0.26;
     cursor: not-allowed;
   }
 
-  .zpwa-dots {
+  .zs1-dots {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -904,15 +949,15 @@
     padding-bottom: 4px;
   }
 
-  .zpwa-dot {
+  .zs1-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.32);
     transition: all 0.25s ease;
   }
 
-  .zpwa-dot.is-active {
+  .zs1-dot.is-active {
     width: 16px;
     height: 16px;
     background: #ffffff;
@@ -920,48 +965,43 @@
   }
 </style>
 
-<section id="zakiPwaOnboarding" aria-label="ZAKI Stage 1">
-  <div class="zpwa-top">
-    <div class="zpwa-brand">
-      <img src="logo.png" alt="ZAKI" class="zpwa-logo" />
-    </div>
-    <button type="button" id="zpwaLangBtn" class="zpwa-lang-btn">EN</button>
+<section id="zakiStage1Root" aria-label="ZAKI Stage 1">
+  <div class="zs1-topbar">
+    <button type="button" id="zs1LangBtn" class="zs1-lang-btn">en</button>
   </div>
 
-  <div class="zpwa-center">
-    <div class="zpwa-card" id="zpwaCard"></div>
-  </div>
+  <div class="zs1-middle" id="zs1Middle"></div>
 
-  <div class="zpwa-bottom" id="zpwaBottomControls">
-    <div class="zpwa-actions">
-      <button type="button" class="zpwa-btn-back" id="zpwaBackBtn">عودة</button>
-      <button type="button" class="zpwa-btn-next" id="zpwaNextBtn">متابعة</button>
+  <div class="zs1-bottom" id="zs1Bottom">
+    <div class="zs1-actions">
+      <button type="button" class="zs1-btn-back" id="zs1BackBtn">عودة</button>
+      <button type="button" class="zs1-btn-next" id="zs1NextBtn">متابعة</button>
     </div>
-    <div class="zpwa-dots" id="zpwaDots">
-      <span class="zpwa-dot is-active"></span>
-      <span class="zpwa-dot"></span>
-      <span class="zpwa-dot"></span>
+    <div class="zs1-dots" id="zs1Dots">
+      <span class="zs1-dot is-active"></span>
+      <span class="zs1-dot"></span>
+      <span class="zs1-dot"></span>
     </div>
   </div>
 </section>
 
-<script id="zakiStage1PwaScript">
+<script id="zakiStage1RefinedScript">
   (function () {
-    const root = document.getElementById("zakiPwaOnboarding");
+    const root = document.getElementById("zakiStage1Root");
     if (!root) return;
 
-    const card = document.getElementById("zpwaCard");
-    const langBtn = document.getElementById("zpwaLangBtn");
-    const bottomControls = document.getElementById("zpwaBottomControls");
-    const backBtn = document.getElementById("zpwaBackBtn");
-    const nextBtn = document.getElementById("zpwaNextBtn");
-    const dots = Array.from(root.querySelectorAll(".zpwa-dot"));
+    const langBtn = document.getElementById("zs1LangBtn");
+    const middle = document.getElementById("zs1Middle");
+    const bottom = document.getElementById("zs1Bottom");
+    const backBtn = document.getElementById("zs1BackBtn");
+    const nextBtn = document.getElementById("zs1NextBtn");
+    const dots = Array.from(root.querySelectorAll(".zs1-dot"));
 
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      render();
+      render("none");
     });
 
     function isInstalledPwa() {
@@ -985,84 +1025,95 @@
 
     const I18N = {
       ar: {
-        toggleLabel: "EN",
+        btnText: "en",
         back: "عودة",
         next: "متابعة",
         done: "تم",
         installTitle: "حمّل التطبيق في هاتفك",
-        installDesc: "لعرض واجهة ZAKI وتجربة الاستخدام الكاملة، يرجى تثبيت التطبيق على هاتفك ثم فتحه من الشاشة الرئيسية.",
-        installHint: "من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».",
+        installDesc: "قم بتثبيت التطبيق على هاتفك ثم افتحه من الشاشة الرئيسية.",
         installBtn: "تثبيت التطبيق",
+        notCompletedTitle: "لم يكتمل التطبيق بعد",
+        notCompletedDesc: "نحن نعمل على استكمال باقي أجزاء التطبيق قريباً.",
         slides: [
           {
             title: "مرحباً بك في ZAKI",
-            desc: "أهلاً بك في ZAKI، مساحة بسيطة وسريعة للتواصل ومشاركة اللحظات.",
-            note: ""
+            desc: "أهلاً بك في ZAKI، مساحة بسيطة وسريعة للتواصل ومشاركة اللحظات."
           },
           {
             title: "الدخول إلى البروفايل",
-            desc: "يمكنك فتح ملفك الشخصي ومراجعة معلوماتك وصورتك بسهولة من الواجهة.",
-            note: "مثال: اضغط على أيقونة البروفايل ← افتح الملف الشخصي ← استعرض بياناتك."
+            desc: "يمكنك فتح ملفك الشخصي ومراجعة معلوماتك وصورتك بسهولة من الواجهة."
           },
           {
             title: "كيف يعمل الشات في الموقع",
-            desc: "يسمح لك قسم الشات ببدء المحادثات وإرسال الرسائل بوضوح وسلاسة.",
-            note: "مثال: انتقل إلى الشات ← اختر المحادثة ← اكتب رسالتك وأرسلها."
+            desc: "يسمح لك قسم الشات ببدء المحادثات وإرسال الرسائل بوضوح وسلاسة."
           }
         ]
       },
       en: {
-        toggleLabel: "عربي",
+        btnText: "ar",
         back: "Back",
         next: "Next",
         done: "Done",
         installTitle: "Install the app on your phone",
-        installDesc: "To view the ZAKI onboarding experience, install the app on your phone and open it from your home screen.",
-        installHint: "Open browser menu and choose “Add to Home screen” or “Install app”.",
+        installDesc: "Install the app on your phone and open it from your home screen.",
         installBtn: "Install App",
+        notCompletedTitle: "The app is not completed yet",
+        notCompletedDesc: "We are working on completing the remaining parts of the app soon.",
         slides: [
           {
             title: "Welcome to ZAKI",
-            desc: "Welcome to ZAKI, a simple and fast space to connect and share moments.",
-            note: ""
+            desc: "Welcome to ZAKI, a simple and fast space to connect and share moments."
           },
           {
             title: "Accessing Your Profile",
-            desc: "Open your profile to view and manage your account details easily.",
-            note: "Example: Tap Profile → Open Profile screen → View your info."
+            desc: "Open your profile to view and manage your account details easily."
           },
           {
             title: "How Chat Works",
-            desc: "Use Chat to start conversations and send messages smoothly.",
-            note: "Example: Open Chat → Pick a conversation → Type and send."
+            desc: "Use Chat to start conversations and send messages smoothly."
           }
         ]
       }
     };
 
     let slideIndex = 0;
+    let finishedSlides = false;
 
-    function render() {
+    function bindLogoGlow() {
+      const logo = middle.querySelector(".zs1-logo");
+      if (!logo) return;
+      logo.addEventListener("click", () => {
+        logo.classList.remove("is-lit");
+        void logo.offsetWidth;
+        logo.classList.add("is-lit");
+        setTimeout(() => logo.classList.remove("is-lit"), 420);
+      });
+    }
+
+    function render(animDir = "none") {
       const lang = getLang();
       setLang(lang);
       const t = I18N[lang];
-      langBtn.textContent = t.toggleLabel;
+      langBtn.textContent = t.btnText;
 
-      card.style.animation = "none";
-      void card.offsetWidth;
-      card.style.animation = "zpwaFade 0.28s ease";
+      const animClass = animDir === "next" ? "zs1-anim-next" : animDir === "prev" ? "zs1-anim-prev" : "";
 
       if (!isInstalledPwa()) {
-        bottomControls.style.display = "none";
-        card.innerHTML = `
-          <h2 class="zpwa-title">${t.installTitle}</h2>
-          <p class="zpwa-desc">${t.installDesc}</p>
-          <div class="zpwa-note">${t.installHint}</div>
-          <button type="button" class="zpwa-install-action" id="zpwaInstallTrigger">${t.installBtn}</button>
+        bottom.style.display = "none";
+        middle.innerHTML = `
+          <div class="zs1-logo-wrap is-install-top">
+            <img src="logo.png" alt="ZAKI" class="zs1-logo" />
+          </div>
+          <div class="zs1-card ${animClass}">
+            <h2 class="zs1-title">${t.installTitle}</h2>
+            <p class="zs1-desc">${t.installDesc}</p>
+            <button type="button" class="zs1-install-btn" id="zs1InstallBtn">${t.installBtn}</button>
+          </div>
         `;
-        const trigger = document.getElementById("zpwaInstallTrigger");
-        if (trigger) {
-          trigger.addEventListener("click", async () => {
+        bindLogoGlow();
+        const instBtn = document.getElementById("zs1InstallBtn");
+        if (instBtn) {
+          instBtn.addEventListener("click", async () => {
             if (deferredPrompt) {
               deferredPrompt.prompt();
               await deferredPrompt.userChoice;
@@ -1073,13 +1124,33 @@
         return;
       }
 
-      bottomControls.style.display = "flex";
+      if (finishedSlides) {
+        bottom.style.display = "none";
+        middle.innerHTML = `
+          <div class="zs1-logo-wrap">
+            <img src="logo.png" alt="ZAKI" class="zs1-logo" />
+          </div>
+          <div class="zs1-card ${animClass}">
+            <h2 class="zs1-title">${t.notCompletedTitle}</h2>
+            <p class="zs1-desc">${t.notCompletedDesc}</p>
+          </div>
+        `;
+        bindLogoGlow();
+        return;
+      }
+
+      bottom.style.display = "flex";
       const s = t.slides[slideIndex] || t.slides[0];
-      card.innerHTML = `
-        <h2 class="zpwa-title">${s.title}</h2>
-        <p class="zpwa-desc">${s.desc}</p>
-        ${s.note ? `<div class="zpwa-note">${s.note}</div>` : ""}
+      middle.innerHTML = `
+        <div class="zs1-logo-wrap">
+          <img src="logo.png" alt="ZAKI" class="zs1-logo" />
+        </div>
+        <div class="zs1-card ${animClass}">
+          <h2 class="zs1-title">${s.title}</h2>
+          <p class="zs1-desc">${s.desc}</p>
+        </div>
       `;
+      bindLogoGlow();
 
       backBtn.textContent = t.back;
       backBtn.disabled = slideIndex === 0;
@@ -1090,13 +1161,17 @@
     langBtn.addEventListener("click", () => {
       const nextLang = getLang() === "ar" ? "en" : "ar";
       setLang(nextLang);
-      render();
+      langBtn.classList.remove("is-animating");
+      void langBtn.offsetWidth;
+      langBtn.classList.add("is-animating");
+      setTimeout(() => langBtn.classList.remove("is-animating"), 260);
+      render("none");
     });
 
     backBtn.addEventListener("click", () => {
       if (slideIndex > 0) {
         slideIndex--;
-        render();
+        render("prev");
       }
     });
 
@@ -1104,15 +1179,15 @@
       const t = I18N[getLang()];
       if (slideIndex < t.slides.length - 1) {
         slideIndex++;
-        render();
+        render("next");
       } else {
-        root.style.display = "none";
-        document.dispatchEvent(new CustomEvent("zaki:stage1Completed"));
+        finishedSlides = true;
+        render("next");
       }
     });
 
-    window.addEventListener("appinstalled", render);
-    render();
+    window.addEventListener("appinstalled", () => render("none"));
+    render("none");
   })();
 </script>
 
