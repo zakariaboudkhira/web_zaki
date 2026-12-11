@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v30";
+const CACHE_NAME = "zaki-pwa-v40";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,12 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -39,7 +45,15 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  if (event.request.mode === "navigate") {
+  const url = new URL(event.request.url);
+  const isCodeAsset =
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".json");
+
+  if (isCodeAsset) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -51,10 +65,11 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200 && event.request.url.startsWith(self.location.origin)) {
+        if (res && res.status === 200 && url.origin === self.location.origin) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
         }

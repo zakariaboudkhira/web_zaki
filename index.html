@@ -7,28 +7,28 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>ZAKI</title>
-  <link rel="manifest" href="manifest.json?v=30" />
+  <link rel="manifest" href="manifest.json?v=40" />
   <link rel="apple-touch-icon" href="zaki.jpg" />
-  <link rel="preload" as="image" href="loading.png?v=30" fetchpriority="high" />
-  <link rel="preload" as="image" href="logo.png?v=30" />
-  <link rel="preload" as="image" href="continue.png?v=30" />
-  <link rel="preload" as="image" href="continueS.png?v=30" />
-  <link rel="preload" as="image" href="en.png?v=30" />
-  <link rel="preload" as="image" href="ar.png?v=30" />
-  <link rel="preload" as="image" href="downloadwhite.png?v=30" />
-  <link rel="preload" as="image" href="dowloadblack.png?v=30" />
-  <link rel="preload" as="image" href="signenwhite.png?v=30" />
-  <link rel="preload" as="image" href="signenblack.png?v=30" />
-  <link rel="preload" as="image" href="signarwhite.png?v=30" />
-  <link rel="preload" as="image" href="signarblack.png?v=30" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600&display=swap" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="preload" as="image" href="loading.png?v=40" fetchpriority="high" />
+  <link rel="preload" as="image" href="logo.png?v=40" />
+  <link rel="preload" as="image" href="continue.png?v=40" />
+  <link rel="preload" as="image" href="continueS.png?v=40" />
+  <link rel="preload" as="image" href="en.png?v=40" />
+  <link rel="preload" as="image" href="ar.png?v=40" />
+  <link rel="preload" as="image" href="downloadwhite.png?v=40" />
+  <link rel="preload" as="image" href="dowloadblack.png?v=40" />
+  <link rel="preload" as="image" href="signenwhite.png?v=40" />
+  <link rel="preload" as="image" href="signenblack.png?v=40" />
+  <link rel="preload" as="image" href="signarwhite.png?v=40" />
+  <link rel="preload" as="image" href="signarblack.png?v=40" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="style.css?v=40" />
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
     <img
       draggable="false"
-      src="loading.png?v=30"
+      src="loading.png?v=40"
       alt=""
       class="loader-img"
       id="loaderImg"
@@ -37,10 +37,20 @@
     />
   </div>
 
-  <main class="hero" id="heroView">
-    <img draggable="false" src="logo.png?v=30" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+  <div class="gmail-toast" id="gmailToast" role="status" aria-live="polite">
+    <div class="gmail-toast-header">
+      <span>Gmail • ZAKI Verification Bot</span>
+      <span id="gmailToastEmail"></span>
+    </div>
+    <div class="gmail-toast-body">
+      <div id="gmailToastLabel">Your verification code:</div>
+      <div class="gmail-toast-code" id="gmailToastCode">000000</div>
+    </div>
+  </div>
 
-    <!-- الواجهة الأولى: تعريف الموقع -->
+  <main class="hero" id="heroView">
+    <img draggable="false" src="logo.png?v=40" alt="ZAKI" class="main-logo" id="logoImg" decoding="async" />
+
     <div class="message-stage" id="introStage">
       <div class="welcome-card" id="introCard">
         <div class="welcome-text" id="msgIntroEn" dir="ltr" lang="en">
@@ -56,7 +66,6 @@
       </div>
     </div>
 
-    <!-- الواجهة الثانية: تسجيل الدخول / التحميل -->
     <div class="message-stage signin-stage" id="signinStage" aria-hidden="true">
       <div class="welcome-card" id="signinCard">
         <div class="welcome-text" id="msgSignEn" dir="ltr" lang="en">
@@ -69,24 +78,21 @@
         </div>
       </div>
 
-      <!-- يظهر فقط إذا لم يكن الموقع مثبتاً كـ PWA -->
       <button type="button" class="download-android-btn" id="downloadAndroidBtn" aria-label="Download PWA">
-        <img draggable="false" src="downloadwhite.png?v=30" alt="Install" class="dl-img is-active" id="dlWhite" decoding="async" />
-        <img draggable="false" src="dowloadblack.png?v=30" alt="Installing" class="dl-img" id="dlBlack" decoding="async" />
+        <img draggable="false" src="downloadwhite.png?v=40" alt="Install" class="dl-img is-active" id="dlWhite" decoding="async" />
+        <img draggable="false" src="dowloadblack.png?v=40" alt="Installing" class="dl-img" id="dlBlack" decoding="async" />
       </button>
 
-      <!-- يظهر عندما يكون الموقع مثبتاً كـ PWA -->
       <button type="button" class="google-signin-btn" id="googleSignBtn" aria-label="Sign in with Google">
-        <img draggable="false" src="signenwhite.png?v=30" alt="Sign in with Google EN White" class="dl-img" id="gEnWhite" decoding="async" />
-        <img draggable="false" src="signenblack.png?v=30" alt="Sign in with Google EN Black" class="dl-img" id="gEnBlack" decoding="async" />
-        <img draggable="false" src="signarwhite.png?v=30" alt="تسجيل الدخول عبر غوغل AR White" class="dl-img" id="gArWhite" decoding="async" />
-        <img draggable="false" src="signarblack.png?v=30" alt="تسجيل الدخول عبر غوغل AR Black" class="dl-img" id="gArBlack" decoding="async" />
+        <img draggable="false" src="signenwhite.png?v=40" alt="Sign in with Google EN White" class="dl-img" id="gEnWhite" decoding="async" />
+        <img draggable="false" src="signenblack.png?v=40" alt="Sign in with Google EN Black" class="dl-img" id="gEnBlack" decoding="async" />
+        <img draggable="false" src="signarwhite.png?v=40" alt="تسجيل الدخول عبر غوغل AR White" class="dl-img" id="gArWhite" decoding="async" />
+        <img draggable="false" src="signarblack.png?v=40" alt="تسجيل الدخول عبر غوغل AR Black" class="dl-img" id="gArBlack" decoding="async" />
       </button>
 
       <div class="status-banner" id="statusBanner" aria-live="polite"></div>
     </div>
 
-    <!-- الواجهة الثالثة: التطبيق لا يزال قيد التطوير -->
     <div class="message-stage dev-stage" id="devStage" aria-hidden="true">
       <div class="welcome-card" id="devCard">
         <div class="welcome-text" id="msgDevEn" dir="ltr" lang="en">
@@ -100,32 +106,67 @@
       </div>
     </div>
 
-    <!-- صف الأزرار الثابت (LTR دائماً) -->
     <div class="controls-row">
       <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
-        <img draggable="false" src="en.png?v=30" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
-        <img draggable="false" src="ar.png?v=30" alt="AR" class="lang-img" id="langAr" decoding="async" />
+        <img draggable="false" src="en.png?v=40" alt="EN" class="lang-img is-active" id="langEn" decoding="async" />
+        <img draggable="false" src="ar.png?v=40" alt="AR" class="lang-img" id="langAr" decoding="async" />
       </button>
 
       <button type="button" class="continue-btn" id="continueBtn" aria-label="Continue">
-        <img draggable="false" src="continue.png?v=30" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
-        <img draggable="false" src="continueS.png?v=30" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
+        <img draggable="false" src="continue.png?v=40" alt="Continue" class="continue-img is-active" id="contDefault" decoding="async" />
+        <img draggable="false" src="continueS.png?v=40" alt="Continue Selected" class="continue-img" id="contSelected" decoding="async" />
       </button>
     </div>
   </main>
 
-  <!-- نافذة اختيار حساب Google -->
-  <div class="account-modal-backdrop" id="accountModal" role="dialog" aria-modal="true">
-    <div class="account-modal-card" id="accountModalCard">
-      <div class="account-modal-title" id="accountModalTitle">Choose a Google account</div>
-      <button type="button" class="account-choice-btn" id="accChoice1">user.zaki@gmail.com</button>
-      <button type="button" class="account-choice-btn" id="accChoice2">guest.account@gmail.com</button>
-      <button type="button" class="account-cancel-btn" id="accCancelBtn">Cancel</button>
+  <div class="auth-modal-backdrop" id="authModal" role="dialog" aria-modal="true">
+    <div class="auth-modal-card" id="authModalCard">
+      <div id="emailStepBox" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div class="auth-modal-title" id="emailStepTitle">Enter your Gmail address</div>
+        <div class="auth-modal-sub" id="emailStepSub">We will send a 6-digit verification code to your Gmail.</div>
+        <input
+          type="email"
+          id="emailInput"
+          class="auth-input"
+          placeholder="example@gmail.com"
+          autocomplete="email"
+          inputmode="email"
+          dir="ltr"
+        />
+        <button type="button" class="modal-continue-btn" id="emailContinueBtn" aria-label="Continue">
+          <img draggable="false" src="continue.png?v=40" alt="Continue" class="continue-img is-active" id="emailContDefault" />
+          <img draggable="false" src="continueS.png?v=40" alt="Continue Selected" class="continue-img" id="emailContSelected" />
+        </button>
+      </div>
+
+      <div id="otpStepBox" style="width:100%; display:none; flex-direction:column; align-items:center; gap:14px;">
+        <div class="auth-modal-title" id="otpStepTitle">Enter 6-digit code</div>
+        <div class="auth-modal-sub" id="otpStepSub">Check your Gmail message and enter the 6-digit code.</div>
+        <input
+          type="text"
+          id="otpInput"
+          class="auth-input otp-input"
+          placeholder="000000"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          dir="ltr"
+        />
+        <button type="button" class="modal-continue-btn" id="otpContinueBtn" aria-label="Verify Code">
+          <img draggable="false" src="continue.png?v=40" alt="Continue" class="continue-img is-active" id="otpContDefault" />
+          <img draggable="false" src="continueS.png?v=40" alt="Continue Selected" class="continue-img" id="otpContSelected" />
+        </button>
+      </div>
+
+      <div class="modal-error" id="modalError" aria-live="polite"></div>
+      <button type="button" class="modal-close-link" id="modalCloseBtn">Cancel</button>
     </div>
   </div>
 
   <script>
-    const GOOGLE_CLIENT_ID = "";
+    const EMAILJS_SERVICE_ID = "";
+    const EMAILJS_TEMPLATE_ID = "";
+    const EMAILJS_PUBLIC_KEY = "";
 
     let audioCtx = null;
     function playSoftClick(freq = 540, duration = 0.045) {
@@ -264,12 +305,32 @@
     const gArBlack = document.getElementById("gArBlack");
 
     const statusBanner = document.getElementById("statusBanner");
-    const accountModal = document.getElementById("accountModal");
-    const accountModalCard = document.getElementById("accountModalCard");
-    const accountModalTitle = document.getElementById("accountModalTitle");
-    const accChoice1 = document.getElementById("accChoice1");
-    const accChoice2 = document.getElementById("accChoice2");
-    const accCancelBtn = document.getElementById("accCancelBtn");
+
+    const authModal = document.getElementById("authModal");
+    const authModalCard = document.getElementById("authModalCard");
+    const emailStepBox = document.getElementById("emailStepBox");
+    const otpStepBox = document.getElementById("otpStepBox");
+    const emailStepTitle = document.getElementById("emailStepTitle");
+    const emailStepSub = document.getElementById("emailStepSub");
+    const emailInput = document.getElementById("emailInput");
+    const emailContinueBtn = document.getElementById("emailContinueBtn");
+    const emailContDefault = document.getElementById("emailContDefault");
+    const emailContSelected = document.getElementById("emailContSelected");
+
+    const otpStepTitle = document.getElementById("otpStepTitle");
+    const otpStepSub = document.getElementById("otpStepSub");
+    const otpInput = document.getElementById("otpInput");
+    const otpContinueBtn = document.getElementById("otpContinueBtn");
+    const otpContDefault = document.getElementById("otpContDefault");
+    const otpContSelected = document.getElementById("otpContSelected");
+
+    const modalError = document.getElementById("modalError");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+    const gmailToast = document.getElementById("gmailToast");
+    const gmailToastEmail = document.getElementById("gmailToastEmail");
+    const gmailToastLabel = document.getElementById("gmailToastLabel");
+    const gmailToastCode = document.getElementById("gmailToastCode");
 
     attachTouchPulse(logoImg, 500);
     attachTouchPulse(introCard, 520);
@@ -279,6 +340,8 @@
     attachTouchPulse(continueBtn, 640);
     attachTouchPulse(downloadAndroidBtn, 620);
     attachTouchPulse(googleSignBtn, 620);
+    attachTouchPulse(emailContinueBtn, 640);
+    attachTouchPulse(otpContinueBtn, 640);
 
     function isInstalledPwa() {
       return (
@@ -292,6 +355,8 @@
     let isSwitchingLang = false;
     let isGooglePressed = false;
     let currentScreen = isInstalledPwa() ? "signin" : "intro";
+    let generatedOtp = "";
+    let toastTimer = null;
 
     function syncGoogleButtonVisual() {
       gEnWhite.classList.remove("is-active");
@@ -300,17 +365,11 @@
       gArBlack.classList.remove("is-active");
 
       if (isArabic) {
-        if (isGooglePressed) {
-          gArBlack.classList.add("is-active");
-        } else {
-          gArWhite.classList.add("is-active");
-        }
+        if (isGooglePressed) gArBlack.classList.add("is-active");
+        else gArWhite.classList.add("is-active");
       } else {
-        if (isGooglePressed) {
-          gEnBlack.classList.add("is-active");
-        } else {
-          gEnWhite.classList.add("is-active");
-        }
+        if (isGooglePressed) gEnBlack.classList.add("is-active");
+        else gEnWhite.classList.add("is-active");
       }
     }
 
@@ -328,15 +387,19 @@
       langEn.classList.toggle("is-active", !isArabic);
       langAr.classList.toggle("is-active", isArabic);
 
-      if (accountModalTitle) {
-        accountModalTitle.textContent = isArabic ? "اختر حساب Google" : "Choose a Google account";
+      if (authModalCard) {
+        authModalCard.setAttribute("dir", isArabic ? "rtl" : "ltr");
       }
-      if (accCancelBtn) {
-        accCancelBtn.textContent = isArabic ? "إلغاء" : "Cancel";
-      }
-      if (accountModalCard) {
-        accountModalCard.setAttribute("dir", isArabic ? "rtl" : "ltr");
-      }
+      emailStepTitle.textContent = isArabic ? "أدخل بريدك الإلكتروني في Gmail" : "Enter your Gmail address";
+      emailStepSub.textContent = isArabic
+        ? "سيرسل البوت رمز تحقق مكوناً من 6 أرقام إلى بريدك."
+        : "Our bot will send a 6-digit verification code to your Gmail.";
+      otpStepTitle.textContent = isArabic ? "أدخل رمز التحقق (6 أرقام)" : "Enter 6-digit verification code";
+      otpStepSub.textContent = isArabic
+        ? "افتح رسالة Gmail وأدخل الرمز المكون من 6 أرقام."
+        : "Check your Gmail message and enter the 6-digit code.";
+      modalCloseBtn.textContent = isArabic ? "إلغاء" : "Cancel";
+      gmailToastLabel.textContent = isArabic ? "رمز التحقق الخاص بك في ZAKI:" : "Your ZAKI verification code:";
 
       syncGoogleButtonVisual();
     }
@@ -439,17 +502,101 @@
       }, 650);
     });
 
-    function handleLoginError() {
-      isGooglePressed = false;
-      syncGoogleButtonVisual();
-      currentScreen = "signin";
-      syncScreenState();
-      showStatusMessage(isArabic ? "حدث خطأ" : "An error occurred", true);
+    function openEmailModal() {
+      modalError.textContent = "";
+      emailInput.value = "";
+      otpInput.value = "";
+      emailStepBox.style.display = "flex";
+      otpStepBox.style.display = "none";
+      emailContDefault.classList.add("is-active");
+      emailContSelected.classList.remove("is-active");
+      otpContDefault.classList.add("is-active");
+      otpContSelected.classList.remove("is-active");
+      authModal.classList.add("is-open");
+      setTimeout(() => emailInput.focus(), 120);
     }
 
-    async function handleAccountChosen() {
-      accountModal.classList.remove("is-open");
+    function closeEmailModalWithError(showErr = false) {
+      authModal.classList.remove("is-open");
+      isGooglePressed = false;
+      syncGoogleButtonVisual();
+      if (showErr) {
+        showStatusMessage(isArabic ? "حدث خطأ" : "An error occurred", true);
+      }
+    }
+
+    function triggerGmailBotDelivery(email, code) {
+      if (EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID && EMAILJS_PUBLIC_KEY) {
+        fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS_SERVICE_ID,
+            template_id: EMAILJS_TEMPLATE_ID,
+            user_id: EMAILJS_PUBLIC_KEY,
+            template_params: { to_email: email, otp_code: code }
+          })
+        }).catch(() => {});
+      }
+
+      gmailToastEmail.textContent = email;
+      gmailToastCode.textContent = code;
+      gmailToast.classList.add("is-shown");
+      playSoftClick(780, 0.08);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        gmailToast.classList.remove("is-shown");
+      }, 11000);
+    }
+
+    googleSignBtn.addEventListener("click", () => {
+      if (loaderBusy) return;
       clearStatusMessage();
+      isGooglePressed = true;
+      syncGoogleButtonVisual();
+      openEmailModal();
+    });
+
+    emailContinueBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!validEmail) {
+        modalError.textContent = isArabic
+          ? "يرجى كتابة بريد إلكتروني صحيح."
+          : "Please enter a valid email address.";
+        return;
+      }
+
+      modalError.textContent = "";
+      emailContDefault.classList.remove("is-active");
+      emailContSelected.classList.add("is-active");
+
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+      await new Promise((r) => setTimeout(r, 240));
+      emailStepBox.style.display = "none";
+      otpStepBox.style.display = "flex";
+      triggerGmailBotDelivery(email, generatedOtp);
+      setTimeout(() => otpInput.focus(), 120);
+    });
+
+    otpContinueBtn.addEventListener("click", async () => {
+      const entered = otpInput.value.trim();
+      if (entered !== generatedOtp) {
+        modalError.textContent = isArabic
+          ? "الرمز غير صحيح، تأكد من الأرقام الستة."
+          : "Incorrect code, please check the 6 digits.";
+        return;
+      }
+
+      modalError.textContent = "";
+      otpContDefault.classList.remove("is-active");
+      otpContSelected.classList.add("is-active");
+
+      await new Promise((r) => setTimeout(r, 240));
+      gmailToast.classList.remove("is-shown");
+      authModal.classList.remove("is-open");
+
       await showLoaderOverlay();
       currentScreen = "dev";
       syncScreenState();
@@ -458,58 +605,16 @@
         isGooglePressed = false;
         syncGoogleButtonVisual();
       }, 450);
-    }
-
-    googleSignBtn.addEventListener("click", () => {
-      if (loaderBusy) return;
-      clearStatusMessage();
-      isGooglePressed = true;
-      syncGoogleButtonVisual();
-
-      if (GOOGLE_CLIENT_ID && window.google && window.google.accounts && window.google.accounts.id) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: (response) => {
-              if (response && response.credential) {
-                handleAccountChosen();
-              } else {
-                handleLoginError();
-              }
-            }
-          });
-          window.google.accounts.id.prompt((notification) => {
-            if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-              accountModal.classList.add("is-open");
-            }
-          });
-          return;
-        } catch (_) {}
-      }
-
-      accountModal.classList.add("is-open");
     });
 
-    accChoice1.addEventListener("click", () => {
-      playSoftClick(660, 0.05);
-      handleAccountChosen();
-    });
-
-    accChoice2.addEventListener("click", () => {
-      playSoftClick(660, 0.05);
-      handleAccountChosen();
-    });
-
-    accCancelBtn.addEventListener("click", () => {
+    modalCloseBtn.addEventListener("click", () => {
       playSoftClick(420, 0.05);
-      accountModal.classList.remove("is-open");
-      handleLoginError();
+      closeEmailModalWithError(true);
     });
 
-    accountModal.addEventListener("click", (e) => {
-      if (e.target === accountModal) {
-        accountModal.classList.remove("is-open");
-        handleLoginError();
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) {
+        closeEmailModalWithError(true);
       }
     });
 
@@ -524,9 +629,25 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=30").then((reg) => {
+        navigator.serviceWorker.register("./sw.js?v=40").then((reg) => {
           reg.update().catch(() => {});
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: "SKIP_WAITING" });
+              }
+            });
+          });
         }).catch(() => {});
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
       });
     }
 
