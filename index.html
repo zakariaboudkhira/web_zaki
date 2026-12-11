@@ -707,7 +707,9 @@
 
 
 
-<!-- ZAKI Complete Flow v4: First-Time Slides, Big Raw Lang Image, Circular Dock, Frameless Glowing Views & Confirm Logout -->
+
+
+<!-- ZAKI Complete Flow v5 -->
 <style id="zakiMainAppStyle">
   #googleSignBtn,
   #zakiLocalAuthPanel,
@@ -748,7 +750,6 @@
     direction: ltr;
   }
 
-  /* صورة زر اللغة مباشرة بدون حدود صندوقية */
   .zf-lang-btn {
     padding: 0;
     margin: 0;
@@ -798,14 +799,14 @@
   }
 
   .zf-logo-img {
-    width: 156px;
-    height: 156px;
+    width: 162px;
+    height: 162px;
     object-fit: contain;
     background: transparent;
     border: none;
     cursor: pointer;
     user-select: none;
-    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.34));
+    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.36));
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
   }
 
@@ -824,12 +825,75 @@
     color: #ffffff;
     cursor: pointer;
     filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.45));
-    transition: transform 0.2s ease, filter 0.25s ease;
   }
 
-  .zf-logo-fallback.is-glow {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.95));
+  /* واجهة اختيار اللغة المخصصة بعد الحساب وقبل الرسائل الثلاث */
+  @keyframes zfLangStepGlow {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      text-shadow: 0 0 0 rgba(255, 255, 255, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      text-shadow: 0 0 22px rgba(255, 255, 255, 0.65);
+    }
+  }
+
+  .zf-lang-step {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+    animation: zfLangStepGlow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .zf-lang-step-msg {
+    margin: 0;
+    border: none;
+    background: transparent;
+    font-size: 1.38rem;
+    font-weight: 800;
+    line-height: 1.6;
+    color: #ffffff;
+    text-shadow: 0 0 22px rgba(255, 255, 255, 0.68);
+  }
+
+  .zf-lang-hero-btn {
+    width: 100%;
+    max-width: 280px;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+  }
+
+  .zf-lang-hero-btn img {
+    width: 100%;
+    height: auto;
+    max-height: 130px;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.45));
+    transition: transform 0.24s ease, filter 0.28s ease;
+  }
+
+  .zf-lang-hero-btn.is-switch {
+    transform: scale(0.9) rotate(-3deg);
+    filter: drop-shadow(0 0 32px rgba(255, 255, 255, 0.95));
+  }
+
+  .zf-lang-hero-btn:active {
+    transform: scale(0.95);
   }
 
   .zf-card {
@@ -1056,17 +1120,17 @@
   }
 
   .zma-small-logo {
-    width: 48px;
-    height: 48px;
+    width: 68px;
+    height: 68px;
     object-fit: contain;
     cursor: pointer;
-    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.32));
+    filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35));
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
   }
 
   .zma-small-logo.is-glow {
-    transform: scale(1.14);
-    filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.95)) brightness(1.2);
+    transform: scale(1.13);
+    filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.96)) brightness(1.22);
   }
 
   @keyframes zmaAvatarPulse {
@@ -1081,13 +1145,13 @@
   }
 
   .zma-avatar {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: linear-gradient(145deg, #ffffff, #cfcfd8);
     color: #030304;
     border: 2px solid #ffffff;
-    font-size: 1.08rem;
+    font-size: 1.1rem;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -1119,7 +1183,6 @@
     }
   }
 
-  /* نصوص بدون إطارات مع أنيميشن ناعم ومضيئة */
   .zma-plain-view {
     width: 100%;
     max-width: 460px;
@@ -1148,7 +1211,7 @@
   }
 
   .zma-settings-lang img {
-    height: 56px;
+    height: 60px;
     width: auto;
     object-fit: contain;
     display: block;
@@ -1167,61 +1230,90 @@
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.2s ease;
-  }
-
-  .zma-logout-btn:hover {
-    box-shadow: 0 0 26px rgba(239, 68, 68, 0.8);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
   }
 
   .zma-logout-btn:active {
     transform: scale(0.94);
   }
 
-  .zma-confirm-box {
-    margin-top: 8px;
+  /* رسالة تأكيد عائمة فوق الواجهة مع خلفية ضبابية وإضاءة ناعمة */
+  @keyframes zmaModalPop {
+    0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .zma-float-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 990;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    animation: zmaTextFadeIn 0.25s ease;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .zma-float-box {
+    width: 100%;
+    max-width: 360px;
+    background: rgba(16, 16, 24, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 24px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 0 32px rgba(255, 255, 255, 0.22), 0 20px 45px rgba(0, 0, 0, 0.85);
+    animation: zmaModalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .zma-float-text {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.7;
+    color: #ffffff;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
   }
 
   .zma-confirm-actions {
     display: flex;
-    gap: 10px;
+    justify-content: center;
+    gap: 12px;
   }
 
   .zma-confirm-yes {
-    height: 38px;
-    padding: 0 16px;
+    height: 40px;
+    padding: 0 18px;
     border-radius: 12px;
     border: none;
     background: #ef4444;
     color: #ffffff;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.65);
   }
 
   .zma-confirm-no {
-    height: 38px;
-    padding: 0 16px;
+    height: 40px;
+    padding: 0 18px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.28);
-    background: transparent;
+    background: rgba(255, 255, 255, 0.06);
     color: #ffffff;
     font-weight: 700;
     cursor: pointer;
   }
 
-  /* شريط سفلي من 3 أيقونات دائرية بدون كتابة تكبر وتضيء عند التفعيل */
+  /* شريط سفلي ثابت الاتجاه حتى لا تنقلب الأيقونات عند تغيير اللغة */
   .zma-dock {
     width: 100%;
     padding: 14px 24px 20px;
     display: flex;
     align-items: center;
     justify-content: space-around;
+    direction: ltr;
     background: rgba(5, 5, 8, 0.95);
     border-top: 1px solid rgba(255, 255, 255, 0.09);
   }
@@ -1260,7 +1352,7 @@
 </style>
 
 <section id="zakiFlowRoot" aria-label="ZAKI Flow">
-  <div class="zf-topbar">
+  <div class="zf-topbar" id="zfTopbar">
     <button type="button" id="zfLangBtn" class="zf-lang-btn" aria-label="Language"></button>
   </div>
 
@@ -1300,6 +1392,16 @@
   </nav>
 </section>
 
+<div id="zmaLogoutModal" class="zma-float-backdrop" style="display:none;" role="dialog" aria-modal="true">
+  <div class="zma-float-box">
+    <p class="zma-float-text" id="zmaFloatText"></p>
+    <div class="zma-confirm-actions">
+      <button type="button" class="zma-confirm-yes" id="zmaConfirmYes"></button>
+      <button type="button" class="zma-confirm-no" id="zmaConfirmNo"></button>
+    </div>
+  </div>
+</div>
+
 <script id="zakiMainAppScript">
   (function () {
     const ACCOUNTS_KEY = "zaki_accounts_v3";
@@ -1310,6 +1412,7 @@
     const appShell = document.getElementById("zakiMainAppShell");
     if (!flowRoot || !appShell) return;
 
+    const topbar = document.getElementById("zfTopbar");
     const langBtn = document.getElementById("zfLangBtn");
     const center = document.getElementById("zfCenter");
     const bottom = document.getElementById("zfBottom");
@@ -1321,6 +1424,11 @@
     const avatarEl = document.getElementById("zmaAvatar");
     const bodyEl = document.getElementById("zmaBody");
     const dockBtns = Array.from(appShell.querySelectorAll(".zma-dock-btn"));
+
+    const modalEl = document.getElementById("zmaLogoutModal");
+    const modalTextEl = document.getElementById("zmaFloatText");
+    const confirmYesEl = document.getElementById("zmaConfirmYes");
+    const confirmNoEl = document.getElementById("zmaConfirmNo");
 
     function getLang() {
       const saved = localStorage.getItem(LANG_KEY);
@@ -1383,6 +1491,7 @@
         errUserTaken: "اسم المستخدم مستعمل من قبل، اختر اسماً آخر.",
         errNotFound: "اسم المستخدم غير موجود، أنشئ حساباً أولاً.",
         errWrongPass: "كلمة السر غير صحيحة.",
+        chooseLangMsg: "اختر لغة للإكمال",
         back: "عودة",
         next: "متابعة",
         done: "تم",
@@ -1427,6 +1536,7 @@
         errUserTaken: "This username is already taken. Choose another one.",
         errNotFound: "Username not found. Please sign up first.",
         errWrongPass: "Incorrect password.",
+        chooseLangMsg: "Choose a language to continue",
         back: "Back",
         next: "Next",
         done: "Done",
@@ -1458,11 +1568,10 @@
     };
 
     let authMode = "register";
+    let stepMode = "auth"; // "auth" | "lang" | "slides"
     let slideIndex = 0;
-    let showingFirstTimeSlides = false;
     let activeTab = "chat";
     let statusMessage = "";
-    let confirmLogoutOpen = false;
 
     function langImgSrc() {
       return getLang() === "ar" ? "ar.png" : "en.png";
@@ -1505,6 +1614,34 @@
       });
     }
 
+    function openLogoutModal() {
+      const t = TEXTS[getLang()];
+      modalTextEl.textContent = t.confirmLogout;
+      confirmYesEl.textContent = t.confirmYes;
+      confirmNoEl.textContent = t.confirmNo;
+      modalEl.style.display = "flex";
+    }
+
+    function closeLogoutModal() {
+      modalEl.style.display = "none";
+    }
+
+    confirmNoEl.addEventListener("click", closeLogoutModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeLogoutModal();
+    });
+
+    confirmYesEl.addEventListener("click", () => {
+      closeLogoutModal();
+      setCurrentUserKey("");
+      stepMode = "auth";
+      slideIndex = 0;
+      statusMessage = "";
+      appShell.classList.remove("is-open");
+      flowRoot.style.display = "flex";
+      renderFlow("prev");
+    });
+
     function renderMainApp() {
       const lang = getLang();
       const t = TEXTS[lang];
@@ -1524,17 +1661,7 @@
             <button type="button" class="zma-settings-lang zf-lang-btn" id="zmaLangBtn" aria-label="Language">
               <img src="${langImgSrc()}" alt="${lang}" />
             </button>
-            ${
-              !confirmLogoutOpen
-                ? `<button type="button" class="zma-logout-btn" id="zmaLogoutBtn">${t.logout}</button>`
-                : `<div class="zma-confirm-box">
-                    <p class="zma-plain-sub">${t.confirmLogout}</p>
-                    <div class="zma-confirm-actions">
-                      <button type="button" class="zma-confirm-yes" id="zmaConfirmYes">${t.confirmYes}</button>
-                      <button type="button" class="zma-confirm-no" id="zmaConfirmNo">${t.confirmNo}</button>
-                    </div>
-                  </div>`
-            }
+            <button type="button" class="zma-logout-btn" id="zmaLogoutBtn">${t.logout}</button>
           </div>
         `;
 
@@ -1545,32 +1672,7 @@
 
         const logBtn = document.getElementById("zmaLogoutBtn");
         if (logBtn) {
-          logBtn.addEventListener("click", () => {
-            confirmLogoutOpen = true;
-            renderMainApp();
-          });
-        }
-
-        const yesBtn = document.getElementById("zmaConfirmYes");
-        if (yesBtn) {
-          yesBtn.addEventListener("click", () => {
-            setCurrentUserKey("");
-            confirmLogoutOpen = false;
-            showingFirstTimeSlides = false;
-            slideIndex = 0;
-            statusMessage = "";
-            appShell.classList.remove("is-open");
-            flowRoot.style.display = "flex";
-            renderFlow("prev");
-          });
-        }
-
-        const noBtn = document.getElementById("zmaConfirmNo");
-        if (noBtn) {
-          noBtn.addEventListener("click", () => {
-            confirmLogoutOpen = false;
-            renderMainApp();
-          });
+          logBtn.addEventListener("click", openLogoutModal);
         }
         return;
       }
@@ -1601,8 +1703,11 @@
 
       const activeAccount = getActiveAccount();
 
-      // إذا كان هناك حساب مسجل دخول، ولا يعرض الرسائل الثلاث للمرة الأولى -> افتح الواجهة الرئيسية مباشرة
-      if (activeAccount && !showingFirstTimeSlides) {
+      if (activeAccount && stepMode === "auth") {
+        stepMode = activeAccount.seenOnboarding ? "done" : "slides";
+      }
+
+      if (activeAccount && stepMode === "done") {
         flowRoot.style.display = "none";
         appShell.classList.add("is-open");
         renderMainApp();
@@ -1614,7 +1719,8 @@
 
       const animClass = anim === "next" ? "zf-anim-next" : anim === "prev" ? "zf-anim-prev" : "";
 
-      if (!activeAccount) {
+      if (!activeAccount || stepMode === "auth") {
+        topbar.style.display = "flex";
         bottom.style.display = "none";
         center.innerHTML = `
           ${logoHtml()}
@@ -1695,7 +1801,7 @@
             setCurrentUserKey(key);
             statusMessage = "";
             slideIndex = 0;
-            showingFirstTimeSlides = true;
+            stepMode = "lang";
             renderFlow("next");
           } else {
             if (!accounts[key]) {
@@ -1710,12 +1816,11 @@
             }
             setCurrentUserKey(key);
             statusMessage = "";
-            // الرسائل الثلاث تظهر فقط للمرة الأولى من فتح الحساب الجديد
             if (!accounts[key].seenOnboarding) {
               slideIndex = 0;
-              showingFirstTimeSlides = true;
+              stepMode = "lang";
             } else {
-              showingFirstTimeSlides = false;
+              stepMode = "done";
             }
             renderFlow("next");
           }
@@ -1723,7 +1828,41 @@
         return;
       }
 
-      // الرسائل الثلاث للمرة الأولى فقط
+      // واجهة اختيار اللغة المخصصة بعد الحساب وقبل الرسائل الثلاث
+      if (stepMode === "lang") {
+        topbar.style.display = "none";
+        bottom.style.display = "flex";
+        center.innerHTML = `
+          <div class="zf-lang-step">
+            ${logoHtml()}
+            <p class="zf-lang-step-msg">${t.chooseLangMsg}</p>
+            <button type="button" class="zf-lang-hero-btn" id="zfHeroLangBtn" aria-label="Language">
+              <img src="${langImgSrc()}" alt="${lang}" />
+            </button>
+          </div>
+        `;
+        bindLogoGlow();
+
+        const heroBtn = document.getElementById("zfHeroLangBtn");
+        if (heroBtn) {
+          heroBtn.addEventListener("click", () => {
+            const next = getLang() === "ar" ? "en" : "ar";
+            setLang(next);
+            heroBtn.classList.add("is-switch");
+            setTimeout(() => heroBtn.classList.remove("is-switch"), 260);
+            renderFlow("none");
+          });
+        }
+
+        backBtn.textContent = t.back;
+        backBtn.disabled = true;
+        nextBtn.textContent = t.next;
+        dots.forEach((d) => d.classList.remove("is-active"));
+        return;
+      }
+
+      // الرسائل الثلاث للمرة الأولى فقط (بدون واجهة اختيار اللغة بداخلها)
+      topbar.style.display = "flex";
       bottom.style.display = "flex";
       const s = t.slides[slideIndex] || t.slides[0];
       center.innerHTML = `
@@ -1749,7 +1888,14 @@
       langBtn.classList.add("is-switch");
       setTimeout(() => langBtn.classList.remove("is-switch"), 260);
 
-      if (getActiveAccount() && !showingFirstTimeSlides) {
+      if (modalEl.style.display === "flex") {
+        const t = TEXTS[next];
+        modalTextEl.textContent = t.confirmLogout;
+        confirmYesEl.textContent = t.confirmYes;
+        confirmNoEl.textContent = t.confirmNo;
+      }
+
+      if (getActiveAccount() && stepMode === "done") {
         updateLangButton();
         renderMainApp();
       } else {
@@ -1760,13 +1906,20 @@
     langBtn.addEventListener("click", toggleLanguageWithAnim);
 
     backBtn.addEventListener("click", () => {
-      if (slideIndex > 0) {
+      if (stepMode === "slides" && slideIndex > 0) {
         slideIndex--;
         renderFlow("prev");
       }
     });
 
     nextBtn.addEventListener("click", () => {
+      if (stepMode === "lang") {
+        stepMode = "slides";
+        slideIndex = 0;
+        renderFlow("next");
+        return;
+      }
+
       const t = TEXTS[getLang()];
       if (slideIndex < t.slides.length - 1) {
         slideIndex++;
@@ -1778,7 +1931,7 @@
           accounts[key].seenOnboarding = true;
           saveAccounts(accounts);
         }
-        showingFirstTimeSlides = false;
+        stepMode = "done";
         renderFlow("next");
       }
     });
@@ -1786,7 +1939,7 @@
     dockBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTab = btn.dataset.tab || "chat";
-        confirmLogoutOpen = false;
+        closeLogoutModal();
         renderMainApp();
       });
     });
@@ -1794,6 +1947,7 @@
     renderFlow("none");
   })();
 </script>
+<!-- /ZAKI Complete Flow v5 -->
 
 </body>
 </html>
