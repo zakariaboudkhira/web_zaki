@@ -694,5 +694,144 @@
   }
 </script>
 
+<script>
+  (function () {
+    const USERS_KEY = "zaki_saved_users_v1";
+    const SESSION_KEY = "zaki_active_session_v1";
+
+    const inputs = Array.from(document.querySelectorAll("input"));
+    const emailInput = inputs[0] || null;
+    const otpInput = inputs[1] || null;
+
+    const emailContinueBtn = document.getElementById("emailContinueBtn");
+    const otpContinueBtn = document.getElementById("otpContinueBtn");
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function setSession(email) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ email, loggedInAt: Date.now() }));
+      document.dispatchEvent(new CustomEvent("zaki:authenticated", { detail: { email } }));
+    }
+
+    const hostContainer =
+      (emailContinueBtn && emailContinueBtn.parentElement) ||
+      (otpContinueBtn && otpContinueBtn.parentElement) ||
+      document.body;
+
+    const statusBox = document.createElement("div");
+    statusBox.id = "zakiAuthStatus";
+    statusBox.style.cssText = "margin-top:10px;font-size:0.9rem;text-align:center;color:#e4e4e7;";
+    hostContainer.appendChild(statusBox);
+
+    const passwordBox = document.createElement("div");
+    passwordBox.id = "zakiPasswordBox";
+    passwordBox.style.cssText = "display:none;margin-top:12px;gap:8px;flex-direction:column;";
+    passwordBox.innerHTML = `
+      <input type="password" id="zakiPasswordInput" placeholder="أدخل كلمة السر" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#14141a;color:#fff;width:100%;" />
+      <button type="button" id="zakiPasswordSubmitBtn" style="padding:10px 14px;border-radius:10px;border:none;background:#fff;color:#09090b;font-weight:700;cursor:pointer;">تأكيد كلمة السر</button>
+    `;
+    hostContainer.appendChild(passwordBox);
+
+    const passwordInput = document.getElementById("zakiPasswordInput");
+    const passwordSubmitBtn = document.getElementById("zakiPasswordSubmitBtn");
+
+    let pendingFlow = null;
+    let activeEmail = "";
+
+    function showPasswordPrompt(mode, email, hintText) {
+      pendingFlow = mode;
+      activeEmail = email;
+      passwordBox.style.display = "flex";
+      passwordInput.value = "";
+      passwordSubmitBtn.textContent = mode === "register" ? "حفظ كلمة السر والدخول" : "تسجيل الدخول";
+      statusBox.textContent = hintText;
+      passwordInput.focus();
+    }
+
+    if (emailContinueBtn) {
+      emailContinueBtn.addEventListener("click", async () => {
+        const email = (emailInput ? emailInput.value : "").trim().toLowerCase();
+        if (!email) {
+          statusBox.textContent = "يرجى إدخال البريد الإلكتروني أولاً.";
+          return;
+        }
+
+        const users = getUsers();
+        if (users[email] && users[email].password) {
+          showPasswordPrompt("login", email, "هذا الحساب محفوظ على هذا المتصفح. أدخل كلمة السر للدخول مباشرة.");
+          return;
+        }
+
+        passwordBox.style.display = "none";
+        activeEmail = email;
+        statusBox.textContent = "جارٍ إرسال رمز التحقق...";
+
+        const res = await zakiSendOtp(email);
+        statusBox.textContent = res.message;
+      });
+    }
+
+    if (otpContinueBtn) {
+      otpContinueBtn.addEventListener("click", () => {
+        const enteredCode = (otpInput ? otpInput.value : "").trim();
+        const email = (emailInput ? emailInput.value : activeEmail).trim().toLowerCase();
+
+        if (!email) {
+          statusBox.textContent = "أدخل البريد الإلكتروني أولاً.";
+          return;
+        }
+        if (!zakiPendingOtp) {
+          statusBox.textContent = "أرسل رمز التحقق أولاً.";
+          return;
+        }
+        if (enteredCode !== zakiPendingOtp) {
+          statusBox.textContent = "رمز التحقق غير صحيح.";
+          return;
+        }
+
+        zakiPendingOtp = "";
+        showPasswordPrompt("register", email, "تم التحقق بنجاح! أنشئ كلمة سر لحسابك (4 أحرف أو أكثر):");
+      });
+    }
+
+    if (passwordSubmitBtn) {
+      passwordSubmitBtn.addEventListener("click", () => {
+        const pass = passwordInput.value;
+        if (!pass || pass.length < 4) {
+          statusBox.textContent = "كلمة السر يجب أن تكون 4 أحرف على الأقل.";
+          return;
+        }
+
+        const users = getUsers();
+
+        if (pendingFlow === "register") {
+          users[activeEmail] = { password: pass, createdAt: Date.now() };
+          saveUsers(users);
+          passwordBox.style.display = "none";
+          statusBox.textContent = "تم حفظ الحساب وكلمة السر بنجاح.";
+          setSession(activeEmail);
+        } else if (pendingFlow === "login") {
+          if (users[activeEmail] && users[activeEmail].password === pass) {
+            passwordBox.style.display = "none";
+            statusBox.textContent = "تم تسجيل الدخول بنجاح.";
+            setSession(activeEmail);
+          } else {
+            statusBox.textContent = "كلمة السر غير صحيحة.";
+          }
+        }
+      });
+    }
+  })();
+</script>
 </body>
 </html>
