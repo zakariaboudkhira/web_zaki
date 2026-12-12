@@ -2,7 +2,6 @@ const express = require("express");
 const cors = require("cors");
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -22,9 +21,9 @@ function readDb() {
       fs.writeFileSync(DB_FILE, JSON.stringify({ users: [] }, null, 2), "utf8");
     }
     const raw = fs.readFileSync(DB_FILE, "utf8");
-    const parsed = JSON.parse(raw || "{}");
-    return { users: Array.isArray(parsed.users) ? parsed.users : [] };
-  } catch (err) {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.users) ? parsed : { users: [] };
+  } catch (e) {
     return { users: [] };
   }
 }
@@ -33,155 +32,129 @@ function writeDb(db) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), "utf8");
 }
 
-function generateUnique001Id(users) {
-  const existing = new Set(users.map((u) => String(u.id)));
-  for (let attempt = 0; attempt < 200; attempt++) {
+function generateUniqueId(users) {
+  const used = new Set(users.map((u) => String(u.id)));
+  for (let i = 0; i < 200; i++) {
     let tail = "";
-    for (let i = 0; i < 7; i++) {
-      tail += String(crypto.randomInt(0, 10));
+    for (let j = 0; j < 7; j++) {
+      tail += String(Math.floor(Math.random() * 10));
     }
     const candidate = "001" + tail;
-    if (!existing.has(candidate)) return candidate;
+    if (!used.has(candidate)) return candidate;
   }
   return "001" + String(Date.now()).slice(-7);
 }
 
-function hashPassword(password, salt) {
-  const s = salt || crypto.randomBytes(16).toString("hex");
-  const hash = crypto.scryptSync(String(password), s, 64).toString("hex");
-  return `${s}:${hash}`;
-}
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true });
+});
 
-function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(":")) return false;
-  const parts = storedHash.split(":");
-  const salt = parts[0];
-  const expected = parts[1];
-  const actualBuf = crypto.scryptSync(String(password), salt, 64);
-  const expectedBuf = Buffer.from(expected, "hex");
-  if (actualBuf.length !== expectedBuf.length) return false;
-  return crypto.timingSafeEqual(actualBuf, expectedBuf);
-}
-
-function sanitizeUser(u) {
-  return {
+app.get("/api/users", (req, res) => {
+  const db = readDb();
+  const safeUsers = db.users.map((u) => ({
     id: String(u.id),
     name: String(u.name || ""),
     username: String(u.username || ""),
     friends: Array.isArray(u.friends) ? u.friends : []
-  };
-}
-
-app.get("/api/health", (req, res) => {
-  res.json({ ok: true, version: "0.1" });
+  }));
+  res.json({ users: safeUsers });
 });
 
 app.post("/api/auth/register", (req, res) => {
-  const name = String((req.body && req.body.name) || "").trim();
-  const rawUsername = String((req.body && req.body.username) || "").trim();
-  const password = String((req.body && req.body.password) || "");
+  const name = String(req.body.name || "").trim();
+  const username = String(req.body.username || "").trim().replace(/^@+/, "");
+  const password = String(req.body.password || "");
 
-  if (!name || !rawUsername || password.length < 4) {
-    return res.status(400).json({ ok: false, error: "Invalid registration fields" });
+  if (!name || !username || !password) {
+    return res.status(400).json({ error: "Missing fields" });
   }
 
-  const username = rawUsername.replace(/^@+/, "").toLowerCase();
   const db = readDb();
-
-  const taken = db.users.some((u) => String(u.username || "").toLowerCase() === username);
-  if (taken) {
-    return res.status(409).json({ ok: false, error: "Username already exists" });
+  const exists = db.users.find(
+    (u) => String(u.username || "").toLowerCase() === username.toLowerCase()
+  );
+  if (exists) {
+    return res.status(409).json({ error: "Username already exists" });
   }
 
   const newUser = {
-    id: generateUnique001Id(db.users),
+    id: generateUniqueId(db.users),
     name,
-    username,
-    passwordHash: hashPassword(password),
-    friends: [],
-    createdAt: Date.now()
+    username: username.toLowerCase(),
+    password,
+    friends: []
   };
 
   db.users.push(newUser);
   writeDb(db);
 
-  return res.status(201).json({ ok: true, user: sanitizeUser(newUser) });
+  return res.status(201).json({
+    user: {
+      id: newUser.id,
+      name: newUser.name,
+      username: newUser.username,
+      friends: newUser.friends
+    }
+  });
 });
 
 app.post("/api/auth/login", (req, res) => {
-  const identifier = String((req.body && (req.body.username || req.body.name)) || "")
-    .trim()
-    .replace(/^@+/, "")
-    .toLowerCase();
-  const password = String((req.body && req.body.password) || "");
-
-  if (!identifier || !password) {
-    return res.status(400).json({ ok: false, error: "Credentials required" });
-  }
+  const identifier = String(req.body.identifier || req.body.username || "").trim().replace(/^@+/, "");
+  const password = String(req.body.password || "");
 
   const db = readDb();
-  const user = db.users.find(
+  const found = db.users.find(
     (u) =>
-      String(u.username || "").toLowerCase() === identifier ||
-      String(u.name || "").toLowerCase() === identifier
+      String(u.username || "").toLowerCase() === identifier.toLowerCase() ||
+      String(u.name || "").toLowerCase() === identifier.toLowerCase()
   );
 
-  if (!user || !verifyPassword(password, user.passwordHash)) {
-    return res.status(401).json({ ok: false, error: "Invalid credentials" });
+  if (!found) {
+    return res.status(404).json({ error: "Account not found" });
+  }
+  if (found.password !== password) {
+    return res.status(401).json({ error: "Invalid password" });
   }
 
-  return res.json({ ok: true, user: sanitizeUser(user) });
-});
-
-app.get("/api/users/search", (req, res) => {
-  const q = String((req.query && req.query.id) || "").replace(/\D/g, "").trim();
-  if (!q) {
-    return res.json({ ok: true, results: [] });
-  }
-  const db = readDb();
-  const matches = db.users
-    .filter((u) => String(u.id || "").includes(q))
-    .slice(0, 15)
-    .map((u) => ({
-      id: String(u.id),
-      name: String(u.name || ""),
-      username: String(u.username || "")
-    }));
-
-  return res.json({ ok: true, results: matches });
+  return res.json({
+    user: {
+      id: found.id,
+      name: found.name,
+      username: found.username,
+      friends: Array.isArray(found.friends) ? found.friends : []
+    }
+  });
 });
 
 app.post("/api/friends/add", (req, res) => {
-  const ownerId = String((req.body && req.body.ownerId) || "").trim();
-  const friendId = String((req.body && req.body.friendId) || "").trim();
-
-  if (!ownerId || !friendId || ownerId === friendId) {
-    return res.status(400).json({ ok: false, error: "Invalid friend request" });
-  }
+  const userId = String(req.body.userId || "").trim();
+  const friendId = String(req.body.friendId || "").trim();
 
   const db = readDb();
-  const owner = db.users.find((u) => String(u.id) === ownerId);
-  const friend = db.users.find((u) => String(u.id) === friendId);
+  const me = db.users.find((u) => String(u.id) === userId);
+  const target = db.users.find((u) => String(u.id) === friendId);
 
-  if (!owner || !friend) {
-    return res.status(404).json({ ok: false, error: "User not found" });
+  if (!me || !target) {
+    return res.status(404).json({ error: "User not found" });
+  }
+  if (me.id === target.id) {
+    return res.status(400).json({ error: "Cannot add self" });
   }
 
-  owner.friends = Array.isArray(owner.friends) ? owner.friends : [];
-  const exists = owner.friends.some((f) => String(f.id) === String(friend.id));
-  if (!exists) {
-    owner.friends.unshift({
-      id: String(friend.id),
-      name: String(friend.name || ""),
-      username: String(friend.username || ""),
+  me.friends = Array.isArray(me.friends) ? me.friends : [];
+  if (!me.friends.some((f) => String(f.id) === String(target.id))) {
+    me.friends.unshift({
+      id: target.id,
+      name: target.name,
+      username: target.username,
       addedAt: Date.now()
     });
     writeDb(db);
   }
 
-  return res.json({ ok: true, friends: owner.friends });
+  return res.json({ friends: me.friends });
 });
 
 app.listen(PORT, () => {
-  console.log(`ZAKI v0.1 server running at http://localhost:${PORT}`);
+  console.log("ZAKI server listening on port " + PORT);
 });
