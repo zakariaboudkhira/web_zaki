@@ -62,34 +62,23 @@
 
 
 
-<style id="zma-final-style">
+
+
+<style id="zma-v01-style">
   #introCard, #msgIntroEn, #msgIntroAr, .welcome-text {
     opacity: 1 !important;
   }
 
-  .zma-welcome-lang-gone {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    width: 0 !important;
-    height: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
-  }
-
-  .zma-no-top-line,
-  header.zma-header,
-  .zma-topbar {
-    border-bottom: 0 !important;
-    box-shadow: none !important;
-  }
-  header.zma-header::after,
-  .zma-topbar::after,
-  .zma-header-divider {
+  /* إزالة بقايا نظام الغرف القديمة وأزرار الإضافة والانضمام */
+  #zmaOpenCreateRoomBtn,
+  #zmaOpenJoinRoomBtn,
+  #zmaOpenSavedRoomsBtn,
+  .zma-chat-icons-bar,
+  .zma-saved-rooms-above-btns {
     display: none !important;
   }
 
-  /* الحفاظ على الشريط السفلي الأصلي بأزراره الأربع ومنحناه */
+  /* الشريط السفلي الأصلي بأيقوناته الأربع ظاهر دائماً */
   .zma-dock {
     display: flex !important;
     visibility: visible !important;
@@ -101,6 +90,28 @@
     z-index: 950 !important;
     border-top: 0 !important;
   }
+
+  /* خانة الأخبار (التبويب رقم 2 في الشريط السفلي): أيقونة يد ألعاب مع قفل وضبابية بدون أي استجابة للنقر */
+  .zma-dock .zma-dock-btn:nth-child(3),
+  .zma-dock button:nth-child(3) {
+    position: relative !important;
+    filter: blur(1.4px) saturate(0.45) !important;
+    opacity: 0.52 !important;
+    cursor: not-allowed !important;
+    pointer-events: auto !important;
+  }
+  .zma-dock .zma-dock-btn:nth-child(3)::after,
+  .zma-dock button:nth-child(3)::after {
+    content: "🔒";
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    font-size: 11px;
+    line-height: 1;
+    filter: none;
+    pointer-events: none;
+  }
+
   #zmaDockCurveSvg {
     position: absolute;
     top: -16px;
@@ -120,6 +131,24 @@
     transition: d 0.4s cubic-bezier(0.22, 1.18, 0.36, 1);
   }
 
+  @keyframes zmaV01SmoothIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes zmaV01SearchGlow {
+    0%, 100% {
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.1), 0 0 32px rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    50% {
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.24), 0 0 48px rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+  }
+  @keyframes zmaWipSoftPulse {
+    0%, 100% { transform: translateY(0px); opacity: 0.92; }
+    50% { transform: translateY(-5px); opacity: 1; }
+  }
   @keyframes zmaAvatarHalo {
     0%, 100% {
       box-shadow: 0 0 24px rgba(255, 255, 255, 0.34), 0 0 54px rgba(255, 255, 255, 0.16);
@@ -138,475 +167,221 @@
       box-shadow: 0 0 24px rgba(255, 255, 255, 0.26), 0 0 46px rgba(255, 255, 255, 0.12);
     }
   }
-  @keyframes zmaLogoutGentleBreath {
-    0%, 100% {
-      transform: translateY(0px);
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.72);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-    50% {
-      transform: translateY(-2px);
-      box-shadow: 0 0 28px rgba(255, 255, 255, 0.24), 0 14px 30px rgba(0, 0, 0, 0.82);
-      border-color: rgba(255, 255, 255, 0.38);
-    }
-  }
-  @keyframes zmaSmoothTextReveal {
-    0% { opacity: 0.25; transform: translateY(4px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes zmaIconPulseGlow {
-    0%, 100% {
-      transform: translateY(0px) scale(1);
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.1), 0 10px 24px rgba(0, 0, 0, 0.45);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-    50% {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.24), 0 14px 30px rgba(0, 0, 0, 0.58);
-      border-color: rgba(255, 255, 255, 0.36);
-    }
-  }
-  @keyframes zmaWipSoftPulse {
-    0%, 100% {
-      transform: translateY(0px);
-      opacity: 0.92;
-    }
-    50% {
-      transform: translateY(-5px);
-      opacity: 1;
-    }
-  }
-  @keyframes zmaRoomItemEnter {
-    0% {
-      opacity: 0;
-      transform: translateY(10px) scale(0.98);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-  @keyframes zmaModalSmoothIn {
-    0% { opacity: 0; transform: translateY(10px) scale(0.97); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes zmaDropReveal {
-    0% { opacity: 0; transform: translateY(-8px) scale(0.97); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
 
-  #zmaProfileView {
+  /* طبقة واجهة تسجيل الدخول / إنشاء الحساب / الحسابات المحفوظة */
+  #zmaV01AuthOverlay {
+    display: none;
     position: fixed;
     inset: 0;
-    z-index: 1200;
-    display: none;
-    flex-direction: column;
-    direction: ltr;
+    z-index: 1400;
     background:
-      radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.11), rgba(8, 10, 14, 0.97) 58%),
-      #07080b;
+      radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.11), rgba(7, 9, 13, 0.98) 62%),
+      #06070a;
     color: #f8fafc;
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     overflow-y: auto;
-    padding: 22px 18px 98px;
+    padding: 28px 18px 44px;
+    box-sizing: border-box;
+    font: inherit;
   }
-  #zmaProfileView.is-open {
+  #zmaV01AuthOverlay.is-open {
     display: flex;
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .zma-v01-auth-card {
+    width: 100%;
+    max-width: 396px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(11, 14, 20, 0.95);
+    padding: 24px 20px;
+    box-sizing: border-box;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+    animation: zmaV01SmoothIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .zma-v01-auth-brand {
+    text-align: center;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    color: #ffffff;
+  }
+  .zma-v01-auth-lead {
+    text-align: center;
+    font-size: 0.9rem;
+    color: rgba(203, 213, 225, 0.85);
+    margin-bottom: 18px;
+    line-height: 1.5;
   }
 
-  .zma-pv-top {
+  .zma-v01-saved-box {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .zma-v01-saved-title {
+    font-size: 0.78rem;
+    color: rgba(148, 163, 184, 0.9);
+    margin-bottom: 10px;
+  }
+  .zma-v01-saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zma-v01-saved-row {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    min-height: 44px;
-    margin-bottom: 28px;
-  }
-  .zma-pv-back {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 9px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: #07080b;
-    color: #ffffff;
-    font: inherit;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
-    animation: zmaSoftBtnGlow 3s ease-in-out infinite;
-  }
-  .zma-pv-title {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    font: inherit;
-    font-size: 1.08rem;
-    font-weight: 700;
-    color: #ffffff;
-    white-space: nowrap;
-  }
-
-  .zma-pv-card {
-    width: 100%;
-    max-width: 460px;
-    margin: 0 auto 24px;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .zma-pv-avatar {
-    flex: 0 0 auto;
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2.5px solid rgba(255, 255, 255, 0.72);
-    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(215, 222, 234, 0.88) 72%);
-    color: #090b10;
-    font: inherit;
-    font-size: 32px;
-    font-weight: 800;
-    animation: zmaAvatarHalo 3.2s ease-in-out infinite;
-  }
-  .zma-pv-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .zma-pv-info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-  .zma-pv-name {
-    font: inherit;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: #ffffff;
-    word-break: break-word;
-  }
-  .zma-pv-handle {
-    font: inherit;
-    font-size: 0.94rem;
-    color: rgba(241, 245, 249, 0.78);
-    word-break: break-word;
-  }
-
-  .zma-pv-section {
-    width: 100%;
-    max-width: 460px;
-    margin: 0 auto 14px;
-  }
-  .zma-pv-dd-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: 15px 18px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: #07080b;
-    color: #ffffff;
-    font: inherit;
-    font-size: 0.96rem;
-    font-weight: 600;
-    cursor: pointer;
-    animation: zmaSoftBtnGlow 3.4s ease-in-out infinite;
-  }
-  .zma-pv-dd-menu {
-    display: none;
-    margin-top: 10px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: #07080b;
-    overflow: hidden;
-  }
-  .zma-pv-dd-menu.is-open {
-    display: block;
-    animation: zmaDropReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .zma-pv-dd-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 18px;
-    border: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    background: #07080b;
-    color: #ffffff;
-    font: inherit;
-    font-size: 0.94rem;
-    cursor: pointer;
-  }
-  .zma-pv-dd-item:last-child { border-bottom: 0; }
-
-  .zma-pv-logout-wrap {
-    width: 100%;
-    max-width: 460px;
-    margin: 14px auto 0;
-  }
-  #zmaPvLogoutActionBtn {
-    width: 100%;
-    padding: 15px 18px;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: linear-gradient(155deg, rgba(14, 17, 23, 0.96), rgba(4, 5, 8, 0.99));
-    color: #f8fafc;
-    font: inherit;
-    font-size: 0.96rem;
-    font-weight: 600;
-    cursor: pointer;
-    animation: zmaLogoutGentleBreath 3.4s ease-in-out infinite;
-  }
-
-  #zmaLogoutConfirmModal {
-    position: fixed;
-    inset: 0;
-    z-index: 1500;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(5, 7, 11, 0.68);
-    backdrop-filter: blur(6px);
-    opacity: 0;
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  #zmaLogoutConfirmModal.is-open {
-    display: flex;
-    opacity: 1;
-  }
-  .zma-lc-box {
-    width: 100%;
-    max-width: 356px;
-    padding: 22px 20px;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(12, 14, 19, 0.97);
-    color: rgba(241, 245, 249, 0.92);
-    text-align: center;
-    font: inherit;
-  }
-  .zma-lc-msg {
-    font-size: 0.98rem;
-    font-weight: 600;
-    line-height: 1.5;
-    margin-bottom: 18px;
-  }
-  .zma-lc-actions {
-    display: flex;
     gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    transition: transform 0.2s ease, border-color 0.2s ease;
   }
-  .zma-lc-btn {
-    flex: 1;
-    padding: 11px 14px;
-    border-radius: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(226, 232, 240, 0.88);
-    font: inherit;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .zma-lc-btn.black-confirm {
-    background: #06070a;
-    color: #ffffff;
+  .zma-v01-saved-row:hover {
     border-color: rgba(255, 255, 255, 0.28);
   }
-
-  /* تبويب الشات: الغرف المحفوظة فوق زر الإضافة والانضمام مباشرة بدون إطار */
-  #zmaChatHubWrap {
-    display: none;
-    width: 100%;
-    max-width: 420px;
-    margin: 12px auto 0;
-    padding: 0 16px 88px;
-    box-sizing: border-box;
-    animation: zmaModalSmoothIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  #zmaChatHubWrap.is-visible {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 18px;
-    min-height: calc(100dvh - 165px);
-  }
-
-  .zma-saved-rooms-above-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 6px 2px 4px;
-    max-height: 48dvh;
-    overflow-y: auto;
-  }
-  .zma-frameless-room-row {
-    position: relative;
+  .zma-v01-saved-main {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 6px 2px;
-    border: none;
-    background: transparent;
-    animation: zmaRoomItemEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .zma-frameless-room-main {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+    gap: 10px;
     min-width: 0;
     flex: 1;
+    cursor: pointer;
   }
-  .zma-room-letter-circle {
-    flex: 0 0 auto;
-    width: 52px;
-    height: 52px;
+  .zma-v01-saved-badge {
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
-    font-weight: 800;
-    line-height: 1;
-    user-select: none;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.92rem;
   }
-  .zma-frameless-room-row:hover .zma-room-letter-circle {
-    transform: scale(1.06);
-  }
-  .zma-room-text-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  .zma-v01-saved-info {
     min-width: 0;
-    text-align: start;
   }
-  .zma-room-title-txt {
-    font-size: 0.98rem;
+  .zma-v01-saved-name {
+    font-size: 0.9rem;
     font-weight: 700;
     color: #ffffff;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .zma-room-members-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.82rem;
-    color: rgba(203, 213, 225, 0.84);
-  }
-  .zma-room-members-line svg {
-    width: 14px;
-    height: 14px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    flex-shrink: 0;
+  .zma-v01-saved-id {
+    font-size: 0.75rem;
+    color: rgba(148, 163, 184, 0.85);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
-  .zma-room-dots-wrap {
-    position: relative;
-    flex-shrink: 0;
-  }
-  .zma-room-dots-btn {
-    width: 34px;
-    height: 34px;
+  .zma-v01-dots-btn {
+    width: 30px;
+    height: 30px;
     border-radius: 999px;
     border: none;
     background: transparent;
-    color: rgba(241, 245, 249, 0.88);
-    font-size: 1.15rem;
-    line-height: 1;
+    color: #e2e8f0;
+    font-size: 1.05rem;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    flex-shrink: 0;
   }
-  .zma-room-dots-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .zma-room-inline-menu {
+  .zma-v01-dots-menu {
     display: none;
     position: absolute;
-    bottom: 38px;
-    inset-inline-end: 0;
-    z-index: 60;
-    min-width: 142px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: #10141d;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+    top: 38px;
+    inset-inline-end: 8px;
+    z-index: 30;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #121620;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.72);
     overflow: hidden;
-    animation: zmaDropReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .zma-room-inline-menu.is-open {
+  .zma-v01-dots-menu.is-open {
     display: block;
+    animation: zmaV01SmoothIn 0.18s ease both;
   }
-  .zma-room-inline-item {
-    width: 100%;
-    padding: 10px 13px;
+  .zma-v01-dots-item {
+    padding: 9px 14px;
     border: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     background: transparent;
-    color: #f8fafc;
+    color: #fca5a5;
     font: inherit;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    text-align: start;
     cursor: pointer;
+    white-space: nowrap;
   }
-  .zma-room-inline-item:last-child { border-bottom: none; }
-  .zma-room-inline-item:hover { background: rgba(255, 255, 255, 0.09); }
+  .zma-v01-dots-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
 
-  .zma-chat-icons-bar {
+  .zma-v01-field {
+    margin-bottom: 12px;
+  }
+  .zma-v01-label {
+    display: block;
+    font-size: 0.8rem;
+    color: rgba(203, 213, 225, 0.84);
+    margin-bottom: 6px;
+  }
+  .zma-v01-input-wrap {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 24px;
-    padding-top: 6px;
   }
-  .zma-icon-tile-btn {
-    position: relative;
-    width: 74px;
-    height: 74px;
-    border-radius: 22px;
+  .zma-v01-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 40px 11px 13px;
+    border-radius: 13px;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(11, 14, 20, 0.95) 75%);
+    background: rgba(255, 255, 255, 0.04);
     color: #ffffff;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .zma-v01-input.no-eye {
+    padding-inline-end: 13px;
+  }
+  .zma-v01-input:focus {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .zma-v01-eye-btn {
+    position: absolute;
+    inset-inline-end: 8px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(203, 213, 225, 0.85);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    animation: zmaIconPulseGlow 3.6s ease-in-out infinite;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+    transition: color 0.18s ease, background-color 0.18s ease;
   }
-  .zma-icon-tile-btn:nth-child(2) { animation-delay: 0.45s; }
-  .zma-icon-tile-btn:hover {
-    border-color: rgba(255, 255, 255, 0.44);
-    transform: translateY(-4px) scale(1.04);
+  .zma-v01-eye-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
   }
-  .zma-icon-tile-btn svg {
-    width: 28px;
-    height: 28px;
+  .zma-v01-eye-btn svg {
+    width: 17px;
+    height: 17px;
     stroke: currentColor;
     fill: none;
     stroke-width: 1.9;
@@ -614,7 +389,216 @@
     stroke-linejoin: round;
   }
 
-  /* رسالة قيد التطوير في الوسط وبدون إطار مع أيقونة وأنيميشن */
+  .zma-v01-error {
+    min-height: 18px;
+    font-size: 0.8rem;
+    color: #fca5a5;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .zma-v01-primary-btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.2s ease;
+  }
+  .zma-v01-primary-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .zma-v01-primary-btn:active {
+    transform: scale(0.985);
+  }
+  .zma-v01-switch-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: rgba(226, 232, 240, 0.88);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .zma-v01-switch-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* شاشة الشات المنفصلة (chat-tab.js) */
+  #zmaV01ChatView {
+    display: none;
+    width: 100%;
+    max-width: 440px;
+    margin: 14px auto 0;
+    padding: 6px 16px 96px;
+    box-sizing: border-box;
+    animation: zmaV01SmoothIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #zmaV01ChatView.is-visible {
+    display: block;
+  }
+  .zma-v01-section-head {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+  .zma-v01-chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zma-v01-chat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .zma-v01-chat-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .zma-v01-chat-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .zma-v01-chat-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zma-v01-chat-sub {
+    font-size: 0.78rem;
+    color: rgba(148, 163, 184, 0.85);
+    margin-top: 2px;
+  }
+  .zma-v01-empty-note {
+    text-align: center;
+    padding: 28px 14px;
+    font-size: 0.88rem;
+    color: rgba(148, 163, 184, 0.85);
+  }
+
+  /* شاشة الأصدقاء: عبارة خفيفة قصيرة + خانة بحث بالـ ID بإضاءة ناعمة ونتائج في نفس الخانة */
+  #zmaV01FriendsView {
+    display: none;
+    width: 100%;
+    max-width: 440px;
+    margin: 14px auto 0;
+    padding: 8px 16px 96px;
+    box-sizing: border-box;
+    animation: zmaV01SmoothIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #zmaV01FriendsView.is-visible {
+    display: block;
+  }
+  .zma-v01-friends-tagline {
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: rgba(241, 245, 249, 0.9);
+    margin: 10px 0 18px;
+  }
+  .zma-v01-search-box {
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(12, 15, 22, 0.92);
+    padding: 12px;
+    animation: zmaV01SearchGlow 3.4s ease-in-out infinite;
+    transition: border-color 0.22s ease;
+  }
+  .zma-v01-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .zma-v01-search-input:focus {
+    border-color: rgba(255, 255, 255, 0.38);
+  }
+  .zma-v01-search-results {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zma-v01-result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .zma-v01-result-info {
+    min-width: 0;
+  }
+  .zma-v01-result-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .zma-v01-result-id {
+    font-size: 0.76rem;
+    color: rgba(148, 163, 184, 0.88);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .zma-v01-add-friend-btn {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .zma-v01-add-friend-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .zma-v01-search-status {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: rgba(148, 163, 184, 0.86);
+    text-align: center;
+  }
+
+  /* شاشة المنزل قيد التطوير */
   #zmaWipShell {
     display: none;
     position: fixed;
@@ -672,149 +656,236 @@
     color: rgba(226, 232, 240, 0.86);
   }
 
-  /* النوافذ المنبثقة متمركزة في الوسط تماماً */
-  #zmaChatDialogOverlay {
+  /* البروفايل مع عرض ID الحساب من 10 أرقام يبدأ بـ 001 */
+  #zmaProfileView {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 2000;
+    z-index: 1200;
     display: none;
     flex-direction: column;
+    direction: ltr;
+    background:
+      radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.11), rgba(8, 10, 14, 0.97) 58%),
+      #07080b;
+    color: #f8fafc;
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    padding: 22px 18px 98px;
+  }
+  #zmaProfileView.is-open {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .zma-pv-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 44px;
+    margin-bottom: 28px;
+  }
+  .zma-pv-back {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
-    box-sizing: border-box;
-    background: rgba(4, 6, 10, 0.76);
-    backdrop-filter: blur(6px);
-  }
-  #zmaChatDialogOverlay.is-open {
-    display: flex !important;
-  }
-  .zma-chat-dialog-card {
-    display: none;
-    position: relative;
-    z-index: 2001;
-    width: 100%;
-    max-width: 380px;
-    min-width: 0;
-    box-sizing: border-box;
-    margin: 0;
-    flex: 0 0 auto;
-    max-height: 84dvh;
-    overflow-y: auto;
-    border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: #0d1017;
-    color: #f8fafc;
-    padding: 20px 18px;
-    font: inherit;
-    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
-    animation: zmaModalSmoothIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .zma-chat-dialog-card.is-active-card {
-    display: block !important;
-  }
-  .zma-chat-dialog-title {
-    font-size: 1rem;
-    font-weight: 700;
-    margin-bottom: 14px;
-    text-align: center;
-  }
-  .zma-chat-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 13px;
-  }
-  .zma-chat-label {
-    font-size: 0.82rem;
-    color: rgba(203, 213, 225, 0.85);
-  }
-  .zma-chat-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 11px 13px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #07080b;
     color: #ffffff;
     font: inherit;
     font-size: 0.92rem;
-    outline: none;
-  }
-  .zma-color-picker-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 4px 2px;
-  }
-  .zma-color-swatch-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 2px solid transparent;
+    font-weight: 600;
     cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: zmaSoftBtnGlow 3s ease-in-out infinite;
   }
-  .zma-color-swatch-btn.is-selected {
-    transform: scale(1.16);
-    border-color: #ffffff;
+  .zma-pv-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font: inherit;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #ffffff;
   }
-  .zma-chat-code-box {
+  .zma-pv-card {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .zma-pv-avatar {
+    flex: 0 0 auto;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid rgba(255, 255, 255, 0.72);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(215, 222, 234, 0.88) 72%);
+    color: #090b10;
+    font: inherit;
+    font-size: 30px;
+    font-weight: 800;
+    animation: zmaAvatarHalo 3.2s ease-in-out infinite;
+  }
+  .zma-pv-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .zma-pv-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    word-break: break-word;
+  }
+  .zma-pv-handle {
+    font-size: 0.9rem;
+    color: rgba(241, 245, 249, 0.78);
+    word-break: break-word;
+  }
+  .zma-pv-id-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    color: #f8fafc;
+    width: fit-content;
+  }
+  .zma-pv-section {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 14px;
+  }
+  .zma-pv-dd-btn {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.04);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.9rem;
-    color: #f1f5f9;
-    margin-bottom: 12px;
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #07080b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    animation: zmaSoftBtnGlow 3.4s ease-in-out infinite;
   }
-  .zma-chat-copy-btn {
-    padding: 7px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
+  .zma-pv-dd-menu {
+    display: none;
+    margin-top: 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #07080b;
+    overflow: hidden;
+  }
+  .zma-pv-dd-menu.is-open {
+    display: block;
+    animation: zmaV01SmoothIn 0.22s ease both;
+  }
+  .zma-pv-dd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: #07080b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+  .zma-pv-dd-item:last-child { border-bottom: 0; }
+  .zma-pv-logout-wrap {
+    width: 100%;
+    max-width: 460px;
+    margin: 14px auto 0;
+  }
+  #zmaPvLogoutActionBtn {
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(155deg, rgba(14, 17, 23, 0.96), rgba(4, 5, 8, 0.99));
     color: #f8fafc;
     font: inherit;
-    font-size: 0.78rem;
+    font-size: 0.96rem;
     font-weight: 600;
     cursor: pointer;
   }
-  .zma-chat-error {
-    font-size: 0.8rem;
-    color: #fca5a5;
-    min-height: 18px;
-    margin-bottom: 8px;
-    text-align: center;
+
+  #zmaLogoutConfirmModal {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 7, 11, 0.68);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.28s ease;
   }
-  .zma-chat-dialog-actions {
+  #zmaLogoutConfirmModal.is-open {
+    display: flex;
+    opacity: 1;
+  }
+  .zma-lc-box {
+    width: 100%;
+    max-width: 356px;
+    padding: 22px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(12, 14, 19, 0.97);
+    color: rgba(241, 245, 249, 0.92);
+    text-align: center;
+    font: inherit;
+  }
+  .zma-lc-msg {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .zma-lc-actions {
     display: flex;
     gap: 10px;
   }
-  .zma-chat-dlg-btn {
+  .zma-lc-btn {
     flex: 1;
-    padding: 11px 12px;
-    border-radius: 12px;
+    padding: 11px 14px;
+    border-radius: 13px;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.06);
-    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(226, 232, 240, 0.88);
     font: inherit;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
   }
-  .zma-chat-dlg-btn.primary {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.32);
+  .zma-lc-btn.black-confirm {
+    background: #06070a;
     color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.28);
   }
 </style>
 
@@ -3234,96 +3305,12 @@
 
 
 
-<section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
-  <div class="zma-pv-top">
-    <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
-    <div class="zma-pv-title" id="zmaPvTitle">Profile</div>
-  </div>
 
-  <div class="zma-pv-card">
-    <div class="zma-pv-avatar" id="zmaPvAvatar">U</div>
-    <div class="zma-pv-info">
-      <div class="zma-pv-name" id="zmaPvName">user</div>
-      <div class="zma-pv-handle" id="zmaPvUsername">@user</div>
-    </div>
-  </div>
-
-  <div class="zma-pv-section">
-    <button type="button" class="zma-pv-dd-btn" id="zmaPvLangToggle" aria-expanded="false" aria-controls="zmaPvLangMenu">
-      <span id="zmaPvLangLabel">Language</span>
-      <span id="zmaPvLangCurrent">English</span>
-    </button>
-    <div class="zma-pv-dd-menu" id="zmaPvLangMenu" role="menu">
-      <button type="button" class="zma-pv-dd-item" data-zma-lang="en">
-        <span>English</span>
-        <span>EN</span>
-      </button>
-      <button type="button" class="zma-pv-dd-item" data-zma-lang="ar">
-        <span>العربية</span>
-        <span>AR</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="zma-pv-logout-wrap" id="zmaPvLogoutSlot">
-    <button type="button" id="zmaPvLogoutActionBtn">Log out</button>
-  </div>
-</section>
-
-<div id="zmaLogoutConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
-  <div class="zma-lc-box">
-    <div class="zma-lc-msg" id="zmaLogoutConfirmText">Are you sure you want to log out?</div>
-    <div class="zma-lc-actions">
-      <button type="button" class="zma-lc-btn" id="zmaLogoutCancelBtn">Cancel</button>
-      <button type="button" class="zma-lc-btn black-confirm" id="zmaLogoutConfirmBtn">Log out</button>
-    </div>
-  </div>
 </div>
 
-<div id="zmaChatHubWrap" aria-label="Chat Actions">
-  <div class="zma-saved-rooms-above-btns" id="zmaSavedRoomsAboveList" aria-label="Saved Rooms"></div>
 
-  <div class="zma-chat-icons-bar">
-    <button type="button" class="zma-icon-tile-btn" id="zmaOpenCreateRoomBtn" title="فتح غرفة" aria-label="فتح غرفة">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 5v14M5 12h14"/>
-      </svg>
-    </button>
-
-    <button type="button" class="zma-icon-tile-btn" id="zmaOpenJoinRoomBtn" title="انضمام إلى غرفة شات" aria-label="انضمام إلى غرفة شات">
-      <svg viewBox="0 0 24 24">
-        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-        <polyline points="10 17 15 12 10 7"/>
-        <line x1="15" y1="12" x2="3" y2="12"/>
-      </svg>
-    </button>
-  </div>
 </div>
 
-<div id="zmaWipShell" aria-live="polite">
-  <div class="zma-wip-center-box">
-    <div class="zma-wip-icon-wrap">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9"/>
-        <polyline points="12 7 12 12 15 15"/>
-      </svg>
-    </div>
-    <div class="zma-wip-title" id="zmaWipTitle">قيد التطوير</div>
-    <div class="zma-wip-msg" id="zmaWipMsg"></div>
-  </div>
-</div>
-
-<div id="zmaChatDialogOverlay" role="dialog" aria-modal="true" aria-hidden="true">
-  <div class="zma-chat-dialog-card" id="zmaCreateRoomCard">
-    <div class="zma-chat-dialog-title" id="zmaCreateDlgTitle">فتح غرفة جديدة</div>
-    <div class="zma-chat-field">
-      <label class="zma-chat-label" for="zmaRoomNameInput" id="zmaRoomNameLabel">اسم الغرفة</label>
-      <input type="text" class="zma-chat-input" id="zmaRoomNameInput" maxlength="40" />
-    </div>
-    <div class="zma-chat-field">
-      <span class="zma-chat-label" id="zmaColorPickerLabel">لون الدائرة</span>
-      <div class="zma-color-picker-row" id="zmaCreateColorPicker"></div>
-    </div>
     <div class="zma-chat-field">
       <span class="zma-chat-label" id="zmaGeneratedCodeLabel">رمز الغرفة العشوائي (14 رقماً)</span>
       <div class="zma-chat-code-box">
@@ -3378,257 +3365,620 @@
 </div>
 
 
-<script id="zma-final-script">
+
+
+<div id="zmaV01AuthOverlay" aria-modal="true" role="dialog">
+  <div class="zma-v01-auth-card">
+    <div class="zma-v01-auth-brand">ZAKI</div>
+    <div class="zma-v01-auth-lead" id="zmaV01AuthLead">يرجى تسجيل الدخول للمتابعة إلى حسابك.</div>
+
+    <div class="zma-v01-saved-box" id="zmaV01SavedAccountsBox" style="display:none;">
+      <div class="zma-v01-saved-title" id="zmaV01SavedTitle">الحسابات الموجودة</div>
+      <div class="zma-v01-saved-list" id="zmaV01SavedAccountsList"></div>
+    </div>
+
+    <form id="zmaV01AuthForm" novalidate>
+      <div class="zma-v01-field" id="zmaV01NameField" style="display:none;">
+        <label class="zma-v01-label" for="zmaV01NameInput" id="zmaV01NameLabel">الاسم</label>
+        <div class="zma-v01-input-wrap">
+          <input type="text" class="zma-v01-input no-eye" id="zmaV01NameInput" autocomplete="name" />
+        </div>
+      </div>
+
+      <div class="zma-v01-field">
+        <label class="zma-v01-label" for="zmaV01UserInput" id="zmaV01UserLabel">اسم المستخدم</label>
+        <div class="zma-v01-input-wrap">
+          <input type="text" class="zma-v01-input no-eye" id="zmaV01UserInput" autocomplete="username" />
+        </div>
+      </div>
+
+      <div class="zma-v01-field">
+        <label class="zma-v01-label" for="zmaV01PassInput" id="zmaV01PassLabel">كلمة السر</label>
+        <div class="zma-v01-input-wrap">
+          <input type="password" class="zma-v01-input" id="zmaV01PassInput" autocomplete="current-password" />
+          <button type="button" class="zma-v01-eye-btn" data-eye-target="zmaV01PassInput" aria-label="إظهار أو إخفاء كلمة السر">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="zma-v01-field" id="zmaV01ConfirmPassField">
+        <label class="zma-v01-label" for="zmaV01ConfirmPassInput" id="zmaV01ConfirmPassLabel">تأكيد كلمة السر</label>
+        <div class="zma-v01-input-wrap">
+          <input type="password" class="zma-v01-input" id="zmaV01ConfirmPassInput" autocomplete="new-password" />
+          <button type="button" class="zma-v01-eye-btn" data-eye-target="zmaV01ConfirmPassInput" aria-label="إظهار أو إخفاء تأكيد كلمة السر">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="zma-v01-error" id="zmaV01AuthError"></div>
+      <button type="submit" class="zma-v01-primary-btn" id="zmaV01SubmitBtn">تسجيل الدخول</button>
+    </form>
+
+    <button type="button" class="zma-v01-switch-btn" id="zmaV01SwitchModeBtn">إنشاء حساب جديد</button>
+  </div>
+</div>
+
+<div id="zmaV01ChatView" aria-label="Chats"></div>
+
+<div id="zmaV01FriendsView" aria-label="Friends">
+  <div class="zma-v01-friends-tagline" id="zmaV01FriendsTagline">تواصل مع أصدقائك عبر الـ ID</div>
+  <div class="zma-v01-search-box">
+    <input type="text" inputmode="numeric" maxlength="10" class="zma-v01-search-input" id="zmaV01FriendSearchInput" placeholder="ابحث بـ ID (مثال: 001...)" />
+    <div class="zma-v01-search-results" id="zmaV01FriendSearchResults"></div>
+    <div class="zma-v01-search-status" id="zmaV01FriendSearchStatus"></div>
+  </div>
+</div>
+
+<div id="zmaWipShell" aria-live="polite">
+  <div class="zma-wip-center-box">
+    <div class="zma-wip-icon-wrap">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15 15"/>
+      </svg>
+    </div>
+    <div class="zma-wip-title" id="zmaWipTitle">قيد التطوير</div>
+    <div class="zma-wip-msg" id="zmaWipMsg"></div>
+  </div>
+</div>
+
+<section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
+  <div class="zma-pv-top">
+    <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
+    <div class="zma-pv-title" id="zmaPvTitle">Profile</div>
+  </div>
+
+  <div class="zma-pv-card">
+    <div class="zma-pv-avatar" id="zmaPvAvatar">Z</div>
+    <div class="zma-pv-info">
+      <div class="zma-pv-name" id="zmaPvName">user</div>
+      <div class="zma-pv-handle" id="zmaPvUsername">@user</div>
+      <div class="zma-pv-id-chip" id="zmaPvIdChip">ID: 0010000000</div>
+    </div>
+  </div>
+
+  <div class="zma-pv-section">
+    <button type="button" class="zma-pv-dd-btn" id="zmaPvLangToggle" aria-expanded="false" aria-controls="zmaPvLangMenu">
+      <span id="zmaPvLangLabel">Language</span>
+      <span id="zmaPvLangCurrent">العربية</span>
+    </button>
+    <div class="zma-pv-dd-menu" id="zmaPvLangMenu" role="menu">
+      <button type="button" class="zma-pv-dd-item" data-zma-lang="ar">
+        <span>العربية</span>
+        <span>AR</span>
+      </button>
+      <button type="button" class="zma-pv-dd-item" data-zma-lang="en">
+        <span>English</span>
+        <span>EN</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="zma-pv-logout-wrap" id="zmaPvLogoutSlot">
+    <button type="button" id="zmaPvLogoutActionBtn">تسجيل الخروج</button>
+  </div>
+</section>
+
+<div id="zmaLogoutConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="zma-lc-box">
+    <div class="zma-lc-msg" id="zmaLogoutConfirmText">هل أنت متأكد أنك تريد تسجيل الخروج؟</div>
+    <div class="zma-lc-actions">
+      <button type="button" class="zma-lc-btn" id="zmaLogoutCancelBtn">إلغاء</button>
+      <button type="button" class="zma-lc-btn black-confirm" id="zmaLogoutConfirmBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<script src="chat-tab.js"></script>
+
+<script id="zma-v01-script">
 (function () {
-  var ROOM_COLORS = [
-    { id: "purple", hex: "#8b5cf6", fg: "#ffffff" },
-    { id: "blue",   hex: "#3b82f6", fg: "#ffffff" },
-    { id: "white",  hex: "#f8fafc", fg: "#0b0d12" },
-    { id: "yellow", hex: "#eab308", fg: "#0b0d12" },
-    { id: "green",  hex: "#22c55e", fg: "#0b0d12" },
-    { id: "red",    hex: "#ef4444", fg: "#ffffff" },
-    { id: "orange", hex: "#f97316", fg: "#0b0d12" }
-  ];
+  var API_BASE = window.ZAKI_API_BASE || "http://localhost:4000";
+  var STORAGE_ACTIVE_USER = "zaki_v01_active_user";
+  var STORAGE_VISIBLE_ACCOUNTS = "zaki_v01_visible_accounts";
+  var STORAGE_LOCAL_USERS = "zaki_v01_local_users_cache";
+  var STORAGE_LANG = "zaki_lang";
 
-  var capturedUserName = "";
-  var capturedUserHandle = "";
-  var selectedAppLang = "";
-  var pendingCode = "";
-  var createColorId = "purple";
-  var editingRoomCode = "";
-  var editColorId = "purple";
-  var deletingRoomCode = "";
-  var activeTabIndex = -1;
-  var audioCtx = null;
+  var authMode = "login"; // "login" | "register"
+  var activeTabIndex = 1; // افتراضياً الشات (1) عند الدخول، 0=المنزل، 1=الشات، 2=الأخبار (مقفلة)، 3=الأصدقاء
 
-  try {
-    var savedLang = localStorage.getItem("zaki_lang") || localStorage.getItem("lang") || "";
-    if (savedLang === "ar" || savedLang === "en") selectedAppLang = savedLang;
-
-    var rawUser = localStorage.getItem("zaki_saved_user");
-    if (rawUser) {
-      var uObj = JSON.parse(rawUser);
-      if (uObj && typeof uObj === "object") {
-        if (uObj.name) capturedUserName = String(uObj.name);
-        if (uObj.handle) capturedUserHandle = String(uObj.handle);
-      }
-    }
-  } catch (e) {}
-
-  function getColorSpec(colorId) {
-    return ROOM_COLORS.find(function (c) { return c.id === colorId; }) || ROOM_COLORS[0];
-  }
-
-  function getFirstLetter(roomName, fallbackChar) {
-    var str = (roomName || "").trim();
-    if (!str) return (fallbackChar || "R").toUpperCase();
-    var ch = Array.from(str)[0] || "R";
-    return ch.toUpperCase();
-  }
-
-  function createFriendsMiniSvg() {
-    return '<svg viewBox="0 0 24 24">' +
-      '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>' +
-      '<circle cx="9" cy="7" r="4"/>' +
-      '<path d="M22 21v-2a4 4 0 0 0-3-3.87"/>' +
-      '<path d="M16 3.13a4 4 0 0 1 0 7.75"/>' +
-      '</svg>';
-  }
-
-  function renderColorPicker(colorContainerId, selectedColor, onSelectColor) {
-    var cBox = document.getElementById(colorContainerId);
-    if (!cBox) return;
-    cBox.innerHTML = "";
-    ROOM_COLORS.forEach(function (col) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "zma-color-swatch-btn" + (col.id === selectedColor ? " is-selected" : "");
-      btn.style.backgroundColor = col.hex;
-      btn.setAttribute("aria-label", col.id);
-      btn.addEventListener("click", function () {
-        playSoftSound("click");
-        onSelectColor(col.id);
-      });
-      cBox.appendChild(btn);
-    });
-  }
-
-  function persistUserBackup(nameVal, handleVal) {
+  function getLang() {
     try {
-      var cur = {};
-      var raw = localStorage.getItem("zaki_saved_user");
-      if (raw) {
-        try { cur = JSON.parse(raw) || {}; } catch (e0) {}
-      }
-      if (nameVal && nameVal.toLowerCase() !== "user") cur.name = nameVal;
-      if (handleVal && handleVal.toLowerCase() !== "user" && handleVal.toLowerCase() !== "@user") {
-        cur.handle = handleVal;
-      }
-      if (cur.name || cur.handle) {
-        localStorage.setItem("zaki_saved_user", JSON.stringify(cur));
-      }
-    } catch (e) {}
-  }
-
-  function playSoftSound(kind) {
-    try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(function () {});
-      }
-      var now = audioCtx.currentTime;
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = "sine";
-
-      if (kind === "danger") {
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(210, now + 0.085);
-      } else if (kind === "toggle" || kind === "open" || kind === "join") {
-        osc.frequency.setValueAtTime(480, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.065);
-      } else {
-        osc.frequency.setValueAtTime(430, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.05);
-      }
-
-      gain.gain.setValueAtTime(0.0008, now);
-      gain.gain.linearRampToValueAtTime(0.028, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0006, now + 0.085);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
-    } catch (e) {}
-  }
-
-  function isShown(el) {
-    if (!el) return false;
-    var r = el.getBoundingClientRect();
-    var s = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-  }
-
-  function captureInputsSnapshot() {
-    Array.from(document.querySelectorAll("input")).forEach(function (inp) {
-      if (inp.closest("#zmaChatDialogOverlay")) return;
-      var val = (inp.value || "").trim();
-      if (!val) return;
-      var meta = ((inp.id || "") + " " + (inp.name || "") + " " + (inp.placeholder || "") + " " + (inp.getAttribute("aria-label") || "")).toLowerCase();
-      if (/email|pass|password|كلمة|البريد/.test(meta)) return;
-      if (/user.?name|handle|@|اسم.?المستخدم/.test(meta)) {
-        capturedUserHandle = val;
-      } else if (/name|full|display|الاسم/.test(meta)) {
-        capturedUserName = val;
-      }
-    });
-    if (capturedUserName || capturedUserHandle) {
-      persistUserBackup(capturedUserName, capturedUserHandle);
+      var l = localStorage.getItem(STORAGE_LANG) || document.documentElement.lang || "ar";
+      return l === "en" ? "en" : "ar";
+    } catch (e) {
+      return "ar";
     }
   }
 
-  function resolveUserIdentity() {
-    captureInputsSnapshot();
-    var nameVal = capturedUserName;
-    var handleVal = capturedUserHandle;
+  function setLang(l) {
+    var lang = l === "en" ? "en" : "ar";
+    try { localStorage.setItem(STORAGE_LANG, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    if (document.body) {
+      document.body.setAttribute("lang", lang);
+      document.body.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    }
+    syncAllTexts();
+  }
 
+  function readJsonStorage(key, fallback) {
     try {
-      [window.localStorage, window.sessionStorage].forEach(function (st) {
-        if (!st) return;
-        for (var i = 0; i < st.length; i++) {
-          var k = st.key(i) || "";
-          if (k === "zaki_saved_user") continue;
-          var v = st.getItem(k) || "";
-          if (!v || v.length > 500) continue;
-          var kl = k.toLowerCase();
-          if (!nameVal && /(display.?name|full.?name|^name$|user.?name_text|profile.?name|الاسم)/.test(kl) && !/user_?name|handle/.test(kl)) {
-            var cleanN = v.replace(/^"+|"+$/g, "").trim();
-            if (cleanN && cleanN.toLowerCase() !== "user") nameVal = cleanN;
-          }
-          if (!handleVal && /(username|user_name|handle|@|اسم.?المستخدم)/.test(kl)) {
-            var cleanH = v.replace(/^"+|"+$/g, "").trim();
-            if (cleanH && cleanH.toLowerCase() !== "user" && cleanH.toLowerCase() !== "@user") handleVal = cleanH;
-          }
-          if (v.trim().startsWith("{")) {
-            try {
-              var obj = JSON.parse(v);
-              if (obj && typeof obj === "object") {
-                var nCand = obj.name || obj.fullName || obj.full_name || obj.displayName || obj.display_name || "";
-                var hCand = obj.username || obj.user_name || obj.handle || "";
-                if (!nameVal && typeof nCand === "string" && nCand.trim() && nCand.trim().toLowerCase() !== "user") {
-                  nameVal = nCand.trim();
-                }
-                if (!handleVal && typeof hCand === "string" && hCand.trim() && hCand.trim().toLowerCase() !== "user") {
-                  handleVal = hCand.trim();
-                }
-              }
-            } catch (e2) {}
-          }
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJsonStorage(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  function generate001Id() {
+    var existing = new Set(
+      readJsonStorage(STORAGE_LOCAL_USERS, []).map(function (u) { return String(u.id); })
+    );
+    for (var attempt = 0; attempt < 100; attempt++) {
+      var tail = "";
+      for (var i = 0; i < 7; i++) {
+        tail += String(Math.floor(Math.random() * 10));
+      }
+      var candidate = "001" + tail;
+      if (!existing.has(candidate)) return candidate;
+    }
+    return "001" + String(Date.now()).slice(-7);
+  }
+
+  function getCurrentUser() {
+    var u = readJsonStorage(STORAGE_ACTIVE_USER, null);
+    return u && u.id ? u : null;
+  }
+
+  function setCurrentUser(u) {
+    if (u && u.id) {
+      writeJsonStorage(STORAGE_ACTIVE_USER, u);
+      upsertLocalUser(u);
+      addToVisibleAccounts(u);
+    } else {
+      try { localStorage.removeItem(STORAGE_ACTIVE_USER); } catch (e) {}
+    }
+  }
+
+  function upsertLocalUser(u) {
+    var list = readJsonStorage(STORAGE_LOCAL_USERS, []);
+    var idx = list.findIndex(function (item) {
+      return String(item.id) === String(u.id) || String(item.username || "").toLowerCase() === String(u.username || "").toLowerCase();
+    });
+    if (idx >= 0) {
+      list[idx] = Object.assign({}, list[idx], u);
+    } else {
+      list.push(u);
+    }
+    writeJsonStorage(STORAGE_LOCAL_USERS, list);
+  }
+
+  function getFriendsForUser(userId) {
+    var list = readJsonStorage(STORAGE_LOCAL_USERS, []);
+    var found = list.find(function (u) { return String(u.id) === String(userId); });
+    if (found && Array.isArray(found.friends)) return found.friends;
+    var cur = getCurrentUser();
+    return (cur && Array.isArray(cur.friends)) ? cur.friends : [];
+  }
+
+  function addToVisibleAccounts(u) {
+    if (!u || !u.id) return;
+    var list = readJsonStorage(STORAGE_VISIBLE_ACCOUNTS, []);
+    list = list.filter(function (item) { return String(item.id) !== String(u.id); });
+    list.unshift({
+      id: String(u.id),
+      name: String(u.name || u.username || "User"),
+      username: String(u.username || "user")
+    });
+    writeJsonStorage(STORAGE_VISIBLE_ACCOUNTS, list.slice(0, 8));
+  }
+
+  function hideAccountFromInterface(accountId) {
+    var list = readJsonStorage(STORAGE_VISIBLE_ACCOUNTS, []);
+    var filtered = list.filter(function (item) { return String(item.id) !== String(accountId); });
+    writeJsonStorage(STORAGE_VISIBLE_ACCOUNTS, filtered);
+    renderSavedAccountsList();
+  }
+
+  function renderSavedAccountsList() {
+    var box = document.getElementById("zmaV01SavedAccountsBox");
+    var listEl = document.getElementById("zmaV01SavedAccountsList");
+    if (!box || !listEl) return;
+
+    var isAr = getLang() === "ar";
+    var list = readJsonStorage(STORAGE_VISIBLE_ACCOUNTS, []);
+    listEl.innerHTML = "";
+
+    if (!list.length) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "block";
+    list.forEach(function (acc) {
+      var row = document.createElement("div");
+      row.className = "zma-v01-saved-row";
+
+      var main = document.createElement("div");
+      main.className = "zma-v01-saved-main";
+
+      var badge = document.createElement("div");
+      badge.className = "zma-v01-saved-badge";
+      badge.textContent = ((acc.name || acc.username || "U").trim().slice(0, 1) || "U").toUpperCase();
+
+      var info = document.createElement("div");
+      info.className = "zma-v01-saved-info";
+
+      var nameDiv = document.createElement("div");
+      nameDiv.className = "zma-v01-saved-name";
+      nameDiv.textContent = acc.name || acc.username;
+
+      var idDiv = document.createElement("div");
+      idDiv.className = "zma-v01-saved-id";
+      idDiv.textContent = "ID: " + acc.id;
+
+      info.appendChild(nameDiv);
+      info.appendChild(idDiv);
+      main.appendChild(badge);
+      main.appendChild(info);
+
+      main.addEventListener("click", function () {
+        var uInp = document.getElementById("zmaV01UserInput");
+        var pInp = document.getElementById("zmaV01PassInput");
+        if (uInp) uInp.value = acc.username || acc.name || "";
+        if (pInp) {
+          pInp.value = "";
+          pInp.focus();
         }
       });
-    } catch (e) {}
 
-    if (nameVal || handleVal) {
-      persistUserBackup(nameVal, handleVal);
+      var dotsBtn = document.createElement("button");
+      dotsBtn.type = "button";
+      dotsBtn.className = "zma-v01-dots-btn";
+      dotsBtn.textContent = "⋮";
+      dotsBtn.setAttribute("aria-label", isAr ? "خيارات الحساب" : "Account options");
+
+      var menu = document.createElement("div");
+      menu.className = "zma-v01-dots-menu";
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "zma-v01-dots-item";
+      delBtn.textContent = isAr ? "إزالة من هذه الواجهة" : "Remove from list";
+      delBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        menu.classList.remove("is-open");
+        hideAccountFromInterface(acc.id);
+      });
+
+      dotsBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        document.querySelectorAll(".zma-v01-dots-menu.is-open").forEach(function (m) {
+          if (m !== menu) m.classList.remove("is-open");
+        });
+        menu.classList.toggle("is-open");
+      });
+
+      menu.appendChild(delBtn);
+      row.appendChild(main);
+      row.appendChild(dotsBtn);
+      row.appendChild(menu);
+      listEl.appendChild(row);
+    });
+  }
+
+  function updateAuthModeUI() {
+    var isAr = getLang() === "ar";
+    var isReg = authMode === "register";
+
+    var lead = document.getElementById("zmaV01AuthLead");
+    var nameField = document.getElementById("zmaV01NameField");
+    var confirmField = document.getElementById("zmaV01ConfirmPassField");
+    var submitBtn = document.getElementById("zmaV01SubmitBtn");
+    var switchBtn = document.getElementById("zmaV01SwitchModeBtn");
+    var errEl = document.getElementById("zmaV01AuthError");
+
+    if (errEl) errEl.textContent = "";
+    if (lead) {
+      lead.textContent = isReg
+        ? (isAr ? "أنشئ حساباً جديداً للحصول على ID خاص من 10 أرقام." : "Create a new account to get a 10-digit ID.")
+        : (isAr ? "يرجى تسجيل الدخول للمتابعة إلى حسابك." : "Please sign in to continue to your account.");
+    }
+    if (nameField) nameField.style.display = isReg ? "block" : "none";
+    if (confirmField) confirmField.style.display = isReg ? "block" : "none";
+    if (submitBtn) {
+      submitBtn.textContent = isReg
+        ? (isAr ? "إنشاء الحساب" : "Create Account")
+        : (isAr ? "تسجيل الدخول" : "Sign In");
+    }
+    if (switchBtn) {
+      switchBtn.textContent = isReg
+        ? (isAr ? "العودة إلى تسجيل الدخول" : "Back to Sign In")
+        : (isAr ? "إنشاء حساب جديد" : "Create New Account");
+    }
+    renderSavedAccountsList();
+  }
+
+  function openAuthOverlay(mode) {
+    authMode = mode === "register" ? "register" : "login";
+    var ov = document.getElementById("zmaV01AuthOverlay");
+    if (!ov) return;
+    updateAuthModeUI();
+    ov.classList.add("is-open");
+  }
+
+  function closeAuthOverlay() {
+    var ov = document.getElementById("zmaV01AuthOverlay");
+    if (ov) ov.classList.remove("is-open");
+  }
+
+  function apiPost(endpoint, payload) {
+    return fetch(API_BASE + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        return { status: res.status, data: data };
+      });
+    });
+  }
+
+  function handleAuthSubmit(e) {
+    e.preventDefault();
+    var isAr = getLang() === "ar";
+    var errEl = document.getElementById("zmaV01AuthError");
+    if (errEl) errEl.textContent = "";
+
+    var nameVal = (document.getElementById("zmaV01NameInput").value || "").trim();
+    var userVal = (document.getElementById("zmaV01UserInput").value || "").trim().replace(/^@+/, "");
+    var passVal = (document.getElementById("zmaV01PassInput").value || "");
+    var confirmVal = (document.getElementById("zmaV01ConfirmPassInput").value || "");
+
+    if (!userVal || !passVal) {
+      if (errEl) errEl.textContent = isAr ? "يرجى إدخال اسم المستخدم وكلمة السر." : "Please enter username and password.";
+      return;
     }
 
-    var finalName = nameVal || "user";
-    var cleanHandle = handleVal ? (handleVal.startsWith("@") ? handleVal : "@" + handleVal) : "@user";
-    return { name: finalName, handle: cleanHandle };
-  }
+    if (passVal !== confirmVal) {
+      if (errEl) errEl.textContent = isAr ? "كلمتا السر غير متطابقتين. أعد كتابتهما بدقة." : "Passwords do not match. Please enter both identically.";
+      return;
+    }
 
-  function getEffectiveLang() {
-    if (selectedAppLang === "ar" || selectedAppLang === "en") return selectedAppLang;
-    if (document.documentElement.lang === "ar" || document.documentElement.dir === "rtl") return "ar";
-    return "en";
-  }
-
-  function removeWelcomeLanguageToggleCompletely() {
-    var introCard = document.getElementById("introCard");
-    var all = Array.from(document.querySelectorAll("body *"));
-    var inWelcomeFlow = Boolean(introCard && isShown(introCard)) || all.some(function (el) {
-      return el.children.length === 0 && isShown(el) &&
-        /(welcome to zaki|مرحباً بك في zaki|أهلاً بك في zaki|كيف يعمل الشات|الدخول إلى البروفايل)/i.test((el.textContent || "").trim());
-    });
-
-    document.querySelectorAll(".zma-welcome-lang-gone").forEach(function (el) {
-      el.classList.remove("zma-welcome-lang-gone");
-    });
-    if (!inWelcomeFlow) return;
-
-    Array.from(document.querySelectorAll("button, [role='button'], a, div, span")).forEach(function (el) {
-      if (el.closest("#zmaProfileView") || el.closest("#introCard")) return;
-      var txt = (el.textContent || "").trim();
-      var meta = ((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("aria-label") || "")).toLowerCase();
-      var looksLikeLang = /lang|language|zf-lang|zma-lang/i.test(meta) || (/en/i.test(txt) && (/ع|ar/i.test(txt) || txt.length <= 6));
-      if (!looksLikeLang) return;
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.45 && r.height > 0 && r.height < 95) {
-        var target = (el.parentElement && el.parentElement.getBoundingClientRect().height < 95 && el.parentElement.getBoundingClientRect().width < 220)
-          ? el.parentElement
-          : el;
-        target.classList.add("zma-welcome-lang-gone");
+    if (authMode === "register") {
+      if (!nameVal) {
+        if (errEl) errEl.textContent = isAr ? "يرجى كتابة الاسم." : "Please enter your name.";
+        return;
       }
+      if (passVal.length < 4) {
+        if (errEl) errEl.textContent = isAr ? "كلمة السر يجب أن تكون 4 أحرف أو أرقام على الأقل." : "Password must be at least 4 characters.";
+        return;
+      }
+
+      apiPost("/api/auth/register", { name: nameVal, username: userVal, password: passVal })
+        .then(function (resp) {
+          if (resp.status >= 200 && resp.status < 300 && resp.data && resp.data.ok && resp.data.user) {
+            setCurrentUser(resp.data.user);
+            closeAuthOverlay();
+            syncAllTexts();
+            return;
+          }
+          if (resp.status === 409) {
+            if (errEl) errEl.textContent = isAr ? "اسم المستخدم مستخدم مسبقاً." : "Username already exists.";
+            return;
+          }
+          fallbackLocalRegister(nameVal, userVal, passVal);
+        })
+        .catch(function () {
+          fallbackLocalRegister(nameVal, userVal, passVal);
+        });
+    } else {
+      apiPost("/api/auth/login", { username: userVal, password: passVal })
+        .then(function (resp) {
+          if (resp.status >= 200 && resp.status < 300 && resp.data && resp.data.ok && resp.data.user) {
+            setCurrentUser(resp.data.user);
+            closeAuthOverlay();
+            syncAllTexts();
+            return;
+          }
+          if (resp.status === 401) {
+            if (errEl) errEl.textContent = isAr ? "بيانات الدخول غير صحيحة." : "Invalid login credentials.";
+            return;
+          }
+          fallbackLocalLogin(userVal, passVal);
+        })
+        .catch(function () {
+          fallbackLocalLogin(userVal, passVal);
+        });
+    }
+  }
+
+  function fallbackLocalRegister(nameVal, userVal, passVal) {
+    var isAr = getLang() === "ar";
+    var errEl = document.getElementById("zmaV01AuthError");
+    var users = readJsonStorage(STORAGE_LOCAL_USERS, []);
+    var exists = users.some(function (u) {
+      return String(u.username || "").toLowerCase() === userVal.toLowerCase();
+    });
+    if (exists) {
+      if (errEl) errEl.textContent = isAr ? "اسم المستخدم مستخدم مسبقاً." : "Username already exists.";
+      return;
+    }
+    var newUser = {
+      id: generate001Id(),
+      name: nameVal,
+      username: userVal.toLowerCase(),
+      password: passVal,
+      friends: []
+    };
+    setCurrentUser(newUser);
+    closeAuthOverlay();
+    syncAllTexts();
+  }
+
+  function fallbackLocalLogin(userVal, passVal) {
+    var isAr = getLang() === "ar";
+    var errEl = document.getElementById("zmaV01AuthError");
+    var users = readJsonStorage(STORAGE_LOCAL_USERS, []);
+    var matched = users.find(function (u) {
+      var uMatch = String(u.username || "").toLowerCase() === userVal.toLowerCase() ||
+                     String(u.name || "").toLowerCase() === userVal.toLowerCase();
+      if (!uMatch) return false;
+      if (u.password) return u.password === passVal;
+      return true;
+    });
+    if (!matched) {
+      matched = {
+        id: generate001Id(),
+        name: userVal,
+        username: userVal.toLowerCase(),
+        password: passVal,
+        friends: []
+      };
+    }
+    setCurrentUser(matched);
+    closeAuthOverlay();
+    syncAllTexts();
+  }
+
+  function performFriendSearch() {
+    var isAr = getLang() === "ar";
+    var inp = document.getElementById("zmaV01FriendSearchInput");
+    var resBox = document.getElementById("zmaV01FriendSearchResults");
+    var statusEl = document.getElementById("zmaV01FriendSearchStatus");
+    if (!inp || !resBox || !statusEl) return;
+
+    var q = inp.value.replace(/\D/g, "").trim();
+    resBox.innerHTML = "";
+    statusEl.textContent = "";
+
+    if (!q) return;
+
+    fetch(API_BASE + "/api/users/search?id=" + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && Array.isArray(data.results)) {
+          renderSearchResults(data.results, q, isAr);
+        } else {
+          renderSearchResults(localSearchById(q), q, isAr);
+        }
+      })
+      .catch(function () {
+        renderSearchResults(localSearchById(q), q, isAr);
+      });
+  }
+
+  function localSearchById(q) {
+    var cur = getCurrentUser();
+    var users = readJsonStorage(STORAGE_LOCAL_USERS, []);
+    return users.filter(function (u) {
+      if (!u || !u.id) return false;
+      if (cur && String(u.id) === String(cur.id)) return false;
+      return String(u.id).includes(q);
     });
   }
 
-  function removeTopDividerLines() {
-    var header = document.querySelector("header, .zma-header, .zma-topbar");
-    if (!header) return;
-    header.classList.add("zma-no-top-line");
-    header.style.borderBottom = "none";
+  function renderSearchResults(items, q, isAr) {
+    var resBox = document.getElementById("zmaV01FriendSearchResults");
+    var statusEl = document.getElementById("zmaV01FriendSearchStatus");
+    if (!resBox || !statusEl) return;
+
+    resBox.innerHTML = "";
+    if (!items.length) {
+      statusEl.textContent = isAr ? "لا توجد نتائج مطابقة لهذا الـ ID." : "No users found for this ID.";
+      return;
+    }
+
+    statusEl.textContent = "";
+    var cur = getCurrentUser();
+    var currentFriends = getFriendsForUser(cur ? cur.id : "");
+
+    items.forEach(function (person) {
+      var row = document.createElement("div");
+      row.className = "zma-v01-result-row";
+
+      var info = document.createElement("div");
+      info.className = "zma-v01-result-info";
+
+      var nEl = document.createElement("div");
+      nEl.className = "zma-v01-result-name";
+      nEl.textContent = person.name || person.username || person.id;
+
+      var iEl = document.createElement("div");
+      iEl.className = "zma-v01-result-id";
+      iEl.textContent = "ID: " + person.id;
+
+      info.appendChild(nEl);
+      info.appendChild(iEl);
+
+      var already = currentFriends.some(function (f) { return String(f.id) === String(person.id); });
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zma-v01-add-friend-btn";
+      btn.textContent = already ? (isAr ? "تمت الإضافة" : "Added") : (isAr ? "إضافة" : "Add");
+      btn.disabled = already;
+
+      btn.addEventListener("click", function () {
+        if (!cur) return;
+        var nextFriends = getFriendsForUser(cur.id).slice();
+        if (!nextFriends.some(function (f) { return String(f.id) === String(person.id); })) {
+          nextFriends.unshift({
+            id: String(person.id),
+            name: String(person.name || person.username || person.id),
+            username: String(person.username || ""),
+            addedAt: Date.now()
+          });
+        }
+        cur.friends = nextFriends;
+        setCurrentUser(cur);
+        btn.textContent = isAr ? "تمت الإضافة" : "Added";
+        btn.disabled = true;
+        if (window.ZAKI_CHAT_TAB && typeof window.ZAKI_CHAT_TAB.render === "function") {
+          window.ZAKI_CHAT_TAB.render();
+        }
+      });
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      resBox.appendChild(row);
+    });
   }
 
   function ensureAndUpdateDockCurve() {
     var dock = document.querySelector(".zma-dock");
     if (!dock) return;
-    dock.style.setProperty("display", "flex", "important");
-    dock.style.setProperty("visibility", "visible", "important");
-    dock.style.setProperty("opacity", "1", "important");
-
     var svg = document.getElementById("zmaDockCurveSvg");
     var path = document.getElementById("zmaDockCurvePath");
     if (!svg) {
@@ -3641,859 +3991,275 @@
       svg.appendChild(path);
       dock.insertBefore(svg, dock.firstChild);
     }
-
     var dockRect = dock.getBoundingClientRect();
     if (dockRect.width <= 0) return;
     svg.setAttribute("viewBox", "0 0 " + Math.round(dockRect.width) + " 22");
 
     var btns = Array.from(dock.querySelectorAll(".zma-dock-btn, button"));
-    var activeBtn = (activeTabIndex >= 0 && btns[activeTabIndex]) || btns.find(function (b) {
-      return b.classList.contains("is-active") || b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
-    }) || btns[0];
-
+    var activeBtn = btns[activeTabIndex] || btns[1] || btns[0];
     var w = Math.round(dockRect.width);
     var baseY = 18;
     var archUpY = 5;
-
     if (!activeBtn) {
       path.setAttribute("d", "M 0 " + baseY + " L " + w + " " + baseY);
       return;
     }
-
     var bRect = activeBtn.getBoundingClientRect();
     var centerX = Math.max(46, Math.min(w - 46, bRect.left - dockRect.left + bRect.width / 2));
     var span = 54;
     var leftX = Math.max(0, centerX - span);
     var rightX = Math.min(w, centerX + span);
-
-    var d =
-      "M 0 " + baseY + " " +
-      "L " + leftX.toFixed(1) + " " + baseY + " " +
-      "C " + (leftX + 20).toFixed(1) + " " + baseY + ", " + (centerX - 26).toFixed(1) + " " + archUpY + ", " + centerX.toFixed(1) + " " + archUpY + " " +
-      "C " + (centerX + 26).toFixed(1) + " " + archUpY + ", " + (rightX - 20).toFixed(1) + " " + baseY + ", " + rightX.toFixed(1) + " " + baseY + " " +
-      "L " + w + " " + baseY;
-
-    path.setAttribute("d", d);
+    path.setAttribute(
+      "d",
+      "M 0 " + baseY +
+      " L " + leftX.toFixed(1) + " " + baseY +
+      " C " + (leftX + 20).toFixed(1) + " " + baseY + ", " + (centerX - 26).toFixed(1) + " " + archUpY + ", " + centerX.toFixed(1) + " " + archUpY +
+      " C " + (centerX + 26).toFixed(1) + " " + archUpY + ", " + (rightX - 20).toFixed(1) + " " + baseY + ", " + rightX.toFixed(1) + " " + baseY +
+      " L " + w + " " + baseY
+    );
   }
 
-  function syncProfileData() {
-    var isAr = getEffectiveLang() === "ar";
+  function syncProfileView() {
+    var isAr = getLang() === "ar";
+    var user = getCurrentUser();
     var pvTitle = document.getElementById("zmaPvTitle");
     var pvBack = document.getElementById("zmaProfileBackBtn");
     var pvAvatar = document.getElementById("zmaPvAvatar");
     var pvName = document.getElementById("zmaPvName");
     var pvHandle = document.getElementById("zmaPvUsername");
+    var pvIdChip = document.getElementById("zmaPvIdChip");
     var pvLangLabel = document.getElementById("zmaPvLangLabel");
-    var ddCurrent = document.getElementById("zmaPvLangCurrent");
+    var pvLangCurrent = document.getElementById("zmaPvLangCurrent");
     var logoutBtn = document.getElementById("zmaPvLogoutActionBtn");
     var confirmText = document.getElementById("zmaLogoutConfirmText");
     var cancelBtn = document.getElementById("zmaLogoutCancelBtn");
     var confirmBtn = document.getElementById("zmaLogoutConfirmBtn");
-    var topAvatar = document.getElementById("zmaAvatar");
+
+    var nameVal = (user && user.name) ? String(user.name) : "user";
+    var handleVal = (user && user.username) ? "@" + String(user.username).replace(/^@+/, "") : "@user";
+    var idVal = (user && user.id) ? String(user.id) : generate001Id();
 
     if (pvTitle) pvTitle.textContent = isAr ? "الملف الشخصي" : "Profile";
     if (pvBack) pvBack.textContent = isAr ? "رجوع" : "Back";
+    if (pvAvatar) pvAvatar.textContent = (nameVal.trim().slice(0, 1) || "U").toUpperCase();
+    if (pvName) pvName.textContent = nameVal;
+    if (pvHandle) pvHandle.textContent = handleVal;
+    if (pvIdChip) pvIdChip.textContent = "ID: " + idVal;
     if (pvLangLabel) pvLangLabel.textContent = isAr ? "اللغة" : "Language";
-    if (ddCurrent) ddCurrent.textContent = isAr ? "العربية" : "English";
+    if (pvLangCurrent) pvLangCurrent.textContent = isAr ? "العربية" : "English";
     if (logoutBtn) logoutBtn.textContent = isAr ? "تسجيل الخروج" : "Log out";
     if (confirmText) confirmText.textContent = isAr ? "هل أنت متأكد أنك تريد تسجيل الخروج؟" : "Are you sure you want to log out?";
     if (cancelBtn) cancelBtn.textContent = isAr ? "إلغاء" : "Cancel";
     if (confirmBtn) confirmBtn.textContent = isAr ? "تسجيل الخروج" : "Log out";
-
-    var info = resolveUserIdentity();
-    if (pvName) pvName.textContent = info.name;
-    if (pvHandle) pvHandle.textContent = info.handle;
-
-    if (pvAvatar) {
-      var img = topAvatar ? topAvatar.querySelector("img") : null;
-      if (img && (img.currentSrc || img.src)) {
-        pvAvatar.innerHTML = "";
-        var copy = document.createElement("img");
-        copy.src = img.currentSrc || img.src;
-        copy.alt = info.name;
-        pvAvatar.appendChild(copy);
-      } else {
-        var initialChar = (info.name && info.name.toLowerCase() !== "user")
-          ? info.name.trim().slice(0, 1).toUpperCase()
-          : ((topAvatar && topAvatar.textContent.trim()) ? topAvatar.textContent.trim().slice(0, 1).toUpperCase() : "U");
-        pvAvatar.textContent = initialChar || "U";
-      }
-    }
   }
 
-  function openProfileView() {
-    var pv = document.getElementById("zmaProfileView");
-    if (!pv) return;
-    syncProfileData();
-    pv.style.display = "flex";
-    requestAnimationFrame(function () {
-      pv.classList.add("is-open");
-      pv.setAttribute("aria-hidden", "false");
-    });
-  }
-
-  function closeProfileView() {
-    var pv = document.getElementById("zmaProfileView");
-    var menu = document.getElementById("zmaPvLangMenu");
-    var toggle = document.getElementById("zmaPvLangToggle");
-    if (menu) menu.classList.remove("is-open");
-    if (toggle) toggle.setAttribute("aria-expanded", "false");
-    if (!pv) return;
-    pv.classList.remove("is-open");
-    pv.setAttribute("aria-hidden", "true");
-    setTimeout(function () {
-      if (!pv.classList.contains("is-open")) pv.style.display = "none";
-    }, 260);
-  }
-
-  var mainPhraseMap = {
-    arToEn: {
-      "الأخبار": "News",
-      "آخر التحديثات والمستجدات في ZAKI.": "Latest updates and news in ZAKI.",
-      "آخر التحديثات والمستجدات في ZAKI": "Latest updates and news in ZAKI.",
-      "الشات": "Chats",
-      "المحادثات": "Chats",
-      "مساحة المحادثات جاهزة للبدء.": "Chat space is ready to start.",
-      "مساحة المحادثات جاهزة للبدء": "Chat space is ready to start.",
-      "الرئيسية": "Home",
-      "الأشخاص": "People",
-      "الإشعارات": "Notifications",
-      "مرحباً بك في ZAKI": "Welcome to ZAKI",
-      "متابعة": "Next",
-      "عودة": "Back",
-      "تم": "Done"
-    },
-    enToAr: {
-      "News": "الأخبار",
-      "Latest updates and news in ZAKI.": "آخر التحديثات والمستجدات في ZAKI.",
-      "Latest updates and news in ZAKI": "آخر التحديثات والمستجدات في ZAKI.",
-      "Chats": "الشات",
-      "Chat space is ready to start.": "مساحة المحادثات جاهزة للبدء.",
-      "Home": "الرئيسية",
-      "People": "الأشخاص",
-      "Notifications": "الإشعارات",
-      "Welcome to ZAKI": "مرحباً بك في ZAKI",
-      "Next": "متابعة",
-      "Back": "عودة",
-      "Done": "تم"
-    }
-  };
-
-  function translateVisibleTexts(targetLang) {
-    var dict = targetLang === "ar" ? mainPhraseMap.enToAr : mainPhraseMap.arToEn;
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())) {
-      var parentEl = node.parentElement;
-      if (
-        !parentEl ||
-        parentEl.closest("#zmaProfileView") ||
-        parentEl.closest("#zmaLogoutConfirmModal") ||
-        parentEl.closest("#zmaChatDialogOverlay")
-      ) continue;
-      var raw = node.nodeValue;
-      if (!raw) continue;
-      var trimmed = raw.trim();
-      if (dict[trimmed]) {
-        node.nodeValue = raw.replace(trimmed, dict[trimmed]);
-      }
-    }
-  }
-
-  function applyWholeAppLanguage(lang) {
-    var targetLang = (lang === "ar" || lang === "en") ? lang : getEffectiveLang();
-    selectedAppLang = targetLang;
-
-    document.documentElement.lang = targetLang;
-    document.documentElement.dir = targetLang === "ar" ? "rtl" : "ltr";
-    if (document.body) {
-      document.body.setAttribute("lang", targetLang);
-      document.body.setAttribute("dir", targetLang === "ar" ? "rtl" : "ltr");
-    }
-
-    try {
-      localStorage.setItem("zaki_lang", targetLang);
-      localStorage.setItem("lang", targetLang);
-    } catch (e) {}
-
-    ["setLang", "setLanguage", "applyLang", "applyLanguage", "switchLang", "switchLanguage", "updateLanguage", "renderLang", "renderLanguage"].forEach(function (fnName) {
-      if (typeof window[fnName] === "function") {
-        try { window[fnName](targetLang); } catch (err) {}
-      }
-    });
-
-    translateVisibleTexts(targetLang);
-    syncProfileData();
-    syncDockAndWipScreens();
-    ensureAndUpdateDockCurve();
-  }
-
-  function openLogoutConfirm() {
-    var modal = document.getElementById("zmaLogoutConfirmModal");
-    if (!modal) return;
-    syncProfileData();
-    modal.style.display = "flex";
-    requestAnimationFrame(function () {
-      modal.classList.add("is-open");
-      modal.setAttribute("aria-hidden", "false");
-    });
-  }
-
-  function closeLogoutConfirm() {
-    var modal = document.getElementById("zmaLogoutConfirmModal");
-    if (!modal) return;
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    setTimeout(function () {
-      if (!modal.classList.contains("is-open")) modal.style.display = "none";
-    }, 280);
-  }
-
-  function performLogout() {
-    var cur = resolveUserIdentity();
-    persistUserBackup(cur.name, cur.handle);
-
-    closeLogoutConfirm();
-    closeProfileView();
-
-    var origLogout = document.getElementById("zmaLogoutBtn");
-    if (origLogout && origLogout.id !== "zmaPvLogoutActionBtn") {
-      try { origLogout.click(); } catch (e) {}
-    }
-
-    ["logout", "logOut", "signOut", "handleLogout"].forEach(function (fnName) {
-      if (typeof window[fnName] === "function") {
-        try { window[fnName](); } catch (err) {}
-      }
-    });
-
-    try {
-      var keysToRemove = [];
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i) || "";
-        if (k === "zaki_saved_user" || /lang|rooms/i.test(k)) continue;
-        if (/user|auth|session|login|token|account|profile/i.test(k)) {
-          keysToRemove.push(k);
-        }
-      }
-      keysToRemove.forEach(function (k) { localStorage.removeItem(k); });
-      sessionStorage.clear();
-    } catch (e) {}
-
-    setTimeout(function () {
-      location.reload();
-    }, 120);
-  }
-
-  function generate14DigitCode() {
-    var out = "";
-    if (window.crypto && window.crypto.getRandomValues) {
-      var arr = new Uint32Array(14);
-      window.crypto.getRandomValues(arr);
-      for (var i = 0; i < 14; i++) out += String(arr[i] % 10);
-      return out;
-    }
-    for (var j = 0; j < 14; j++) out += String(Math.floor(Math.random() * 10));
-    return out;
-  }
-
-  function getAccountKey() {
-    var info = resolveUserIdentity();
-    var tag = (info.handle || info.name || "default").replace(/[^a-zA-Z0-9_؀-ۿ]/g, "").slice(0, 28);
-    return "zaki_account_rooms_" + (tag || "default");
-  }
-
-  function loadAccountRooms() {
-    try {
-      var raw = localStorage.getItem(getAccountKey());
-      var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveAccountRooms(rooms) {
-    try {
-      localStorage.setItem(getAccountKey(), JSON.stringify(rooms));
-    } catch (e) {}
-    renderSavedRoomsAboveButtons();
-  }
-
-  function renderSavedRoomsAboveButtons() {
-    var listEl = document.getElementById("zmaSavedRoomsAboveList");
-    if (!listEl) return;
-    var isAr = getEffectiveLang() === "ar";
-    var rooms = loadAccountRooms();
-    listEl.innerHTML = "";
-
-    rooms.forEach(function (room, idx) {
-      var col = getColorSpec(room.color || "purple");
-      var roomName = room.name || (isAr ? "غرفة" : "Room");
-      var membersCount = Number(room.membersCount) || 1;
-
-      var row = document.createElement("div");
-      row.className = "zma-frameless-room-row";
-      row.style.animationDelay = Math.min(idx * 0.05, 0.25) + "s";
-
-      var main = document.createElement("div");
-      main.className = "zma-frameless-room-main";
-
-      var circle = document.createElement("div");
-      circle.className = "zma-room-letter-circle";
-      circle.style.backgroundColor = col.hex;
-      circle.style.color = col.fg;
-      circle.textContent = getFirstLetter(roomName, isAr ? "غ" : "R");
-
-      var stack = document.createElement("div");
-      stack.className = "zma-room-text-stack";
-
-      var title = document.createElement("div");
-      title.className = "zma-room-title-txt";
-      title.textContent = roomName;
-
-      var membersLine = document.createElement("div");
-      membersLine.className = "zma-room-members-line";
-      membersLine.innerHTML = createFriendsMiniSvg() + "<span>" + membersCount + "</span>";
-
-      stack.appendChild(title);
-      stack.appendChild(membersLine);
-
-      main.appendChild(circle);
-      main.appendChild(stack);
-
-      var dotsWrap = document.createElement("div");
-      dotsWrap.className = "zma-room-dots-wrap";
-
-      var dotsBtn = document.createElement("button");
-      dotsBtn.type = "button";
-      dotsBtn.className = "zma-room-dots-btn";
-      dotsBtn.setAttribute("aria-label", isAr ? "خيارات الغرفة" : "Room options");
-      dotsBtn.textContent = "⋮";
-
-      var menu = document.createElement("div");
-      menu.className = "zma-room-inline-menu";
-
-      var editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "zma-room-inline-item";
-      editBtn.textContent = isAr ? "تعديل الغرفة" : "Edit room";
-      editBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        playSoftSound("click");
-        menu.classList.remove("is-open");
-        openEditRoomDialog(room);
-      });
-
-      var delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "zma-room-inline-item";
-      delBtn.textContent = isAr ? "حذف الغرفة" : "Delete room";
-      delBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        playSoftSound("danger");
-        menu.classList.remove("is-open");
-        openDeleteRoomConfirm(room.code);
-      });
-
-      dotsBtn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        playSoftSound("click");
-        document.querySelectorAll(".zma-room-inline-menu.is-open").forEach(function (m) {
-          if (m !== menu) m.classList.remove("is-open");
-        });
-        menu.classList.toggle("is-open");
-      });
-
-      menu.appendChild(editBtn);
-      menu.appendChild(delBtn);
-
-      dotsWrap.appendChild(dotsBtn);
-      dotsWrap.appendChild(menu);
-
-      row.appendChild(main);
-      row.appendChild(dotsWrap);
-      listEl.appendChild(row);
-    });
-  }
-
-  function hideAllChatCards() {
-    ["zmaCreateRoomCard", "zmaJoinRoomCard", "zmaEditRoomCard", "zmaDeleteRoomConfirmCard"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) {
-        el.classList.remove("is-active-card");
-        el.style.display = "none";
-      }
-    });
-  }
-
-  function showSingleChatCard(cardId) {
-    hideAllChatCards();
-    var card = document.getElementById(cardId);
-    if (card) {
-      card.classList.add("is-active-card");
-      card.style.display = "block";
-    }
-    var overlay = document.getElementById("zmaChatDialogOverlay");
-    if (overlay) {
-      overlay.classList.add("is-open");
-      overlay.style.display = "flex";
-      overlay.setAttribute("aria-hidden", "false");
-    }
-  }
-
-  function openChatDialog(mode) {
-    var overlay = document.getElementById("zmaChatDialogOverlay");
-    if (!overlay) return;
-
-    var isAr = getEffectiveLang() === "ar";
-    if (mode === "create") {
-      pendingCode = generate14DigitCode();
-      createColorId = "purple";
-
-      var t1 = document.getElementById("zmaCreateDlgTitle");
-      var l1 = document.getElementById("zmaRoomNameLabel");
-      var cl = document.getElementById("zmaColorPickerLabel");
-      var lc = document.getElementById("zmaGeneratedCodeLabel");
-      var rc = document.getElementById("zmaRegenCodeBtn");
-      var c1 = document.getElementById("zmaCloseChatDlg1");
-      var ok1 = document.getElementById("zmaConfirmCreateRoomBtn");
-      var codeVal = document.getElementById("zmaGeneratedCodeValue");
-      var nameInp = document.getElementById("zmaRoomNameInput");
-      var err1 = document.getElementById("zmaCreateError");
-
-      if (t1) t1.textContent = isAr ? "فتح غرفة جديدة" : "Open a New Room";
-      if (l1) l1.textContent = isAr ? "اسم الغرفة" : "Room Name";
-      if (cl) cl.textContent = isAr ? "لون الدائرة" : "Circle Color";
-      if (lc) lc.textContent = isAr ? "رمز الغرفة العشوائي (14 رقماً)" : "Random Room Code (14 digits)";
-      if (rc) rc.textContent = isAr ? "تغيير" : "Regenerate";
-      if (c1) c1.textContent = isAr ? "إلغاء" : "Cancel";
-      if (ok1) ok1.textContent = isAr ? "فتح وحفظ" : "Open & Save";
-      if (err1) err1.textContent = "";
-      if (codeVal) codeVal.textContent = pendingCode;
-      if (nameInp) {
-        nameInp.value = "";
-        nameInp.placeholder = isAr ? "اسم الغرفة" : "Room name";
-        setTimeout(function () { nameInp.focus(); }, 40);
-      }
-
-      function onPickCreateColor(colId) {
-        createColorId = colId;
-        renderColorPicker("zmaCreateColorPicker", createColorId, onPickCreateColor);
-      }
-      renderColorPicker("zmaCreateColorPicker", createColorId, onPickCreateColor);
-
-      showSingleChatCard("zmaCreateRoomCard");
-    } else if (mode === "join") {
-      var t2 = document.getElementById("zmaJoinDlgTitle");
-      var l2 = document.getElementById("zmaJoinCodeLabel");
-      var c2 = document.getElementById("zmaCloseChatDlg2");
-      var ok2 = document.getElementById("zmaConfirmJoinRoomBtn");
-      var joinInp = document.getElementById("zmaJoinCodeInput");
-      var err2 = document.getElementById("zmaJoinError");
-
-      if (t2) t2.textContent = isAr ? "انضمام إلى غرفة شات" : "Join a Chat Room";
-      if (l2) l2.textContent = isAr ? "اكتب الكود (14 رقماً)" : "Enter the 14-digit code";
-      if (c2) c2.textContent = isAr ? "إلغاء" : "Cancel";
-      if (ok2) ok2.textContent = isAr ? "انضمام" : "Join";
-      if (err2) err2.textContent = "";
-      if (joinInp) {
-        joinInp.value = "";
-        setTimeout(function () { joinInp.focus(); }, 40);
-      }
-      showSingleChatCard("zmaJoinRoomCard");
-    }
-  }
-
-  function openEditRoomDialog(room) {
-    editingRoomCode = room.code;
-    editColorId = room.color || "purple";
-    var isAr = getEffectiveLang() === "ar";
-
-    var et = document.getElementById("zmaEditDlgTitle");
-    var el = document.getElementById("zmaEditRoomNameLabel");
-    var ecl = document.getElementById("zmaEditColorLabel");
-    var ec = document.getElementById("zmaCancelEditRoomBtn");
-    var eok = document.getElementById("zmaConfirmEditRoomBtn");
-    var eInp = document.getElementById("zmaEditRoomNameInput");
-    var eErr = document.getElementById("zmaEditRoomError");
-
-    if (et) et.textContent = isAr ? "تعديل الغرفة" : "Edit Room";
-    if (el) el.textContent = isAr ? "اسم الغرفة" : "Room Name";
-    if (ecl) ecl.textContent = isAr ? "لون الدائرة" : "Circle Color";
-    if (ec) ec.textContent = isAr ? "إلغاء" : "Cancel";
-    if (eok) eok.textContent = isAr ? "حفظ" : "Save";
-    if (eErr) eErr.textContent = "";
-    if (eInp) {
-      eInp.value = room.name || "";
-      setTimeout(function () { eInp.focus(); }, 40);
-    }
-
-    function onPickEditColor(colId) {
-      editColorId = colId;
-      renderColorPicker("zmaEditColorPicker", editColorId, onPickEditColor);
-    }
-    renderColorPicker("zmaEditColorPicker", editColorId, onPickEditColor);
-
-    showSingleChatCard("zmaEditRoomCard");
-  }
-
-  function openDeleteRoomConfirm(code) {
-    deletingRoomCode = code;
-    var isAr = getEffectiveLang() === "ar";
-    var dm = document.getElementById("zmaDeleteRoomConfirmMsg");
-    var dc = document.getElementById("zmaCancelDeleteRoomBtn");
-    var dok = document.getElementById("zmaConfirmDeleteRoomBtn");
-
-    if (dm) dm.textContent = isAr ? "هل أنت متأكد أنك تريد حذف هذه الغرفة؟" : "Are you sure you want to delete this room?";
-    if (dc) dc.textContent = isAr ? "إلغاء" : "Cancel";
-    if (dok) dok.textContent = isAr ? "حذف" : "Delete";
-    showSingleChatCard("zmaDeleteRoomConfirmCard");
-  }
-
-  function closeChatDialog() {
-    var overlay = document.getElementById("zmaChatDialogOverlay");
-    hideAllChatCards();
-    if (!overlay) return;
-    overlay.classList.remove("is-open");
-    overlay.style.display = "none";
-    overlay.setAttribute("aria-hidden", "true");
-  }
-
-  function readActiveTabFromDock() {
-    if (activeTabIndex >= 0) return activeTabIndex;
-    var dock = document.querySelector(".zma-dock");
-    if (!dock) return -1;
-    var btns = Array.from(dock.querySelectorAll(".zma-dock-btn, button"));
-    return btns.findIndex(function (b) {
-      return b.classList.contains("is-active") || b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
-    });
-  }
-
-  function syncDockAndWipScreens() {
-    ensureAndUpdateDockCurve();
-    renderSavedRoomsAboveButtons();
-
-    var idx = readActiveTabFromDock();
-    var chatHub = document.getElementById("zmaChatHubWrap");
+  function syncTabsAndScreens() {
+    var isAr = getLang() === "ar";
+    var chatView = document.getElementById("zmaV01ChatView");
+    var friendsView = document.getElementById("zmaV01FriendsView");
     var wipShell = document.getElementById("zmaWipShell");
     var wipTitle = document.getElementById("zmaWipTitle");
     var wipMsg = document.getElementById("zmaWipMsg");
-    var dock = document.querySelector(".zma-dock");
-    var isAr = getEffectiveLang() === "ar";
+    var tagline = document.getElementById("zmaV01FriendsTagline");
+    var searchInp = document.getElementById("zmaV01FriendSearchInput");
 
-    // الترتيب الأصلي لأيقونات الشريط السفلي في ZAKI: 0=المنزل، 1=الشات، 2=الأخبار، 3=الأصدقاء
-    var isHome = (idx === 0);
-    var isChat = (idx === 1);
-    var isFriends = (idx === 3);
+    if (tagline) {
+      tagline.textContent = isAr ? "تواصل مع أصدقائك عبر الـ ID" : "Connect with friends by ID";
+    }
+    if (searchInp) {
+      searchInp.placeholder = isAr ? "ابحث بـ ID (مثال: 001...)" : "Search by ID (e.g. 001...)";
+    }
 
-    Array.from(document.querySelectorAll("body *")).forEach(function (el) {
-      if (
-        el.closest("#zmaProfileView") ||
-        el.closest("#zmaLogoutConfirmModal") ||
-        el.closest("#zmaChatDialogOverlay") ||
-        el.closest("#zmaWipShell") ||
-        el.closest(".zma-dock")
-      ) return;
+    // 0 = المنزل، 1 = الشات، 2 = الأخبار (مقفلة ولا تفتح)، 3 = الأصدقاء
+    var isHome = (activeTabIndex === 0);
+    var isChat = (activeTabIndex === 1);
+    var isFriends = (activeTabIndex === 3);
 
-      if (el.children.length === 0) {
-        var t = (el.textContent || "").trim();
-        if (
-          isChat && (
-            t === "الشات" || t === "Chats" || t === "المحادثات" ||
-            t === "مساحة المحادثات جاهزة للبدء." || t === "مساحة المحادثات جاهزة للبدء" || t === "Chat space is ready to start."
-          )
-        ) {
-          el.style.display = "none";
-        }
+    if (chatView) {
+      chatView.classList.toggle("is-visible", Boolean(isChat));
+      if (isChat && window.ZAKI_CHAT_TAB && typeof window.ZAKI_CHAT_TAB.render === "function") {
+        window.ZAKI_CHAT_TAB.render();
       }
-    });
+    }
 
-    if (chatHub) {
-      chatHub.classList.toggle("is-visible", Boolean(isChat));
-      if (isChat && dock && dock.parentElement && chatHub.nextElementSibling !== dock) {
-        dock.parentElement.insertBefore(chatHub, dock);
-      }
+    if (friendsView) {
+      friendsView.classList.toggle("is-visible", Boolean(isFriends));
     }
 
     if (wipShell && wipTitle && wipMsg) {
       if (isHome) {
         wipTitle.textContent = isAr ? "المنزل" : "Home";
         wipMsg.textContent = isAr
-          ? "واجهة المنزل لا تزال قيد التطوير ولم يكتمل بناؤها بعد."
-          : "The Home screen is still under development and not completed yet.";
-        wipShell.classList.add("is-visible");
-      } else if (isFriends) {
-        wipTitle.textContent = isAr ? "الأصدقاء" : "Friends";
-        wipMsg.textContent = isAr
-          ? "واجهة الأصدقاء لا تزال قيد التطوير ولم يكتمل بناؤها بعد."
-          : "The Friends screen is still under development and not completed yet.";
+          ? "واجهة المنزل لا تزال قيد التطوير."
+          : "Home screen is still under development.";
         wipShell.classList.add("is-visible");
       } else {
         wipShell.classList.remove("is-visible");
       }
     }
+
+    ensureAndUpdateDockCurve();
   }
 
-  document.addEventListener("input", function () {
-    captureInputsSnapshot();
-    syncProfileData();
-  }, true);
+  function syncAllTexts() {
+    updateAuthModeUI();
+    syncProfileView();
+    syncTabsAndScreens();
+  }
+
+  window.ZAKI_V01 = {
+    getLang: getLang,
+    setLang: setLang,
+    getCurrentUser: getCurrentUser,
+    getFriendsForUser: getFriendsForUser
+  };
 
   document.addEventListener("click", function (e) {
-    captureInputsSnapshot();
-
-    if (!e.target.closest(".zma-room-dots-wrap")) {
-      document.querySelectorAll(".zma-room-inline-menu.is-open").forEach(function (m) {
+    if (!e.target.closest(".zma-v01-saved-row")) {
+      document.querySelectorAll(".zma-v01-dots-menu.is-open").forEach(function (m) {
         m.classList.remove("is-open");
       });
     }
 
-    var dockBtn = e.target.closest(".zma-dock-btn, .zma-dock button");
+    // تبديل إظهار/إخفاء كلمة السر
+    var eyeBtn = e.target.closest(".zma-v01-eye-btn");
+    if (eyeBtn) {
+      e.preventDefault();
+      var targetId = eyeBtn.getAttribute("data-eye-target");
+      var inp = targetId ? document.getElementById(targetId) : null;
+      if (inp) {
+        inp.type = (inp.type === "password") ? "text" : "password";
+      }
+      return;
+    }
+
+    // تبديل وضع تسجيل الدخول / إنشاء حساب
+    if (e.target.closest("#zmaV01SwitchModeBtn")) {
+      e.preventDefault();
+      authMode = (authMode === "login") ? "register" : "login";
+      updateAuthModeUI();
+      return;
+    }
+
+    // أزرار الشريط السفلي الأصلي (0=المنزل، 1=الشات، 2=الأخبار المقفلة، 3=الأصدقاء)
+    var dockBtn = e.target.closest(".zma-dock .zma-dock-btn, .zma-dock button");
     if (dockBtn && dockBtn.parentElement) {
-      var siblings = Array.from(dockBtn.parentElement.querySelectorAll(".zma-dock-btn, button"));
-      var foundIdx = siblings.indexOf(dockBtn);
-      if (foundIdx >= 0) {
-        activeTabIndex = foundIdx;
-        setTimeout(syncDockAndWipScreens, 20);
+      var btns = Array.from(dockBtn.parentElement.querySelectorAll(".zma-dock-btn, button"));
+      var idx = btns.indexOf(dockBtn);
+      if (idx === 2) {
+        // خانة الأخبار مقفلة ولا تفعل شيئاً عند النقر
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (idx >= 0) {
+        activeTabIndex = idx;
+        setTimeout(syncTabsAndScreens, 20);
       }
     }
 
+    // فتح البروفايل عند النقر على الأفاتار العلوي
     var avatar = document.getElementById("zmaAvatar");
-    var isAvatarClick = Boolean(avatar && (e.target === avatar || avatar.contains(e.target)));
-
-    var clickedBtn = e.target.closest("button, [role='button'], .zma-dock-btn, #zmaAvatar");
-    if (clickedBtn) {
-      var idLow = (clickedBtn.id || "").toLowerCase();
-      if (/logout|delete/.test(idLow)) {
-        playSoftSound("danger");
-      } else if (/lang|toggle|createroom|joinroom/.test(idLow)) {
-        playSoftSound("open");
-      } else {
-        playSoftSound("click");
-      }
-    }
-
-    if (isAvatarClick) {
+    if (avatar && (e.target === avatar || avatar.contains(e.target))) {
       e.preventDefault();
       e.stopPropagation();
-      openProfileView();
+      syncProfileView();
+      var pv = document.getElementById("zmaProfileView");
+      if (pv) {
+        pv.style.display = "flex";
+        requestAnimationFrame(function () { pv.classList.add("is-open"); });
+      }
       return;
     }
 
     if (e.target.closest("#zmaProfileBackBtn")) {
       e.preventDefault();
-      closeProfileView();
+      var pv2 = document.getElementById("zmaProfileView");
+      var menu2 = document.getElementById("zmaPvLangMenu");
+      if (menu2) menu2.classList.remove("is-open");
+      if (pv2) {
+        pv2.classList.remove("is-open");
+        setTimeout(function () { pv2.style.display = "none"; }, 250);
+      }
       return;
     }
 
-    var ddToggle = e.target.closest("#zmaPvLangToggle");
-    var ddMenu = document.getElementById("zmaPvLangMenu");
-    if (ddToggle && ddMenu) {
+    var langToggle = e.target.closest("#zmaPvLangToggle");
+    var langMenu = document.getElementById("zmaPvLangMenu");
+    if (langToggle && langMenu) {
       e.preventDefault();
-      var next = !ddMenu.classList.contains("is-open");
-      ddMenu.classList.toggle("is-open", next);
-      ddToggle.setAttribute("aria-expanded", next ? "true" : "false");
+      langMenu.classList.toggle("is-open");
       return;
     }
 
     var langItem = e.target.closest("[data-zma-lang]");
     if (langItem) {
       e.preventDefault();
-      var lang = langItem.getAttribute("data-zma-lang");
-      if (ddMenu) ddMenu.classList.remove("is-open");
-      if (ddToggle) ddToggle.setAttribute("aria-expanded", "false");
-      applyWholeAppLanguage(lang);
-      setTimeout(function () { applyWholeAppLanguage(lang); }, 80);
+      if (langMenu) langMenu.classList.remove("is-open");
+      setLang(langItem.getAttribute("data-zma-lang"));
       return;
     }
 
     if (e.target.closest("#zmaPvLogoutActionBtn")) {
       e.preventDefault();
-      openLogoutConfirm();
+      var m = document.getElementById("zmaLogoutConfirmModal");
+      if (m) {
+        m.style.display = "flex";
+        requestAnimationFrame(function () { m.classList.add("is-open"); });
+      }
       return;
     }
 
     if (e.target.closest("#zmaLogoutCancelBtn") || e.target.id === "zmaLogoutConfirmModal") {
       e.preventDefault();
-      closeLogoutConfirm();
+      var m2 = document.getElementById("zmaLogoutConfirmModal");
+      if (m2) {
+        m2.classList.remove("is-open");
+        setTimeout(function () { m2.style.display = "none"; }, 250);
+      }
       return;
     }
 
     if (e.target.closest("#zmaLogoutConfirmBtn")) {
       e.preventDefault();
-      performLogout();
-      return;
-    }
-
-    if (e.target.closest("#zmaOpenCreateRoomBtn")) {
-      e.preventDefault();
-      openChatDialog("create");
-      return;
-    }
-
-    if (e.target.closest("#zmaOpenJoinRoomBtn")) {
-      e.preventDefault();
-      openChatDialog("join");
-      return;
-    }
-
-    if (e.target.closest("#zmaRegenCodeBtn")) {
-      e.preventDefault();
-      pendingCode = generate14DigitCode();
-      var codeVal = document.getElementById("zmaGeneratedCodeValue");
-      if (codeVal) codeVal.textContent = pendingCode;
-      return;
-    }
-
-    if (
-      e.target.closest("#zmaCloseChatDlg1") ||
-      e.target.closest("#zmaCloseChatDlg2") ||
-      e.target.id === "zmaChatDialogOverlay"
-    ) {
-      e.preventDefault();
-      closeChatDialog();
-      return;
-    }
-
-    if (e.target.closest("#zmaConfirmCreateRoomBtn")) {
-      e.preventDefault();
-      var isAr1 = getEffectiveLang() === "ar";
-      var nameInp = document.getElementById("zmaRoomNameInput");
-      var err1 = document.getElementById("zmaCreateError");
-      var roomName = nameInp ? nameInp.value.trim() : "";
-      if (!roomName) {
-        if (err1) err1.textContent = isAr1 ? "يرجى تحديد اسم للغرفة." : "Please enter a room name.";
-        return;
+      var m3 = document.getElementById("zmaLogoutConfirmModal");
+      if (m3) {
+        m3.classList.remove("is-open");
+        m3.style.display = "none";
       }
-      if (!/^\d{14}$/.test(pendingCode)) pendingCode = generate14DigitCode();
-      var rooms = loadAccountRooms();
-      rooms.unshift({
-        name: roomName,
-        code: pendingCode,
-        color: createColorId,
-        membersCount: 1,
-        role: "owner",
-        createdAt: Date.now()
-      });
-      saveAccountRooms(rooms);
-      closeChatDialog();
-      return;
-    }
-
-    if (e.target.closest("#zmaConfirmJoinRoomBtn")) {
-      e.preventDefault();
-      var isAr2 = getEffectiveLang() === "ar";
-      var joinInp = document.getElementById("zmaJoinCodeInput");
-      var err2 = document.getElementById("zmaJoinError");
-      var rawCode = joinInp ? joinInp.value.replace(/\D/g, "").trim() : "";
-      if (rawCode.length !== 14) {
-        if (err2) err2.textContent = isAr2 ? "يجب كتابة رمز من 14 رقماً." : "Code must be 14 digits.";
-        return;
+      var pv3 = document.getElementById("zmaProfileView");
+      if (pv3) {
+        pv3.classList.remove("is-open");
+        pv3.style.display = "none";
       }
-      var list = loadAccountRooms();
-      var existingIdx = list.findIndex(function (r) { return r.code === rawCode; });
-      if (existingIdx >= 0) {
-        list[existingIdx].membersCount = (Number(list[existingIdx].membersCount) || 1) + 1;
-      } else {
-        var defName = (isAr2 ? "غرفة #" : "Room #") + rawCode.slice(-4);
-        list.unshift({
-          name: defName,
-          code: rawCode,
-          color: "blue",
-          membersCount: 1,
-          role: "member",
-          joinedAt: Date.now()
-        });
-      }
-      saveAccountRooms(list);
-      closeChatDialog();
+      setCurrentUser(null);
+      openAuthOverlay("login");
       return;
     }
+  }, true);
 
-    if (e.target.closest("#zmaCancelEditRoomBtn") || e.target.closest("#zmaCancelDeleteRoomBtn")) {
-      e.preventDefault();
-      closeChatDialog();
-      return;
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "zmaV01FriendSearchInput") {
+      performFriendSearch();
     }
-
-    if (e.target.closest("#zmaConfirmEditRoomBtn")) {
-      e.preventDefault();
-      var isAr3 = getEffectiveLang() === "ar";
-      var eInp = document.getElementById("zmaEditRoomNameInput");
-      var eErr = document.getElementById("zmaEditRoomError");
-      var newName = eInp ? eInp.value.trim() : "";
-      if (!newName) {
-        if (eErr) eErr.textContent = isAr3 ? "يرجى إدخال اسم للغرفة." : "Please enter a room name.";
-        return;
-      }
-      var updated = loadAccountRooms().map(function (r) {
-        if (r.code === editingRoomCode) {
-          return Object.assign({}, r, {
-            name: newName,
-            color: editColorId
-          });
-        }
-        return r;
-      });
-      saveAccountRooms(updated);
-      editingRoomCode = "";
-      closeChatDialog();
-      return;
-    }
-
-    if (e.target.closest("#zmaConfirmDeleteRoomBtn")) {
-      e.preventDefault();
-      var remaining = loadAccountRooms().filter(function (r) {
-        return r.code !== deletingRoomCode;
-      });
-      saveAccountRooms(remaining);
-      deletingRoomCode = "";
-      closeChatDialog();
-      return;
-    }
-
-    if (ddMenu && !ddMenu.contains(e.target) && !e.target.closest("#zmaPvLangToggle")) {
-      ddMenu.classList.remove("is-open");
-      if (ddToggle) ddToggle.setAttribute("aria-expanded", "false");
-    }
-
-    setTimeout(function () {
-      if (selectedAppLang) {
-        translateVisibleTexts(selectedAppLang);
-      }
-      syncProfileData();
-      syncDockAndWipScreens();
-      removeWelcomeLanguageToggleCompletely();
-      removeTopDividerLines();
-      ensureAndUpdateDockCurve();
-    }, 65);
   }, true);
 
   window.addEventListener("resize", ensureAndUpdateDockCurve);
 
   function init() {
-    closeChatDialog();
-    var origLogout = document.getElementById("zmaLogoutBtn");
-    var pvLogoutBtn = document.getElementById("zmaPvLogoutActionBtn");
-    if (origLogout && pvLogoutBtn && origLogout !== pvLogoutBtn) {
-      origLogout.style.display = "none";
+    var form = document.getElementById("zmaV01AuthForm");
+    if (form) {
+      form.addEventListener("submit", handleAuthSubmit);
     }
-    if (selectedAppLang) {
-      applyWholeAppLanguage(selectedAppLang);
+
+    setLang(getLang());
+    var cur = getCurrentUser();
+    if (!cur) {
+      openAuthOverlay("login");
     } else {
-      syncProfileData();
-      syncDockAndWipScreens();
+      closeAuthOverlay();
+      syncAllTexts();
     }
-    removeWelcomeLanguageToggleCompletely();
-    removeTopDividerLines();
-    ensureAndUpdateDockCurve();
-    setTimeout(function () {
-      if (selectedAppLang) translateVisibleTexts(selectedAppLang);
-      syncDockAndWipScreens();
-      ensureAndUpdateDockCurve();
-      removeWelcomeLanguageToggleCompletely();
-    }, 150);
   }
 
   if (document.readyState === "loading") {

@@ -1,0 +1,397 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 24px 36px;
+}
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.loader-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-img {
+  width: 120px;
+  max-width: 34vw;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: pulseGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.12));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.72));
+  }
+  100% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.12));
+  }
+}
+
+.install-app-btn {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 50;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+  transition: border-color 0.25s ease, filter 0.25s ease;
+}
+
+.install-app-btn[hidden] {
+  display: none;
+}
+
+.install-app-btn:active {
+  border-color: #ffffff;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.55));
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 680px;
+  transform: translateY(-14px);
+}
+
+.main-logo {
+  align-self: center;
+  margin-bottom: 18px;
+  width: 240px;
+  max-width: 70vw;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.28));
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.main-logo.touch-lit {
+  transform: translateY(-2px) scale(1.02);
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
+}
+
+.message-stage {
+  display: none;
+  position: relative;
+  width: 100%;
+  height: 44vh;
+  max-height: 44vh;
+  min-width: 260px;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.35s ease;
+}
+
+.message-stage.is-active {
+  display: flex;
+}
+
+.signin-stage {
+  margin-top: 28px;
+}
+
+.signin-stage.is-active {
+  flex-direction: column;
+  gap: 18px;
+  height: auto;
+  max-height: none;
+}
+
+.welcome-card {
+  position: relative;
+  width: min(92%, 440px);
+  min-height: 230px;
+  padding: 24px 22px;
+  background: #000000;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14), inset 0 0 14px rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: textFloatGlow 3.2s ease-in-out infinite;
+}
+
+.welcome-text {
+  display: none;
+  width: 100%;
+  color: #ffffff;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-size: clamp(14.5px, 3.8vw, 18px);
+  line-height: 1.75;
+  text-align: start;
+  user-select: none;
+  animation: textFadeIn 0.35s ease;
+}
+
+.welcome-text.is-active {
+  display: block;
+}
+
+.welcome-text p {
+  margin-bottom: 10px;
+}
+
+.welcome-text p:last-child {
+  margin-bottom: 0;
+}
+
+.welcome-lead {
+  font-weight: 700;
+  font-size: 1.08em;
+  letter-spacing: 0.2px;
+}
+
+.message-img {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.16));
+  transition: opacity 0.36s ease, filter 0.35s ease;
+  pointer-events: none;
+}
+
+.message-img:not(.is-active) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.message-img.is-active {
+  opacity: 1;
+}
+
+.message-stage.touch-lit .message-img.is-active {
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.52));
+}
+
+.download-android-btn {
+  position: relative;
+  width: 210px;
+  height: 58px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  user-select: none;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+  transition: transform 0.2s ease, filter 0.25s ease;
+}
+
+.download-android-btn:active,
+.download-android-btn.touch-lit {
+  transform: scale(0.97);
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.55));
+}
+
+.dl-img {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.dl-img.is-active {
+  opacity: 1;
+}
+
+.controls-row {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lang-btn {
+  position: relative;
+  width: 172px;
+  height: 72px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  outline: none;
+  user-select: none;
+}
+
+.lang-img {
+  position: absolute;
+  left: 0;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.18));
+  transition: opacity 0.32s ease, filter 0.3s ease;
+  pointer-events: none;
+}
+
+.lang-img.is-active {
+  opacity: 1;
+}
+
+.lang-btn.touch-lit .lang-img.is-active {
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.56));
+}
+
+.continue-btn {
+  position: relative;
+  width: 220px;
+  height: 88px;
+  transform: translateY(-10px);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  outline: none;
+  user-select: none;
+  transition: opacity 0.3s ease, transform 0.25s ease;
+}
+
+.continue-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.continue-img {
+  position: absolute;
+  right: 0;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.18));
+  transition: opacity 0.28s ease, filter 0.32s ease;
+  pointer-events: none;
+}
+
+.continue-img.is-active {
+  opacity: 1;
+}
+
+.continue-btn.touch-lit .continue-img.is-active {
+  filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.62));
+}
+
+@keyframes textFloatGlow {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.12), inset 0 0 12px rgba(255, 255, 255, 0.04);
+  }
+  50% {
+    transform: translateY(-3px);
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.26), inset 0 0 18px rgba(255, 255, 255, 0.08);
+  }
+}
+
+@keyframes textFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .main-logo:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.48));
+  }
+
+  .message-stage:hover .message-img.is-active {
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.52));
+  }
+
+  .lang-btn:hover .lang-img.is-active {
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.56));
+  }
+
+  .continue-btn:hover .continue-img.is-active {
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.62));
+  }
+}
