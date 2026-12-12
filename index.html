@@ -176,6 +176,20 @@
   }
 </style>
 
+
+<style id="zma-hide-onboarding-lang">
+  .zf-lang-hero-btn,
+  #zfHeroLangBtn,
+  .zf-lang-step .zf-lang-btn,
+  .zf-onboarding .zf-lang-btn,
+  [class*="onboarding"] [id*="Lang"],
+  [class*="welcome"] [id*="Lang"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
@@ -2141,35 +2155,31 @@
 
 <script id="zma-profile-controller">
 (function zmaProfileControllerInit() {
-  const pv = document.getElementById("zmaProfileView");
-  const avatarTrigger = document.getElementById("zmaAvatar");
-  const backBtn = document.getElementById("zmaProfileBackBtn");
-  const ddToggle = document.getElementById("zmaPvLangToggle");
-  const ddMenu = document.getElementById("zmaPvLangMenu");
-  const ddCurrent = document.getElementById("zmaPvLangCurrent");
-  const logoutBtn = document.getElementById("zmaLogoutBtn");
-  const logoutSlot = document.getElementById("zmaPvLogoutSlot");
-  if (!pv) return;
-
-  if (logoutBtn && logoutSlot && !logoutSlot.contains(logoutBtn)) {
-    logoutSlot.appendChild(logoutBtn);
+  function getPv() {
+    return document.getElementById("zmaProfileView");
+  }
+  function getAvatar() {
+    return document.getElementById("zmaAvatar") || document.querySelector(".zma-avatar");
   }
 
   function syncProfileData() {
     const pvAvatar = document.getElementById("zmaPvAvatar");
     const pvName = document.getElementById("zmaPvName");
     const pvHandle = document.getElementById("zmaPvUsername");
+    const ddCurrent = document.getElementById("zmaPvLangCurrent");
+    const avatarTrigger = getAvatar();
 
     if (pvAvatar && avatarTrigger) {
       const img = avatarTrigger.querySelector("img");
-      if (img && img.src) {
+      if (img && (img.currentSrc || img.src)) {
         pvAvatar.innerHTML = "";
         const copy = document.createElement("img");
-        copy.src = img.src;
+        copy.src = img.currentSrc || img.src;
         copy.alt = img.alt || "Avatar";
         pvAvatar.appendChild(copy);
       } else {
-        pvAvatar.textContent = (avatarTrigger.textContent || "Z").trim().slice(0, 2).toUpperCase();
+        const txt = (avatarTrigger.textContent || "").trim();
+        pvAvatar.textContent = (txt || "Z").slice(0, 2).toUpperCase();
       }
     }
 
@@ -2188,65 +2198,110 @@
   }
 
   function openProfileView() {
+    const pv = getPv();
+    if (!pv) return;
     syncProfileData();
-    pv.classList.add("is-open");
-    pv.setAttribute("aria-hidden", "false");
+    pv.style.display = "flex";
+    requestAnimationFrame(function () {
+      pv.classList.add("is-open");
+      pv.setAttribute("aria-hidden", "false");
+    });
   }
 
   function closeProfileView() {
+    const pv = getPv();
+    const ddMenu = document.getElementById("zmaPvLangMenu");
+    const ddToggle = document.getElementById("zmaPvLangToggle");
     if (ddMenu && ddToggle) {
       ddMenu.classList.remove("is-open");
       ddToggle.setAttribute("aria-expanded", "false");
     }
+    if (!pv) return;
     pv.classList.remove("is-open");
     pv.setAttribute("aria-hidden", "true");
+    setTimeout(function () {
+      if (!pv.classList.contains("is-open")) {
+        pv.style.display = "none";
+      }
+    }, 320);
   }
 
-  if (avatarTrigger) {
-    avatarTrigger.addEventListener("click", function (e) {
+  function relocateLogout() {
+    const logoutBtn = document.getElementById("zmaLogoutBtn");
+    const logoutSlot = document.getElementById("zmaPvLogoutSlot");
+    if (logoutBtn && logoutSlot && !logoutSlot.contains(logoutBtn)) {
+      logoutSlot.appendChild(logoutBtn);
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const avatar = getAvatar();
+    if (avatar && (e.target === avatar || avatar.contains(e.target))) {
       e.preventDefault();
+      e.stopPropagation();
       openProfileView();
-    });
-  }
+      return;
+    }
 
-  if (backBtn) {
-    backBtn.addEventListener("click", function () {
+    const backBtn = e.target.closest("#zmaProfileBackBtn");
+    if (backBtn) {
+      e.preventDefault();
       closeProfileView();
-    });
-  }
+      return;
+    }
+
+    const ddToggle = e.target.closest("#zmaPvLangToggle");
+    const ddMenu = document.getElementById("zmaPvLangMenu");
+    if (ddToggle && ddMenu) {
+      e.preventDefault();
+      const next = !ddMenu.classList.contains("is-open");
+      ddMenu.classList.toggle("is-open", next);
+      ddToggle.setAttribute("aria-expanded", next ? "true" : "false");
+      return;
+    }
+
+    const langItem = e.target.closest("[data-zma-lang]");
+    if (langItem) {
+      e.preventDefault();
+      const lang = langItem.getAttribute("data-zma-lang");
+      const ddCurrent = document.getElementById("zmaPvLangCurrent");
+      const targetBtn =
+        document.getElementById("langBtn") ||
+        document.getElementById("zfLangBtn") ||
+        document.getElementById("zmaLangBtn");
+      const currentIsAr = document.documentElement.lang === "ar" || document.dir === "rtl";
+      if (targetBtn && ((lang === "ar" && !currentIsAr) || (lang === "en" && currentIsAr))) {
+        targetBtn.click();
+      } else {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      }
+      if (ddCurrent) ddCurrent.textContent = lang === "ar" ? "العربية" : "English";
+      if (ddMenu && ddToggle) {
+        ddMenu.classList.remove("is-open");
+        ddToggle.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+
+    if (ddMenu && !ddMenu.contains(e.target)) {
+      const t = document.getElementById("zmaPvLangToggle");
+      ddMenu.classList.remove("is-open");
+      if (t) t.setAttribute("aria-expanded", "false");
+    }
+  }, true);
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && pv.classList.contains("is-open")) {
+    const pv = getPv();
+    if (e.key === "Escape" && pv && pv.classList.contains("is-open")) {
       closeProfileView();
     }
   });
 
-  if (ddToggle && ddMenu) {
-    ddToggle.addEventListener("click", function () {
-      const next = !ddMenu.classList.contains("is-open");
-      ddMenu.classList.toggle("is-open", next);
-      ddToggle.setAttribute("aria-expanded", next ? "true" : "false");
-    });
-
-    ddMenu.querySelectorAll("[data-zma-lang]").forEach(function (item) {
-      item.addEventListener("click", function () {
-        const lang = item.getAttribute("data-zma-lang");
-        const targetBtn =
-          document.getElementById("langBtn") ||
-          document.getElementById("zfLangBtn") ||
-          document.getElementById("zmaLangBtn");
-        const currentIsAr = document.documentElement.lang === "ar" || document.dir === "rtl";
-        if (targetBtn && ((lang === "ar" && !currentIsAr) || (lang === "en" && currentIsAr))) {
-          targetBtn.click();
-        } else {
-          document.documentElement.lang = lang;
-          document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-        }
-        if (ddCurrent) ddCurrent.textContent = lang === "ar" ? "العربية" : "English";
-        ddMenu.classList.remove("is-open");
-        ddToggle.setAttribute("aria-expanded", "false");
-      });
-    });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", relocateLogout);
+  } else {
+    relocateLogout();
   }
 })();
 </script>
