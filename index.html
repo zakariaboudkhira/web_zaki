@@ -38,6 +38,8 @@
 
 
 
+
+
 <style id="zma-final-style">
   #introCard, #msgIntroEn, #msgIntroAr, .welcome-text {
     opacity: 1 !important;
@@ -50,7 +52,6 @@
     100% { opacity: 1; transform: translateX(0) scale(1); }
   }
 
-  /* إخفاء زر تغيير اللغة في جميع رسائل واجهة الترحيب */
   .zma-welcome-lang-gone {
     display: none !important;
     visibility: hidden !important;
@@ -61,7 +62,6 @@
     pointer-events: none !important;
   }
 
-  /* حذف الخط العلوي أسفل الشعار وصورة البروفايل */
   .zma-no-top-line,
   header.zma-header,
   .zma-topbar {
@@ -74,7 +74,6 @@
     display: none !important;
   }
 
-  /* الخط السفلي المنخفض القريب من الخانات مع انحناء للأعلى حول الخانة الكبيرة النشطة */
   .zma-dock {
     position: relative !important;
     border-top: 0 !important;
@@ -165,7 +164,6 @@
     transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     overflow-y: auto;
     padding: 22px 18px 98px;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   #zmaProfileView.is-open {
     display: flex;
@@ -262,7 +260,6 @@
     letter-spacing: 0.3px;
     color: #ffffff;
     text-shadow: 0 0 18px rgba(255, 255, 255, 0.38), 0 0 36px rgba(255, 255, 255, 0.14);
-    animation: zmaFadeGlowIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     word-break: break-word;
   }
   .zma-pv-handle {
@@ -271,12 +268,7 @@
     letter-spacing: 0.3px;
     color: rgba(255, 255, 255, 0.82);
     text-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
-    animation: zmaFadeGlowIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
     word-break: break-word;
-  }
-  @keyframes zmaFadeGlowIn {
-    0% { opacity: 0; transform: translateY(8px); }
-    100% { opacity: 1; transform: translateY(0); }
   }
 
   .zma-pv-section {
@@ -380,6 +372,7 @@
     transform: scale(0.975);
   }
 
+  /* رسالة تأكيد الخروج: خط التطبيق، أنميشن ناعم، وألوان خافتة متناسقة */
   #zmaLogoutConfirmModal {
     position: fixed;
     inset: 0;
@@ -388,11 +381,10 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(0, 0, 0, 0.74);
-    backdrop-filter: blur(8px);
+    background: rgba(5, 7, 11, 0.68);
+    backdrop-filter: blur(6px);
     opacity: 0;
-    transition: opacity 0.24s ease;
-    direction: ltr;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #zmaLogoutConfirmModal.is-open {
     display: flex;
@@ -400,25 +392,30 @@
   }
   .zma-lc-box {
     width: 100%;
-    max-width: 360px;
+    max-width: 356px;
     padding: 22px 20px;
     border-radius: 20px;
-    border: 1px solid rgba(248, 113, 113, 0.32);
-    background: #090b10;
-    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(14, 17, 23, 0.95);
+    color: rgba(241, 245, 249, 0.92);
     text-align: center;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.82), 0 0 28px rgba(239, 68, 68, 0.18);
-    transform: scale(0.94);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    font: inherit;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   #zmaLogoutConfirmModal.is-open .zma-lc-box {
-    transform: scale(1);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
   .zma-lc-msg {
-    font-size: 1rem;
+    font: inherit;
+    font-size: 0.98rem;
     font-weight: 600;
+    line-height: 1.5;
     margin-bottom: 18px;
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.32);
+    color: rgba(241, 245, 249, 0.92);
   }
   .zma-lc-actions {
     display: flex;
@@ -428,20 +425,28 @@
   .zma-lc-btn {
     flex: 1;
     padding: 11px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: #07080b;
-    color: #ffffff;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(226, 232, 240, 0.88);
     font: inherit;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.18s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.18s ease;
   }
-  .zma-lc-btn.danger {
-    background: #dc2626;
-    color: #ffffff;
-    border-color: #f87171;
-    box-shadow: 0 0 18px rgba(220, 38, 38, 0.45);
+  .zma-lc-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .zma-lc-btn.muted-danger {
+    background: rgba(185, 28, 28, 0.22);
+    color: rgba(254, 202, 202, 0.95);
+    border-color: rgba(239, 68, 68, 0.32);
+  }
+  .zma-lc-btn.muted-danger:hover {
+    background: rgba(185, 28, 28, 0.34);
+    border-color: rgba(239, 68, 68, 0.48);
   }
   .zma-lc-btn:active {
     transform: scale(0.97);
@@ -2399,6 +2404,12 @@
 
 
 
+
+</div>
+
+
+
+
 <section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
   <div class="zma-pv-top">
     <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
@@ -2440,7 +2451,7 @@
     <div class="zma-lc-msg" id="zmaLogoutConfirmText">Are you sure you want to log out?</div>
     <div class="zma-lc-actions">
       <button type="button" class="zma-lc-btn" id="zmaLogoutCancelBtn">Cancel</button>
-      <button type="button" class="zma-lc-btn danger" id="zmaLogoutConfirmBtn">Log out</button>
+      <button type="button" class="zma-lc-btn muted-danger" id="zmaLogoutConfirmBtn">Log out</button>
     </div>
   </div>
 </div>
@@ -2450,6 +2461,43 @@
 (function () {
   var capturedUserName = "";
   var capturedUserHandle = "";
+  var audioCtx = null;
+
+  // صوت نقر ناعم ومريح للأزرار عبر Web Audio API
+  function playSoftButtonSound(kind) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      if (kind === "danger") {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.085);
+      } else if (kind === "toggle") {
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.055);
+      } else {
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(310, now + 0.05);
+      }
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.035, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } catch (e) {}
+  }
 
   function isShown(el) {
     if (!el) return false;
@@ -2540,7 +2588,6 @@
     return { name: finalName, handle: cleanHandle };
   }
 
-  // إخفاء زر تغيير اللغة في جميع رسائل واجهة الترحيب
   function removeWelcomeLanguageToggleCompletely() {
     var introCard = document.getElementById("introCard");
     var all = Array.from(document.querySelectorAll("body *"));
@@ -2819,7 +2866,49 @@
     }, 260);
   }
 
-  // تطبيق اللغة على كامل التطبيق
+  // ترجمة نصوص الواجهة الرئيسية الشائعة عند تبديل اللغة
+  var mainPhraseMap = {
+    arToEn: {
+      "الشات": "Chats",
+      "مساحة المحادثات جاهزة للبدء.": "Chat space is ready to start.",
+      "مساحة المحادثات جاهزة للبدء": "Chat space is ready to start.",
+      "مرحباً بك في ZAKI": "Welcome to ZAKI",
+      "متابعة": "Next",
+      "عودة": "Back",
+      "تم": "Done"
+    },
+    enToAr: {
+      "Chats": "الشات",
+      "Chat space is ready to start.": "مساحة المحادثات جاهزة للبدء.",
+      "Welcome to ZAKI": "مرحباً بك في ZAKI",
+      "Next": "متابعة",
+      "Back": "عودة",
+      "Done": "تم"
+    }
+  };
+
+  function translateMainShell(targetLang) {
+    var dict = targetLang === "ar" ? mainPhraseMap.enToAr : mainPhraseMap.arToEn;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parentEl = node.parentElement;
+      if (!parentEl || parentEl.closest("#zmaProfileView") || parentEl.closest("#zmaLogoutConfirmModal")) continue;
+      var raw = node.nodeValue;
+      if (!raw) continue;
+      var trimmed = raw.trim();
+      if (dict[trimmed]) {
+        node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+      }
+    }
+
+    var zmaBody = document.getElementById("zmaBody") || document.querySelector("main, .zma-main");
+    if (zmaBody) {
+      zmaBody.setAttribute("dir", targetLang === "ar" ? "rtl" : "ltr");
+      zmaBody.setAttribute("lang", targetLang);
+    }
+  }
+
   function applyWholeAppLanguage(lang) {
     var targetLang = lang === "ar" ? "ar" : "en";
     var currentIsAr = document.documentElement.lang === "ar" || document.dir === "rtl";
@@ -2836,14 +2925,12 @@
       localStorage.setItem("lang", targetLang);
     } catch (e) {}
 
-    // استدعاء دوال لغة شائعة في window إن وُجدت
-    ["setLang", "setLanguage", "applyLang", "applyLanguage", "switchLang", "switchLanguage", "updateLanguage"].forEach(function (fnName) {
+    ["setLang", "setLanguage", "applyLang", "applyLanguage", "switchLang", "switchLanguage", "updateLanguage", "renderLang", "renderLanguage"].forEach(function (fnName) {
       if (typeof window[fnName] === "function") {
         try { window[fnName](targetLang); } catch (err) {}
       }
     });
 
-    // الضغط على زر اللغة الأصلي في الصفحة إذا كان موجوداً واللغة لم تتطابق بعد
     var allBtns = Array.from(document.querySelectorAll("button, [role='button']"));
     var nativeLangBtn = allBtns.find(function (b) {
       if (b.closest("#zmaProfileView") || b.closest("#zmaLogoutConfirmModal")) return false;
@@ -2861,6 +2948,8 @@
       if (targetLang === "ar" && el.getAttribute("data-ar")) el.textContent = el.getAttribute("data-ar");
       if (targetLang === "en" && el.getAttribute("data-en")) el.textContent = el.getAttribute("data-en");
     });
+
+    translateMainShell(targetLang);
 
     try {
       window.dispatchEvent(new CustomEvent("zaki:languageChange", { detail: { lang: targetLang } }));
@@ -2892,10 +2981,9 @@
     modal.setAttribute("aria-hidden", "true");
     setTimeout(function () {
       if (!modal.classList.contains("is-open")) modal.style.display = "none";
-    }, 240);
+    }, 280);
   }
 
-  // تسجيل الخروج الفعلي ومسح الجلسة
   function performLogout() {
     closeLogoutConfirm();
     closeProfileView();
@@ -2955,6 +3043,18 @@
 
   document.addEventListener("click", function (e) {
     captureInputsSnapshot();
+
+    var clickedBtn = e.target.closest("button, [role='button'], .zma-dock-btn, #zmaAvatar");
+    if (clickedBtn) {
+      var idLow = (clickedBtn.id || "").toLowerCase();
+      if (/logout/.test(idLow)) {
+        playSoftButtonSound("danger");
+      } else if (/lang|toggle|dd/.test(idLow)) {
+        playSoftButtonSound("toggle");
+      } else {
+        playSoftButtonSound("click");
+      }
+    }
 
     var avatar = document.getElementById("zmaAvatar");
     if (avatar && (e.target === avatar || avatar.contains(e.target))) {
