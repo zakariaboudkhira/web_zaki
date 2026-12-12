@@ -50,6 +50,8 @@
 
 
 
+
+
 <style id="zma-final-style">
   #introCard, #msgIntroEn, #msgIntroAr, .welcome-text {
     opacity: 1 !important;
@@ -125,13 +127,15 @@
       box-shadow: 0 0 24px rgba(255, 255, 255, 0.26), 0 0 46px rgba(255, 255, 255, 0.12);
     }
   }
-  @keyframes zmaDarkLogoutPulse {
+  @keyframes zmaLogoutGentleBreath {
     0%, 100% {
-      box-shadow: 0 0 16px rgba(255, 255, 255, 0.12), 0 8px 22px rgba(0, 0, 0, 0.65);
-      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(0px);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.72);
+      border-color: rgba(255, 255, 255, 0.2);
     }
     50% {
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.22), 0 10px 28px rgba(0, 0, 0, 0.75);
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.24), 0 14px 30px rgba(0, 0, 0, 0.82);
       border-color: rgba(255, 255, 255, 0.38);
     }
   }
@@ -151,8 +155,18 @@
       border-color: rgba(255, 255, 255, 0.36);
     }
   }
+  @keyframes zmaWipCenterFloat {
+    0%, 100% {
+      transform: translateY(0px);
+      opacity: 0.94;
+    }
+    50% {
+      transform: translateY(-5px);
+      opacity: 1;
+    }
+  }
   @keyframes zmaModalSmoothIn {
-    0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+    0% { opacity: 0; transform: translateY(12px) scale(0.96); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
@@ -357,27 +371,29 @@
   .zma-pv-logout-wrap {
     width: 100%;
     max-width: 460px;
-    margin: 10px auto 0;
+    margin: 14px auto 0;
   }
-  /* زر تسجيل الخروج باللون الأسود */
+  /* زر تسجيل الخروج باللون الأسود مع خط وأنيميشن ناعم */
   #zmaPvLogoutActionBtn {
     width: 100%;
     padding: 15px 18px;
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: linear-gradient(155deg, rgba(16, 18, 24, 0.96), rgba(5, 6, 9, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(155deg, rgba(14, 17, 23, 0.96), rgba(4, 5, 8, 0.99));
     color: #f8fafc;
     font: inherit;
-    font-size: 0.98rem;
-    font-weight: 700;
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: 0.35px;
     cursor: pointer;
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
-    animation: zmaDarkLogoutPulse 3s ease-in-out infinite;
-    transition: transform 0.2s ease, background-color 0.22s ease, border-color 0.22s ease;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.32);
+    animation: zmaLogoutGentleBreath 3.4s ease-in-out infinite;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, border-color 0.24s ease, letter-spacing 0.24s ease;
   }
   #zmaPvLogoutActionBtn:hover {
-    background: linear-gradient(155deg, rgba(24, 27, 35, 0.98), rgba(8, 10, 14, 1));
+    background: linear-gradient(155deg, rgba(22, 26, 35, 0.98), rgba(7, 9, 13, 1));
     border-color: rgba(255, 255, 255, 0.42);
+    letter-spacing: 0.55px;
   }
   #zmaPvLogoutActionBtn:active { transform: scale(0.975); }
 
@@ -447,7 +463,6 @@
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.24);
   }
-  /* زر التأكيد في رسالة الخروج باللون الأسود */
   .zma-lc-btn.black-confirm {
     background: #06070a;
     color: #ffffff;
@@ -526,82 +541,94 @@
     box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
   }
 
-  /* واجهة تحت التطوير للمنزل والأصدقاء */
+  /* رسالة قيد التطوير في الوسط وبدون إطار مع الحفاظ على الأنميشن */
   #zmaWipShell {
     display: none;
-    width: 100%;
-    max-width: 420px;
-    margin: 24px auto 96px;
-    padding: 22px 18px;
-    border-radius: 22px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.08), rgba(10, 13, 19, 0.94) 75%);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 40;
+    width: 88%;
+    max-width: 380px;
+    padding: 14px 12px;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
     color: #f8fafc;
     text-align: center;
     font: inherit;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 255, 255, 0.07);
-    animation: zmaModalSmoothIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    pointer-events: none;
   }
-  #zmaWipShell.is-visible { display: block; }
+  #zmaWipShell.is-visible {
+    display: block;
+    animation: zmaWipCenterFloat 3.4s ease-in-out infinite;
+  }
   .zma-wip-icon-wrap {
-    width: 58px;
-    height: 58px;
+    width: 54px;
+    height: 54px;
     margin: 0 auto 12px;
-    border-radius: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.05);
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.04);
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: zmaIconPulseGlow 3.5s ease-in-out infinite;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.16);
   }
   .zma-wip-icon-wrap svg {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
     stroke: #ffffff;
     fill: none;
-    stroke-width: 1.8;
+    stroke-width: 1.85;
     stroke-linecap: round;
     stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
   }
   .zma-wip-title {
-    font-size: 1.04rem;
+    font-size: 1.06rem;
     font-weight: 700;
     margin-bottom: 6px;
     color: #ffffff;
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.3);
   }
   .zma-wip-msg {
     font-size: 0.9rem;
     line-height: 1.55;
-    color: rgba(203, 213, 225, 0.84);
+    color: rgba(226, 232, 240, 0.86);
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.16);
   }
 
   /* النوافذ المنبثقة للغرف والغرف المخزنة */
   #zmaChatDialogOverlay {
     position: fixed;
     inset: 0;
-    z-index: 1600;
+    z-index: 2000;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 18px;
-    background: rgba(4, 6, 10, 0.72);
+    background: rgba(4, 6, 10, 0.74);
     backdrop-filter: blur(6px);
   }
-  #zmaChatDialogOverlay.is-open { display: flex; }
+  #zmaChatDialogOverlay.is-open {
+    display: flex !important;
+  }
   .zma-chat-dialog-card {
     position: relative;
+    z-index: 2001;
     width: 100%;
     max-width: 390px;
     max-height: 82vh;
     overflow-y: auto;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(13, 16, 23, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #0d1017;
     color: #f8fafc;
     padding: 20px 18px;
     font: inherit;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 255, 255, 0.08);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 24px rgba(255, 255, 255, 0.09);
     animation: zmaModalSmoothIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .zma-chat-dialog-title {
@@ -720,9 +747,7 @@
     padding-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .zma-room-menu-popover.is-open {
-    display: flex;
-  }
+  .zma-room-menu-popover.is-open { display: flex; }
   .zma-room-menu-action {
     width: 100%;
     padding: 8px 10px;
@@ -736,9 +761,7 @@
     text-align: start;
     cursor: pointer;
   }
-  .zma-room-menu-action:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
+  .zma-room-menu-action:hover { background: rgba(255, 255, 255, 0.1); }
   .zma-chat-empty {
     font-size: 0.85rem;
     color: rgba(148, 163, 184, 0.88);
@@ -2816,6 +2839,67 @@
 
 
 
+
+</div>
+
+
+  <div class="zma-wip-title" id="zmaWipTitle">قيد التطوير</div>
+  <div class="zma-wip-msg" id="zmaWipMsg"></div>
+</div>
+
+    <div class="zma-chat-error" id="zmaCreateError"></div>
+    <div class="zma-chat-dialog-actions">
+      <button type="button" class="zma-chat-dlg-btn" id="zmaCloseChatDlg1">إلغاء</button>
+      <button type="button" class="zma-chat-dlg-btn primary" id="zmaConfirmCreateRoomBtn">فتح وحفظ</button>
+    </div>
+  </div>
+
+  <div class="zma-chat-dialog-card" id="zmaJoinRoomCard" style="display:none;">
+    <div class="zma-chat-dialog-title" id="zmaJoinDlgTitle">انضمام إلى غرفة شات</div>
+    <div class="zma-chat-field">
+      <label class="zma-chat-label" for="zmaJoinCodeInput" id="zmaJoinCodeLabel">اكتب الكود (14 رقماً)</label>
+      <input type="text" inputmode="numeric" maxlength="14" class="zma-chat-input" id="zmaJoinCodeInput" placeholder="12345678901234" />
+    </div>
+    <div class="zma-chat-error" id="zmaJoinError"></div>
+    <div class="zma-chat-dialog-actions">
+      <button type="button" class="zma-chat-dlg-btn" id="zmaCloseChatDlg2">إلغاء</button>
+      <button type="button" class="zma-chat-dlg-btn primary" id="zmaConfirmJoinRoomBtn">انضمام</button>
+    </div>
+  </div>
+
+  <div class="zma-chat-dialog-card" id="zmaSavedRoomsCard" style="display:none;">
+    <div class="zma-chat-dialog-title" id="zmaSavedRoomsDlgTitle">الغرف المخزنة في الحساب</div>
+    <div class="zma-chat-room-list" id="zmaSavedRoomsList"></div>
+    <div class="zma-chat-dialog-actions">
+      <button type="button" class="zma-chat-dlg-btn primary" id="zmaCloseChatDlg3">إغلاق</button>
+    </div>
+  </div>
+
+  <div class="zma-chat-dialog-card" id="zmaRenameRoomCard" style="display:none;">
+    <div class="zma-chat-dialog-title" id="zmaRenameDlgTitle">تعديل اسم الغرفة</div>
+    <div class="zma-chat-field">
+      <label class="zma-chat-label" for="zmaRenameRoomInput" id="zmaRenameRoomLabel">الاسم الجديد</label>
+      <input type="text" class="zma-chat-input" id="zmaRenameRoomInput" maxlength="40" />
+    </div>
+    <div class="zma-chat-error" id="zmaRenameError"></div>
+    <div class="zma-chat-dialog-actions">
+      <button type="button" class="zma-chat-dlg-btn" id="zmaCancelRenameBtn">إلغاء</button>
+      <button type="button" class="zma-chat-dlg-btn primary" id="zmaConfirmRenameBtn">حفظ</button>
+    </div>
+  </div>
+
+  <div class="zma-chat-dialog-card" id="zmaDeleteRoomConfirmCard" style="display:none;">
+    <div class="zma-chat-dialog-title" id="zmaDeleteRoomConfirmMsg">هل أنت متأكد أنك تريد حذف هذه الغرفة؟</div>
+    <div class="zma-chat-dialog-actions">
+      <button type="button" class="zma-chat-dlg-btn" id="zmaCancelDeleteRoomBtn">إلغاء</button>
+      <button type="button" class="zma-chat-dlg-btn primary" id="zmaConfirmDeleteRoomBtn">حذف</button>
+    </div>
+  </div>
+</div>
+
+
+
+
 <section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
   <div class="zma-pv-top">
     <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
@@ -2899,7 +2983,7 @@
 </div>
 
 <div id="zmaChatDialogOverlay" role="dialog" aria-modal="true" aria-hidden="true">
-  <div class="zma-chat-dialog-card" id="zmaCreateRoomCard" style="display:none;">
+  <div class="zma-chat-dialog-card" id="zmaCreateRoomCard">
     <div class="zma-chat-dialog-title" id="zmaCreateDlgTitle">فتح غرفة جديدة</div>
     <div class="zma-chat-field">
       <label class="zma-chat-label" for="zmaRoomNameInput" id="zmaRoomNameLabel">اسم الغرفة</label>
@@ -2919,7 +3003,7 @@
     </div>
   </div>
 
-  <div class="zma-chat-dialog-card" id="zmaJoinRoomCard" style="display:none;">
+  <div class="zma-chat-dialog-card" id="zmaJoinRoomCard">
     <div class="zma-chat-dialog-title" id="zmaJoinDlgTitle">انضمام إلى غرفة شات</div>
     <div class="zma-chat-field">
       <label class="zma-chat-label" for="zmaJoinCodeInput" id="zmaJoinCodeLabel">اكتب الكود (14 رقماً)</label>
@@ -2932,7 +3016,7 @@
     </div>
   </div>
 
-  <div class="zma-chat-dialog-card" id="zmaSavedRoomsCard" style="display:none;">
+  <div class="zma-chat-dialog-card" id="zmaSavedRoomsCard">
     <div class="zma-chat-dialog-title" id="zmaSavedRoomsDlgTitle">الغرف المخزنة في الحساب</div>
     <div class="zma-chat-room-list" id="zmaSavedRoomsList"></div>
     <div class="zma-chat-dialog-actions">
@@ -2940,7 +3024,7 @@
     </div>
   </div>
 
-  <div class="zma-chat-dialog-card" id="zmaRenameRoomCard" style="display:none;">
+  <div class="zma-chat-dialog-card" id="zmaRenameRoomCard">
     <div class="zma-chat-dialog-title" id="zmaRenameDlgTitle">تعديل اسم الغرفة</div>
     <div class="zma-chat-field">
       <label class="zma-chat-label" for="zmaRenameRoomInput" id="zmaRenameRoomLabel">الاسم الجديد</label>
@@ -2953,7 +3037,7 @@
     </div>
   </div>
 
-  <div class="zma-chat-dialog-card" id="zmaDeleteRoomConfirmCard" style="display:none;">
+  <div class="zma-chat-dialog-card" id="zmaDeleteRoomConfirmCard">
     <div class="zma-chat-dialog-title" id="zmaDeleteRoomConfirmMsg">هل أنت متأكد أنك تريد حذف هذه الغرفة؟</div>
     <div class="zma-chat-dialog-actions">
       <button type="button" class="zma-chat-dlg-btn" id="zmaCancelDeleteRoomBtn">إلغاء</button>
@@ -2971,6 +3055,7 @@
   var pendingCode = "";
   var editingRoomCode = "";
   var deletingRoomCode = "";
+  var activeTabOverride = -1;
   var audioCtx = null;
 
   try {
@@ -3178,7 +3263,7 @@
     svg.setAttribute("viewBox", "0 0 " + Math.round(dockRect.width) + " 22");
 
     var btns = Array.from(dock.querySelectorAll(".zma-dock-btn, button"));
-    var activeBtn = btns.find(function (b) {
+    var activeBtn = (activeTabOverride >= 0 && btns[activeTabOverride]) || btns.find(function (b) {
       return b.classList.contains("is-active") || b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
     }) || btns[0];
 
@@ -3566,14 +3651,25 @@
   function hideAllChatCards() {
     ["zmaCreateRoomCard", "zmaJoinRoomCard", "zmaSavedRoomsCard", "zmaRenameRoomCard", "zmaDeleteRoomConfirmCard"].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) el.style.display = "none";
+      if (el) el.style.setProperty("display", "none", "important");
     });
+  }
+
+  function showSingleChatCard(cardId) {
+    hideAllChatCards();
+    var card = document.getElementById(cardId);
+    if (card) card.style.setProperty("display", "block", "important");
+    var overlay = document.getElementById("zmaChatDialogOverlay");
+    if (overlay) {
+      overlay.style.setProperty("display", "flex", "important");
+      overlay.classList.add("is-open");
+      overlay.setAttribute("aria-hidden", "false");
+    }
   }
 
   function openChatDialog(mode) {
     var overlay = document.getElementById("zmaChatDialogOverlay");
     if (!overlay) return;
-    hideAllChatCards();
 
     var isAr = getEffectiveLang() === "ar";
     if (mode === "create") {
@@ -3601,8 +3697,7 @@
         nameInp.placeholder = isAr ? "اسم الغرفة" : "Room name";
         setTimeout(function () { nameInp.focus(); }, 40);
       }
-      var cCard = document.getElementById("zmaCreateRoomCard");
-      if (cCard) cCard.style.display = "block";
+      showSingleChatCard("zmaCreateRoomCard");
     } else if (mode === "join") {
       var t2 = document.getElementById("zmaJoinDlgTitle");
       var l2 = document.getElementById("zmaJoinCodeLabel");
@@ -3620,24 +3715,15 @@
         joinInp.value = "";
         setTimeout(function () { joinInp.focus(); }, 40);
       }
-      var jCard = document.getElementById("zmaJoinRoomCard");
-      if (jCard) jCard.style.display = "block";
+      showSingleChatCard("zmaJoinRoomCard");
     } else if (mode === "saved") {
       renderSavedRoomsModalList();
-      var sCard = document.getElementById("zmaSavedRoomsCard");
-      if (sCard) sCard.style.display = "block";
+      showSingleChatCard("zmaSavedRoomsCard");
     }
-
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden", "false");
   }
 
   function openRenameRoomDialog(code, currentName) {
-    var overlay = document.getElementById("zmaChatDialogOverlay");
-    if (!overlay) return;
-    hideAllChatCards();
     editingRoomCode = code;
-
     var isAr = getEffectiveLang() === "ar";
     var rt = document.getElementById("zmaRenameDlgTitle");
     var rl = document.getElementById("zmaRenameRoomLabel");
@@ -3655,19 +3741,11 @@
       rInp.value = currentName || "";
       setTimeout(function () { rInp.focus(); }, 40);
     }
-
-    var card = document.getElementById("zmaRenameRoomCard");
-    if (card) card.style.display = "block";
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden", "false");
+    showSingleChatCard("zmaRenameRoomCard");
   }
 
   function openDeleteRoomConfirm(code) {
-    var overlay = document.getElementById("zmaChatDialogOverlay");
-    if (!overlay) return;
-    hideAllChatCards();
     deletingRoomCode = code;
-
     var isAr = getEffectiveLang() === "ar";
     var dm = document.getElementById("zmaDeleteRoomConfirmMsg");
     var dc = document.getElementById("zmaCancelDeleteRoomBtn");
@@ -3676,17 +3754,14 @@
     if (dm) dm.textContent = isAr ? "هل أنت متأكد أنك تريد حذف هذه الغرفة؟" : "Are you sure you want to delete this room?";
     if (dc) dc.textContent = isAr ? "إلغاء" : "Cancel";
     if (dok) dok.textContent = isAr ? "حذف" : "Delete";
-
-    var card = document.getElementById("zmaDeleteRoomConfirmCard");
-    if (card) card.style.display = "block";
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden", "false");
+    showSingleChatCard("zmaDeleteRoomConfirmCard");
   }
 
   function closeChatDialog() {
     var overlay = document.getElementById("zmaChatDialogOverlay");
     if (!overlay) return;
     overlay.classList.remove("is-open");
+    overlay.style.setProperty("display", "none", "important");
     overlay.setAttribute("aria-hidden", "true");
     hideAllChatCards();
   }
@@ -3695,9 +3770,11 @@
     var dock = document.querySelector(".zma-dock");
     if (!dock) return -1;
     var btns = Array.from(dock.querySelectorAll(".zma-dock-btn, button"));
-    return btns.findIndex(function (b) {
+    var domIdx = btns.findIndex(function (b) {
       return b.classList.contains("is-active") || b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
     });
+    if (activeTabOverride >= 0 && btns[activeTabOverride]) return activeTabOverride;
+    return domIdx;
   }
 
   function syncDockAndWipScreens() {
@@ -3712,9 +3789,17 @@
 
     var isHome = (idx === 0);
     var isFriends = (idx === 3);
-    var isChat = (!isHome && !isFriends) && (
-      (idx === 1) || /(مساحة المحادثات جاهزة للبدء|Chat space is ready to start)/i.test(document.body.innerText || "")
-    );
+    var isChat = (!isHome && !isFriends) && (idx === 1);
+
+    // إخفاء أي نصوص قديمة خاصة بالمحادثات إذا كنا في المنزل أو الأصدقاء
+    Array.from(document.querySelectorAll("body *")).forEach(function (el) {
+      if (el.children.length === 0) {
+        var t = (el.textContent || "").trim();
+        if (t === "مساحة المحادثات جاهزة للبدء." || t === "مساحة المحادثات جاهزة للبدء" || t === "Chat space is ready to start.") {
+          el.style.display = isChat ? "" : "none";
+        }
+      }
+    });
 
     if (chatHub) {
       chatHub.classList.toggle("is-visible", Boolean(isChat));
@@ -3730,18 +3815,12 @@
           ? "واجهة المنزل لا تزال قيد التطوير ولم يكتمل بناؤها بعد."
           : "The Home screen is still under development and not completed yet.";
         wipShell.classList.add("is-visible");
-        if (dock && dock.parentElement && wipShell.nextElementSibling !== dock) {
-          dock.parentElement.insertBefore(wipShell, dock);
-        }
       } else if (isFriends) {
         wipTitle.textContent = isAr ? "الأصدقاء" : "Friends";
         wipMsg.textContent = isAr
           ? "واجهة الأصدقاء لا تزال قيد التطوير ولم يكتمل بناؤها بعد."
           : "The Friends screen is still under development and not completed yet.";
         wipShell.classList.add("is-visible");
-        if (dock && dock.parentElement && wipShell.nextElementSibling !== dock) {
-          dock.parentElement.insertBefore(wipShell, dock);
-        }
       } else {
         wipShell.classList.remove("is-visible");
       }
@@ -3755,6 +3834,13 @@
 
   document.addEventListener("click", function (e) {
     captureInputsSnapshot();
+
+    var dockBtn = e.target.closest(".zma-dock-btn, .zma-dock button");
+    if (dockBtn && dockBtn.parentElement) {
+      var siblings = Array.from(dockBtn.parentElement.querySelectorAll(".zma-dock-btn, button"));
+      var foundIdx = siblings.indexOf(dockBtn);
+      if (foundIdx >= 0) activeTabOverride = foundIdx;
+    }
 
     var avatar = document.getElementById("zmaAvatar");
     var isAvatarClick = Boolean(avatar && (e.target === avatar || avatar.contains(e.target)));
@@ -3961,6 +4047,7 @@
   window.addEventListener("resize", ensureAndUpdateDockCurve);
 
   function init() {
+    closeChatDialog();
     var origLogout = document.getElementById("zmaLogoutBtn");
     var pvLogoutBtn = document.getElementById("zmaPvLogoutActionBtn");
     if (origLogout && pvLogoutBtn && origLogout !== pvLogoutBtn) {
