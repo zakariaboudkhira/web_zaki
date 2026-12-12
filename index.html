@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="ar.png?v=41" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=42" />
+  <link rel="stylesheet" href="css/app.css?v=43" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -369,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=42").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=43").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -566,14 +566,45 @@
   }
 
   .zf-card {
+    position: relative;
     width: 100%;
     max-width: 450px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 26px;
-    padding: 24px 20px;
+    background:
+      radial-gradient(120% 90% at 50% -20%, rgba(255, 255, 255, 0.10), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 28px;
+    padding: 26px 20px;
     text-align: center;
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+                0 0 40px rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+    animation: zfCardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes zfCardIn {
+    0% { opacity: 0; transform: translateY(16px) scale(0.975); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  .zf-card::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -30%;
+    width: 70%;
+    height: 140%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: translateX(-40%) rotate(8deg);
+    animation: zfCardSheen 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes zfCardSheen {
+    0%, 100% { transform: translateX(-40%) rotate(8deg); opacity: 0.4; }
+    50% { transform: translateX(160%) rotate(8deg); opacity: 0.9; }
   }
 
   @keyframes zfSlideNext {
@@ -594,6 +625,8 @@
     font-size: 1.3rem;
     font-weight: 700;
     color: #ffffff;
+    text-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+    animation: zfFieldIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .zf-desc {
@@ -601,31 +634,40 @@
     font-size: 0.96rem;
     line-height: 1.75;
     color: #b8b8c4;
+    animation: zfFieldIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
   }
 
   .zf-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
     margin: 16px 0 14px;
+    padding: 5px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.035);
+    animation: zfFieldIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   }
 
   .zf-tab {
-    height: 44px;
+    height: 42px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: #0b0b10;
-    color: #ffffff;
-    font-size: 0.94rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.3s ease, transform 0.2s ease;
   }
+
+  .zf-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
 
   .zf-tab.is-active {
     background: #ffffff;
     color: #030304;
     border-color: #ffffff;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.4);
   }
 
   .zf-form {
@@ -634,39 +676,84 @@
     gap: 10px;
   }
 
+  @keyframes zfFieldIn {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .zf-form > * {
+    animation: zfFieldIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .zf-form > *:nth-child(1) { animation-delay: 0.14s; }
+  .zf-form > *:nth-child(2) { animation-delay: 0.19s; }
+  .zf-form > *:nth-child(3) { animation-delay: 0.24s; }
+  .zf-form > *:nth-child(4) { animation-delay: 0.29s; }
+  .zf-form > *:nth-child(5) { animation-delay: 0.34s; }
+
   .zf-input {
     width: 100%;
-    height: 46px;
-    padding: 0 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: #08080b;
+    height: 48px;
+    padding: 0 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(6, 7, 11, 0.75);
     color: #ffffff;
     font-size: 0.95rem;
     outline: none;
+    transition: border-color 0.22s ease, box-shadow 0.3s ease, background-color 0.22s ease;
   }
 
+  .zf-input::placeholder { color: rgba(203, 213, 225, 0.42); }
+
   .zf-input:focus {
-    border-color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(6, 7, 11, 0.92);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06), 0 0 26px rgba(255, 255, 255, 0.12);
   }
 
   .zf-primary-btn {
+    position: relative;
     width: 100%;
-    height: 48px;
-    margin-top: 4px;
-    border-radius: 14px;
+    height: 50px;
+    margin-top: 6px;
+    border-radius: 15px;
     border: 1px solid #ffffff;
     background: #ffffff;
     color: #030304;
     font-size: 0.98rem;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
-    transition: transform 0.15s ease;
+    overflow: hidden;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.3);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
   }
 
+  .zf-primary-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -70%;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    transform: skewX(-18deg);
+    animation: zfBtnShine 4.6s ease-in-out infinite;
+  }
+
+  @keyframes zfBtnShine {
+    0%, 55% { left: -70%; }
+    80%, 100% { left: 130%; }
+  }
+
+  .zf-primary-btn:hover { box-shadow: 0 0 34px rgba(255, 255, 255, 0.55); }
   .zf-primary-btn:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zf-card, .zf-card::before, .zf-title, .zf-desc, .zf-tabs,
+    .zf-form > *, .zf-primary-btn::after { animation: none !important; }
   }
 
   .zf-msg {
@@ -785,7 +872,12 @@
     align-items: center;
     justify-content: space-between;
     direction: ltr;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .zma-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
   .zma-small-logo {
@@ -887,28 +979,51 @@
 
   /* شريط سفلي ثابت الاتجاه حتى لا تنقلب الأيقونات عند تغيير اللغة */
   .zma-dock {
+    position: relative;
     width: 100%;
-    padding: 14px 24px 20px;
+    padding: 26px 24px 10px;
     display: flex;
     align-items: center;
     justify-content: space-around;
     direction: ltr;
-    background: rgba(5, 5, 8, 0.95);
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    background: linear-gradient(180deg, rgba(8, 9, 13, 0.92), rgba(4, 4, 7, 0.98));
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: visible;
+  }
+
+  /* قوس الإضاءة المتقعر الذي يرتفع تحت الخانة المختارة */
+  .zma-dock-notch {
+    position: absolute;
+    top: -9px;
+    left: 0;
+    width: 96px;
+    height: 46px;
+    pointer-events: none;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background:
+      radial-gradient(58px 44px at 50% 100%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 58%, transparent 74%);
+    box-shadow: 0 -8px 26px rgba(255, 255, 255, 0.10);
+    transform: translateX(0);
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    opacity: 0.9;
   }
 
   .zma-dock-btn {
+    position: relative;
+    z-index: 1;
     width: 56px;
     height: 56px;
     border-radius: 50%;
     border: 1px solid transparent;
     background: transparent;
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.5);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, box-shadow 0.28s ease, background-color 0.28s ease, border-color 0.28s ease;
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, box-shadow 0.4s ease, background-color 0.35s ease, border-color 0.35s ease;
   }
 
   .zma-dock-btn svg {
@@ -919,14 +1034,26 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .zma-dock-btn.is-active {
-    transform: scale(1.22);
+    transform: translateY(-13px) scale(1.08);
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 0 24px rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.55), 0 10px 22px rgba(0, 0, 0, 0.45);
+  }
+
+  .zma-dock-btn.is-active svg {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zma-dock-notch,
+    .zma-dock-btn,
+    .zma-dock-btn svg { transition: none; }
   }
 </style>
 
@@ -953,12 +1080,22 @@
 <section id="zakiMainAppShell" aria-label="ZAKI Main App">
   <header class="zma-header">
     <img src="logo.png" alt="ZAKI" class="zma-small-logo" id="zmaSmallLogo" />
-    <div class="zma-avatar" id="zmaAvatar">Z</div>
+    <div class="zma-head-actions">
+      <button type="button" class="zma-bell" id="zmaBellBtn" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="zma-bell-dot" id="zmaBellDot" hidden></span>
+      </button>
+      <div class="zma-avatar" id="zmaAvatar">Z</div>
+    </div>
   </header>
 
   <main class="zma-body" id="zmaBody"></main>
 
-  <nav class="zma-dock" aria-label="Navigation">
+  <nav class="zma-dock" aria-label="Navigation" id="zmaDock">
+    <span class="zma-dock-notch" id="zmaDockNotch" aria-hidden="true"></span>
     <button type="button" class="zma-dock-btn" data-tab="home" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg></button>
     <button type="button" class="zma-dock-btn is-active" data-tab="chat" aria-label="Chat">
       <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -1002,6 +1139,12 @@
     </div>
   </div>
 
+  <div class="zma-v01-pm-like-bar" id="zmaV01ProfileLikeBar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+    <span class="zma-v01-pm-like-count" id="zmaV01ProfileLikesCount">0</span>
+    <span class="zma-v01-pm-like-label" id="zmaV01ProfileLikesLabel">الإعجابات</span>
+  </div>
+
   <div class="zma-v01-pm-actions">
     <button type="button" id="zmaV01LangBtn" class="zma-v01-pm-btn">
       <span class="zma-v01-pm-btn-ic" aria-hidden="true">
@@ -1018,11 +1161,72 @@
     </button>
   </div>
 </section>
+
+<!-- ملف مستخدم آخر -->
+<section id="zmaUserModal" class="zma-sheet" aria-hidden="true">
+  <div class="zma-sheet-top">
+    <button type="button" class="zma-sheet-back" id="zmaUserBack" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="zma-sheet-title" id="zmaUserTitle">الملف الشخصي</div>
+  </div>
+
+  <div class="zma-v01-pm-card zma-user-card">
+    <div class="zma-v01-pm-av-wrap">
+      <div class="zma-v01-pm-av" id="zmaUserAv">Z</div>
+    </div>
+    <div class="zma-v01-pm-meta">
+      <div class="zma-v01-pm-nm" id="zmaUserName">User</div>
+      <div class="zma-v01-pm-un" id="zmaUserHandle">@user</div>
+      <div class="zma-v01-pm-id-wrap">
+        <span class="zma-v01-pm-id" id="zmaUserId" dir="ltr">ID 0010000000</span>
+        <button type="button" class="zma-v01-pm-copy" id="zmaUserCopyIdBtn" data-copy-icon aria-label="نسخ"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zma-user-like-wrap">
+    <button type="button" class="zma-like-btn" id="zmaUserLikeBtn" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      <span class="zma-like-count" id="zmaUserLikeCount">0</span>
+    </button>
+  </div>
+
+  <div class="zma-user-actions" id="zmaUserActions"></div>
+</section>
+
+<!-- الإشعارات -->
+<section id="zmaNotifModal" class="zma-sheet" aria-hidden="true">
+  <div class="zma-sheet-top">
+    <button type="button" class="zma-sheet-back" id="zmaNotifBack" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="zma-sheet-title" id="zmaNotifTitle">الإشعارات</div>
+  </div>
+  <div class="zma-notif-list" id="zmaNotifList"></div>
+</section>
+
+<!-- تأكيد تسجيل الخروج -->
+<div id="zmaLogoutConfirm" class="zma-confirm-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="zma-confirm-box">
+    <div class="zma-confirm-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+    </div>
+    <p class="zma-confirm-text" id="zmaLogoutText"></p>
+    <div class="zma-confirm-actions">
+      <button type="button" class="zma-confirm-yes" id="zmaLogoutYes"></button>
+      <button type="button" class="zma-confirm-no" id="zmaLogoutNo"></button>
+    </div>
+  </div>
+</div>
+
+<!-- توست -->
+<div id="zmaToast" class="zma-toast" role="status" aria-live="polite"></div>
 <!-- ZAKI_V01_END -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
-<script src="js/i18n.js?v=42"></script>
-<script src="js/db.js?v=41"></script>
-<script src="js/app.js?v=42"></script>
+<script src="js/i18n.js?v=43"></script>
+<script src="js/db.js?v=43"></script>
+<script src="js/app.js?v=43"></script>
 </body>
 </html>

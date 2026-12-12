@@ -182,9 +182,30 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  font-weight: 800;
+  border: 1px solid #ffffff;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #cfcfda 72%);
+  color: #08090d;
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.26);
+  animation: zmaRowAvGlow 4s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zma-row-av:hover {
+  transform: scale(1.07);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
+}
+
+@keyframes zmaRowAvGlow {
+  0%, 100% { box-shadow: 0 0 12px rgba(255, 255, 255, 0.2); }
+  50% { box-shadow: 0 0 22px rgba(255, 255, 255, 0.42); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-row-av { animation: none; }
 }
 
 .zma-row-info {
@@ -228,31 +249,24 @@
 
 @keyframes zmaSearchGlow {
   0%, 100% {
-    border-color: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 22px rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 20px rgba(255, 255, 255, 0.05);
   }
   50% {
-    border-color: rgba(255, 255, 255, 0.32);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 42px rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 40px rgba(255, 255, 255, 0.12);
   }
 }
 
+/* بدون إطار خارجي: شريط البحث وحده */
 .zma-search-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  animation: zmaSearchGlow 4.6s ease-in-out infinite;
-  transition: border-color 0.25s ease, box-shadow 0.3s ease;
-}
-
-.zma-search-card:focus-within {
-  animation: none;
-  border-color: rgba(255, 255, 255, 0.45);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 0 44px rgba(255, 255, 255, 0.18);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
 }
 
 .zma-search-bar {
@@ -264,23 +278,30 @@
 .zma-search-input {
   flex: 1;
   min-width: 0;
-  height: 46px;
-  padding: 0 16px;
-  border-radius: 14px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(8, 10, 15, 0.65);
+  background: rgba(8, 10, 15, 0.7);
   color: #ffffff;
   font: inherit;
   font-size: 0.92rem;
   outline: none;
   text-align: start;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.25s ease, box-shadow 0.3s ease, background-color 0.25s ease;
 }
 
-.zma-search-input::placeholder { color: rgba(203, 213, 225, 0.45); }
+.zma-search-input::placeholder { color: rgba(203, 213, 225, 0.42); }
+
 .zma-search-input:focus {
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(8, 10, 15, 0.9);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06), 0 0 34px rgba(255, 255, 255, 0.16);
+}
+
+/* توهّج ناعم أثناء الكتابة */
+.zma-search-input.is-typing {
+  animation: zmaSearchGlow 2.6s ease-in-out infinite;
 }
 
 .zma-search-btn {
@@ -466,6 +487,16 @@
   text-align: end;
 }
 
+.zma-bubble-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.zma-bubble-foot .zma-bubble-time { margin-top: 0; }
+
 .zma-composer {
   display: flex;
   align-items: center;
@@ -603,4 +634,698 @@
 
   .zf-logo-box { margin-bottom: 10px; }
   .zf-center { justify-content: flex-start; padding-top: 4px; }
+}
+
+/* ============================================================
+   ZAKI · v3: الجرس، الإشعارات، اللايكات، بروفايل الآخرين
+   ============================================================ */
+
+/* ---------- جرس الإشعارات ---------- */
+@keyframes zmaBellGlow {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+}
+
+@keyframes zmaBellRing {
+  0%, 100% { transform: rotate(0); }
+  12% { transform: rotate(-12deg); }
+  24% { transform: rotate(10deg); }
+  36% { transform: rotate(-8deg); }
+  48% { transform: rotate(6deg); }
+  62% { transform: rotate(-3deg); }
+  76% { transform: rotate(2deg); }
+}
+
+.zma-bell {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: zmaBellGlow 3.6s ease-in-out infinite;
+  transition: background-color 0.24s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zma-bell svg {
+  width: 21px;
+  height: 21px;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+  transition: transform 0.3s ease;
+}
+
+.zma-bell:hover { background-color: rgba(255, 255, 255, 0.10); }
+.zma-bell:active { transform: scale(0.92); }
+.zma-bell.is-ringing { animation: zmaBellRing 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+.zma-bell-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff, 0 0 18px rgba(255, 255, 255, 0.75);
+  animation: zmaSoftPulse 1.8s ease-in-out infinite;
+}
+
+.zma-bell-dot[hidden] { display: none; }
+
+/* ---------- الشيتات (بروفايل آخر / إشعارات) ---------- */
+.zma-sheet {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1650;
+  flex-direction: column;
+  padding: 20px 18px calc(40px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(900px 500px at 20% -10%, rgba(255, 255, 255, 0.09), transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, rgba(124, 58, 237, 0.10), transparent 55%),
+    #07080b;
+  color: #f8fafc;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  direction: ltr;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.zma-sheet::-webkit-scrollbar { width: 8px; height: 0; }
+.zma-sheet::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.zma-sheet.is-open {
+  display: flex;
+  animation: zmaSoftIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.zma-sheet-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 22px;
+  direction: ltr;
+}
+
+.zma-sheet-back {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.zma-sheet-back svg { width: 20px; height: 20px; }
+
+.zma-sheet-back:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.18);
+}
+
+.zma-sheet-back:active { transform: scale(0.94); }
+
+.zma-sheet-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+}
+
+/* ---------- قسم الإعجابات في بروفايلي ---------- */
+.zma-v01-pm-like-bar {
+  max-width: 440px;
+  width: 100%;
+  margin: -6px auto 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  direction: ltr;
+}
+
+.zma-v01-pm-like-bar svg {
+  width: 19px;
+  height: 19px;
+  color: #ffffff;
+  fill: rgba(255, 255, 255, 0.18);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
+}
+
+.zma-v01-pm-like-count {
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.zma-v01-pm-like-label {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: rgba(203, 213, 225, 0.66);
+}
+
+/* ---------- زر اللايك ---------- */
+@keyframes zmaLikePop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.42) rotate(-8deg); }
+  68% { transform: scale(0.92) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes zmaLikeBurst {
+  0% { opacity: 0.85; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+
+.zma-user-like-wrap {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: center;
+  direction: ltr;
+}
+
+.zma-like-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+              box-shadow 0.35s ease, transform 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zma-like-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zma-like-btn:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.14);
+}
+
+.zma-like-btn:active { transform: scale(0.95); }
+
+.zma-like-btn.is-liked {
+  background: #ffffff;
+  color: #08090d;
+  border-color: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.5);
+}
+
+.zma-like-btn.is-liked svg { fill: currentColor; }
+
+.zma-like-btn.is-pop svg { animation: zmaLikePop 0.55s cubic-bezier(0.22, 1.3, 0.36, 1); }
+
+.zma-like-btn.is-pop::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  animation: zmaLikeBurst 0.6s ease-out both;
+  pointer-events: none;
+}
+
+.zma-like-count {
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  min-width: 1ch;
+  text-align: center;
+}
+
+.zma-like-btn.is-liked .zma-like-count { color: #08090d; }
+
+/* ---------- إجراءات بروفايل المستخدم ---------- */
+.zma-user-actions {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  direction: ltr;
+}
+
+.zma-user-empty {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  color: rgba(203, 213, 225, 0.7);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+/* ---------- الإشعارات ---------- */
+.zma-notif-list {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zma-notif-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  animation: zmaSoftIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.zma-notif-av {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #c9c9d6 72%);
+  color: #08090d;
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.28s ease;
+}
+
+.zma-notif-av:hover { transform: scale(1.06); box-shadow: 0 0 24px rgba(255, 255, 255, 0.5); }
+
+.zma-notif-body { flex: 1; min-width: 0; text-align: start; }
+
+.zma-notif-line {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #e7e9ef;
+  unicode-bidi: plaintext;
+}
+
+.zma-notif-name { font-weight: 700; color: #ffffff; }
+.zma-notif-muted { color: rgba(203, 213, 225, 0.66); }
+
+.zma-notif-time {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: rgba(148, 163, 184, 0.7);
+}
+
+.zma-notif-preview {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: rgba(226, 232, 240, 0.82);
+  unicode-bidi: plaintext;
+}
+
+.zma-notif-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.zma-notif-action {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.zma-notif-action.is-accept {
+  background: #ffffff;
+  color: #08090d;
+  border-color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
+}
+
+.zma-notif-action:hover { box-shadow: 0 0 22px rgba(255, 255, 255, 0.28); }
+.zma-notif-action:active { transform: scale(0.95); }
+.zma-notif-action:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
+
+/* ---------- زر + في نتائج البحث ---------- */
+.zma-add-btn {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: #ffffff;
+  color: #08090d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.22);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background-color 0.25s ease;
+}
+
+.zma-add-btn svg { width: 17px; height: 17px; }
+.zma-add-btn:hover { box-shadow: 0 0 26px rgba(255, 255, 255, 0.55); }
+.zma-add-btn:active { transform: scale(0.88); }
+.zma-add-btn:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
+
+.zma-add-btn.is-done {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+}
+
+.zma-add-btn.is-done svg { animation: zmaLikePop 0.5s cubic-bezier(0.22, 1.3, 0.36, 1); }
+
+.zma-chip.is-pending {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.8);
+}
+
+/* ---------- إعجابات الرسائل ---------- */
+.zma-bubble-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 232, 240, 0.75);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.3s ease, transform 0.16s ease;
+}
+
+.zma-bubble-like svg { width: 12px; height: 12px; }
+
+.zma-bubble-like:hover { background: rgba(255, 255, 255, 0.1); }
+.zma-bubble-like:active { transform: scale(0.95); }
+
+.zma-bubble-like.is-liked {
+  background: #ffffff;
+  color: #08090d;
+  border-color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.42);
+}
+
+.zma-bubble-like.is-liked svg { fill: currentColor; }
+.zma-bubble-like.is-pop svg { animation: zmaLikePop 0.5s cubic-bezier(0.22, 1.3, 0.36, 1); }
+
+/* ---------- السحاب المضيء في الرئيسية ---------- */
+.zma-home-only {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  padding: 24px 14px;
+  isolation: isolate;
+}
+
+.zma-home-only::before,
+.zma-home-only::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 210px;
+  height: 160px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 42%, transparent 72%);
+  filter: blur(34px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: zmaCloudDrift 17s ease-in-out infinite alternate;
+}
+
+.zma-home-only::before { top: 6%; left: -4%; }
+
+.zma-home-only::after {
+  bottom: 4%;
+  right: -6%;
+  width: 250px;
+  height: 180px;
+  opacity: 0.45;
+  animation-duration: 22s;
+  animation-delay: -9s;
+}
+
+.zma-home-welcome {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes zmaCloudDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  45% { transform: translate3d(20px, -14px, 0) scale(1.08); }
+  100% { transform: translate3d(-12px, 12px, 0) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-home-only::before,
+  .zma-home-only::after,
+  .zma-bell,
+  .zma-bell-dot,
+  .zma-like-btn.is-pop svg { animation: none !important; }
+}
+
+/* ---------- نافذة تأكيد الخروج ---------- */
+@keyframes zmaConfirmIn {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.zma-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 4, 7, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.zma-confirm-backdrop.is-open {
+  display: flex;
+  animation: zmaTextFadeIn 0.2s ease both;
+}
+
+.zma-confirm-box {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 20px 20px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(120% 100% at 50% -20%, rgba(255, 255, 255, 0.10), transparent 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015) 45%),
+    #0b0d12;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: center;
+  animation: zmaConfirmIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  direction: ltr;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+}
+
+.zma-confirm-ic {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 107, 107, 0.10);
+  border: 1px solid rgba(255, 107, 107, 0.24);
+  color: #ff9c9c;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.14);
+}
+
+.zma-confirm-ic svg { width: 24px; height: 24px; }
+
+.zma-confirm-text {
+  margin: 0 0 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: #ffffff;
+  unicode-bidi: plaintext;
+}
+
+.zma-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.zma-confirm-yes,
+.zma-confirm-no {
+  flex: 1;
+  height: 46px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.zma-confirm-yes {
+  border: 1px solid #ff6b6b;
+  background: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+}
+
+.zma-confirm-no {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.zma-confirm-yes:hover { box-shadow: 0 0 28px rgba(239, 68, 68, 0.55); }
+.zma-confirm-no:hover { background: rgba(255, 255, 255, 0.12); }
+.zma-confirm-yes:active,
+.zma-confirm-no:active { transform: scale(0.96); }
+
+/* ---------- التوست ---------- */
+.zma-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  z-index: 1900;
+  max-width: calc(100% - 40px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #08090d;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 26px rgba(255, 255, 255, 0.3);
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zma-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- عنوان الأصدقاء المتوهج ---------- */
+@keyframes zmaTitleGlow {
+  0%, 100% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.14); }
+  50% { text-shadow: 0 0 26px rgba(255, 255, 255, 0.5); }
+}
+
+.zma-friends-page .zma-view-title {
+  animation: zmaTitleGlow 4.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-friends-page .zma-view-title { animation: none; }
+}
+
+/* ---------- الهاتف ---------- */
+@media (max-width: 480px) {
+  .zma-sheet { padding: 16px 14px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .zma-notif-av { width: 42px; height: 42px; }
+  .zma-home-only { padding: 18px 10px; border-radius: 0; }
+}
+
+/* ملف مستخدم آخر فوق شاشة الإشعارات */
+#zmaUserModal { z-index: 1660; }
+
+/* دوّار صغير داخل زر + */
+.zma-spin {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(8, 9, 13, 0.22);
+  border-top-color: #08090d;
+  display: inline-block;
+  animation: zmaSpin 0.7s linear infinite;
+}
+
+@keyframes zmaSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-spin { animation-duration: 1.6s; }
 }

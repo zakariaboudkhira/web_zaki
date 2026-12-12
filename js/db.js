@@ -121,6 +121,86 @@
     return res.data || [];
   }
 
+  /* ---------- طلبات الصداقة ---------- */
+
+  async function sendFriendRequest(code) {
+    var res = await client.rpc("send_friend_request", { p_code: String(code || "") });
+    if (res.error) throw res.error;
+    return (res.data && res.data[0]) || null;
+  }
+
+  async function incomingRequests() {
+    var res = await client.rpc("incoming_requests");
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function respondFriendRequest(requestId, accept) {
+    var res = await client.rpc("respond_friend_request", {
+      p_request: requestId,
+      p_accept: !!accept
+    });
+    if (res.error) throw res.error;
+    return !!res.data;
+  }
+
+  async function removeFriend(code) {
+    var res = await client.rpc("remove_friend", { p_code: String(code || "") });
+    if (res.error) throw res.error;
+    return !!res.data;
+  }
+
+  /* ---------- اللايكات ---------- */
+
+  async function userProfile(code) {
+    var res = await client.rpc("user_profile", { p_code: String(code || "") });
+    if (res.error) throw res.error;
+    return (res.data && res.data[0]) || null;
+  }
+
+  async function toggleProfileLike(code) {
+    var res = await client.rpc("toggle_profile_like", { p_code: String(code || "") });
+    if (res.error) throw res.error;
+    return (res.data && res.data[0]) || null;
+  }
+
+  async function messageLikes(ids) {
+    var list = (ids || []).map(function (id) { return Number(id); }).filter(function (id) { return !!id; });
+    if (!list.length) return [];
+    var res = await client
+      .from("message_likes")
+      .select("message_id, liker")
+      .in("message_id", list);
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function toggleMessageLike(messageId) {
+    var res = await client.rpc("toggle_message_like", { p_message: Number(messageId) });
+    if (res.error) throw res.error;
+    return (res.data && res.data[0]) || null;
+  }
+
+  /* ---------- الإشعارات ---------- */
+
+  async function notifications() {
+    var res = await client.rpc("my_notifications");
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function notificationsCount() {
+    var res = await client.rpc("notifications_count");
+    if (res.error) throw res.error;
+    return Number(res.data || 0);
+  }
+
+  async function markNotificationsSeen() {
+    var res = await client.rpc("mark_notifications_seen");
+    if (res.error) throw res.error;
+    return true;
+  }
+
   /* ---------- الغرف والرسائل ---------- */
 
   async function createRoom(name, color) {
@@ -196,6 +276,17 @@
     findUser: findUser,
     addFriendByCode: addFriendByCode,
     myFriends: myFriends,
+    sendFriendRequest: sendFriendRequest,
+    incomingRequests: incomingRequests,
+    respondFriendRequest: respondFriendRequest,
+    removeFriend: removeFriend,
+    userProfile: userProfile,
+    toggleProfileLike: toggleProfileLike,
+    messageLikes: messageLikes,
+    toggleMessageLike: toggleMessageLike,
+    notifications: notifications,
+    notificationsCount: notificationsCount,
+    markNotificationsSeen: markNotificationsSeen,
     createRoom: createRoom,
     joinRoomByCode: joinRoomByCode,
     myRooms: myRooms,

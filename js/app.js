@@ -15,6 +15,12 @@
   var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>';
   var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
+  var ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
+  var ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+  var ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var ICON_USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>';
+  var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+  var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
@@ -34,7 +40,11 @@
     roomFriend: null,
     channel: null,
     busy: false,
-    authDraft: null
+    authDraft: null,
+    notifCount: 0,
+    notifTimer: null,
+    userProfileCode: null,
+    messageLikes: {}
   };
 
   var el = {};
@@ -48,6 +58,55 @@
 
   function initials() {
     return (displayName().trim().charAt(0) || "Z").toUpperCase();
+  }
+
+  function initialOf(name) {
+    return (String(name || "?").trim().charAt(0) || "?").toUpperCase();
+  }
+
+  function toast(msg) {
+    var box = $("zmaToast");
+    if (!box || !msg) return;
+    box.textContent = msg;
+    box.classList.add("is-on");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () { box.classList.remove("is-on"); }, 2400);
+  }
+
+  function timeAgo(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return "";
+    var diff = Math.max(0, Date.now() - date.getTime());
+    var mins = Math.floor(diff / 60000);
+    var lang = I.getLang();
+    if (mins < 1) return lang === "ar" ? "الآن" : "now";
+    if (mins < 60) return lang === "ar" ? "قبل " + mins + " د" : mins + "m ago";
+    var hours = Math.floor(mins / 60);
+    if (hours < 24) return lang === "ar" ? "قبل " + hours + " س" : hours + "h ago";
+    var days = Math.floor(hours / 24);
+    if (days < 7) return lang === "ar" ? "قبل " + days + " ي" : days + "d ago";
+    try {
+      return date.toLocaleDateString(lang === "ar" ? "ar" : "en", { day: "2-digit", month: "short" });
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function setBell(count) {
+    state.notifCount = Math.max(0, Number(count) || 0);
+    var dot = $("zmaBellDot");
+    var bell = $("zmaBellBtn");
+    if (dot) dot.hidden = state.notifCount <= 0;
+    if (bell) bell.classList.toggle("has-notif", state.notifCount > 0);
+  }
+
+  function ringBell() {
+    var bell = $("zmaBellBtn");
+    if (!bell) return;
+    bell.classList.remove("is-ringing");
+    void bell.offsetWidth;
+    bell.classList.add("is-ringing");
+    setTimeout(function () { bell.classList.remove("is-ringing"); }, 1000);
   }
 
   function isEmail(value) {
@@ -394,6 +453,7 @@
     el.appShell.classList.add("is-open");
     renderHeader();
     renderTab();
+    startNotifWatch();
   }
 
   function dockButtons() {
@@ -406,6 +466,7 @@
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
     document.documentElement.dir = I.getLang() === "ar" ? "rtl" : "ltr";
+    positionDockNotch();
   }
 
   function leaveRoom() {
@@ -421,6 +482,7 @@
     dockButtons().forEach(function (btn) {
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
+    positionDockNotch();
     leaveRoom();
 
     if (state.tab === "chat") return renderChatList();
@@ -499,7 +561,7 @@
       '<div class="zma-list" id="zmaChatList">' +
         friends.map(function (friend) {
           return '<button type="button" class="zma-row" data-friend-code="' + esc(friend.user_code) + '">' +
-            '<span class="zma-row-av">' + esc((friend.display_name || friend.username || "?").trim().charAt(0).toUpperCase()) + '</span>' +
+            '<span class="zma-row-av" data-user-avatar="' + esc(friend.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name || friend.username)) + '</span>' +
             '<span class="zma-row-info">' +
               '<span class="zma-row-name">' + esc(friend.display_name) + '</span>' +
               '<span class="zma-row-sub">@' + esc(friend.username) + ' · ' + esc(friend.user_code) + '</span>' +
@@ -511,6 +573,13 @@
       '</div>';
 
     $("zmaChatList").addEventListener("click", function (event) {
+      var avatar = event.target.closest("[data-user-avatar]");
+      if (avatar) {
+        event.preventDefault();
+        event.stopPropagation();
+        openUserProfile(avatar.getAttribute("data-user-avatar"));
+        return;
+      }
       var row = event.target.closest("[data-friend-code]");
       if (!row) return;
       openChat(row.getAttribute("data-friend-code"));
@@ -543,7 +612,7 @@
       '<div class="zma-chat-top">' +
         '<button type="button" class="zma-icon-btn" id="zmaChatBack" aria-label="' + esc(T("common.back")) + '">‹</button>' +
         '<div class="zma-chat-who">' +
-          '<span class="zma-row-av">' + esc((friend.display_name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
+          '<span class="zma-row-av" data-user-avatar="' + esc(friend.user_code || "") + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name)) + '</span>' +
           '<span class="zma-row-info"><span class="zma-row-name">' + esc(friend.display_name) + '</span>' +
           '<span class="zma-row-sub">@' + esc(friend.username) + '</span></span>' +
         '</div>' +
@@ -557,8 +626,32 @@
 
     $("zmaChatBack").addEventListener("click", function () { renderChatList(); });
 
+    var chatWho = el.body.querySelector("[data-user-avatar]");
+    if (chatWho) {
+      chatWho.addEventListener("click", function () {
+        if (friend.user_code) openUserProfile(friend.user_code);
+      });
+    }
+
+    $("zmaMessages").addEventListener("click", async function (event) {
+      var btn = event.target.closest("[data-like-msg]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-like-msg");
+      btn.disabled = true;
+      try {
+        var result = await DB.toggleMessageLike(id);
+        state.messageLikes[id] = { count: Number(result && result.likes_count) || 0, liked: !!(result && result.liked) };
+        applyMessageLike(btn, state.messageLikes[id]);
+      } catch (err) {
+        console.error("[ZAKI] message like", err);
+        toast(T("toast.likeError"));
+      }
+      btn.disabled = false;
+    });
+
     try {
       var messages = await DB.roomMessages(state.room.id, 60);
+      await loadMessageLikes(messages);
       paintMessages(messages);
     } catch (err) {
       console.error("[ZAKI] messages", err);
@@ -596,10 +689,45 @@
     try {
       time = new Date(message.created_at).toLocaleTimeString(I.getLang() === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit" });
     } catch (err) {}
+    var like = state.messageLikes[message.id] || { count: 0, liked: false };
     return '<div class="zma-bubble ' + (mine ? "is-mine" : "") + '" data-message-id="' + esc(message.id) + '">' +
       '<div class="zma-bubble-text">' + esc(message.body) + '</div>' +
-      '<div class="zma-bubble-time">' + esc(time) + '</div>' +
+      '<div class="zma-bubble-foot">' +
+        '<button type="button" class="zma-bubble-like ' + (like.liked ? "is-liked" : "") + '" data-like-msg="' + esc(message.id) + '" aria-pressed="' + (like.liked ? "true" : "false") + '" aria-label="' + esc(T("profile.like")) + '">' +
+          ICON_HEART + '<span class="zma-like-count">' + (Number(like.count) || 0) + '</span>' +
+        '</button>' +
+        '<span class="zma-bubble-time">' + esc(time) + '</span>' +
+      '</div>' +
       '</div>';
+  }
+
+  function applyMessageLike(btn, like) {
+    if (!btn || !like) return;
+    btn.classList.toggle("is-liked", !!like.liked);
+    btn.setAttribute("aria-pressed", like.liked ? "true" : "false");
+    var count = btn.querySelector(".zma-like-count");
+    if (count) count.textContent = String(Number(like.count) || 0);
+    btn.classList.remove("is-pop");
+    void btn.offsetWidth;
+    btn.classList.add("is-pop");
+    setTimeout(function () { btn.classList.remove("is-pop"); }, 600);
+  }
+
+  async function loadMessageLikes(messages) {
+    state.messageLikes = {};
+    if (!messages.length) return;
+    try {
+      var rows = await DB.messageLikes(messages.map(function (m) { return m.id; }));
+      var me = state.session ? state.session.user.id : null;
+      rows.forEach(function (row) {
+        var entry = state.messageLikes[row.message_id] || { count: 0, liked: false };
+        entry.count += 1;
+        if (me && row.liker === me) entry.liked = true;
+        state.messageLikes[row.message_id] = entry;
+      });
+    } catch (err) {
+      console.warn("[ZAKI] message likes", err);
+    }
   }
 
   function paintMessages(messages) {
@@ -656,12 +784,17 @@
       runSearch(query);
     });
 
+    var searchInput = $("zmaUserSearch");
+    searchInput.addEventListener("input", function () {
+      searchInput.classList.toggle("is-typing", searchInput.value.trim().length > 0);
+    });
+
     loadFriendsInto("zmaFriendsList");
   }
 
   function friendRowHtml(friend) {
     return '<button type="button" class="zma-row" data-open-friend="' + esc(friend.user_code) + '">' +
-      '<span class="zma-row-av">' + esc((friend.display_name || friend.username || "?").trim().charAt(0).toUpperCase()) + '</span>' +
+      '<span class="zma-row-av" data-user-avatar="' + esc(friend.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name || friend.username)) + '</span>' +
       '<span class="zma-row-info"><span class="zma-row-name">' + esc(friend.display_name) + '</span>' +
       '<span class="zma-row-sub">@' + esc(friend.username) + ' · ' + esc(friend.user_code) + '</span></span>' +
       '</button>';
@@ -679,6 +812,13 @@
       }
       box.innerHTML = friends.map(friendRowHtml).join("");
       box.onclick = function (event) {
+        var avatar = event.target.closest("[data-user-avatar]");
+        if (avatar) {
+          event.preventDefault();
+          event.stopPropagation();
+          openUserProfile(avatar.getAttribute("data-user-avatar"));
+          return;
+        }
         var row = event.target.closest("[data-open-friend]");
         if (!row) return;
         state.tab = "chat";
@@ -719,33 +859,45 @@
           : isFriend
             ? T("people.added")
             : T("people.add");
-        return '<div class="zma-search-row">' +
-          '<span class="zma-row-av">' + esc((user.display_name || user.username || "?").trim().charAt(0).toUpperCase()) + '</span>' +
+        return '<div class="zma-search-row" data-user-code="' + esc(user.user_code) + '">' +
+          '<span class="zma-row-av" data-user-avatar="' + esc(user.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(user.display_name || user.username)) + '</span>' +
           '<span class="zma-row-info"><span class="zma-row-name">' + esc(user.display_name) + '</span>' +
           '<span class="zma-row-sub">@' + esc(user.username) + ' · ' + esc(user.user_code) + '</span></span>' +
           (isMe || isFriend
             ? '<span class="zma-chip">' + esc(action) + '</span>'
-            : '<button type="button" class="zma-add-btn" data-add-index="' + index + '">' + esc(action) + '</button>') +
+            : '<button type="button" class="zma-add-btn" data-add-index="' + index + '" aria-label="' + esc(T("people.add")) + '">' + ICON_PLUS + '</button>') +
           '</div>';
       }).join("");
 
       resultsBox.onclick = async function (event) {
+        var avatar = event.target.closest("[data-user-avatar]");
+        if (avatar) {
+          openUserProfile(avatar.getAttribute("data-user-avatar"));
+          return;
+        }
+
         var btn = event.target.closest("[data-add-index]");
         if (!btn) return;
         var user = users[Number(btn.getAttribute("data-add-index"))];
         if (!user) return;
         btn.disabled = true;
-        btn.textContent = T("people.adding");
+        btn.innerHTML = '<span class="zma-spin"></span>';
         try {
-          await DB.addFriendByCode(user.user_code);
-          btn.textContent = T("people.added");
+          var result = await DB.sendFriendRequest(user.user_code);
+          var accepted = result && result.request_status === "accepted";
           btn.classList.add("is-done");
-          await loadFriendsInto("zmaFriendsList");
+          btn.innerHTML = accepted ? ICON_CHECK : ICON_CLOCK;
+          btn.setAttribute("aria-label", T(accepted ? "people.friendAdded" : "people.requestSent"));
+          toast(T(accepted ? "toast.friendAdded" : "toast.requestSent"));
+          if (accepted) await loadFriendsInto("zmaFriendsList");
+          if (state.notifCount >= 0) refreshNotifCount(false);
         } catch (err) {
-          console.error("[ZAKI] add friend", err);
+          console.error("[ZAKI] friend request", err);
           btn.disabled = false;
-          btn.textContent = T("people.add");
-          status.textContent = T("people.addError");
+          btn.innerHTML = ICON_PLUS;
+          status.textContent = err && String(err.message || "").indexOf("already_friends") !== -1
+            ? T("people.friendAdded")
+            : T("people.sendError");
         }
       };
     } catch (err) {
@@ -782,12 +934,27 @@
       copyBtn.setAttribute("aria-label", T("common.copy"));
     }
 
+    $("zmaV01ProfileLikesLabel").textContent = T("profile.likes");
+    $("zmaV01ProfileLikesCount").textContent = "0";
+    refreshOwnLikes();
+
     $("zmaV01LangLabel").textContent = T("profile.language");
     $("zmaV01LangValue").textContent = I.getLang() === "ar" ? "العربية" : "English";
     $("zmaV01LogoutLabel").textContent = T("profile.logout");
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+  }
+
+  async function refreshOwnLikes() {
+    if (!state.profile) return;
+    try {
+      var info = await DB.userProfile(state.profile.user_code);
+      var count = $("zmaV01ProfileLikesCount");
+      if (count && info) count.textContent = String(Number(info.likes_count) || 0);
+    } catch (err) {
+      console.warn("[ZAKI] own likes", err);
+    }
   }
 
   function closeProfile() {
@@ -799,14 +966,24 @@
 
   async function doLogout() {
     closeProfile();
+    closeUserProfile();
+    closeNotifications();
+    closeConfirm();
+    state.session = null;
+    state.profile = null;
+    state.friends = null;
+    state.messageLikes = {};
+    state.notifCount = 0;
+    if (state.notifTimer) {
+      clearInterval(state.notifTimer);
+      state.notifTimer = null;
+    }
+    setBell(0);
     try {
       await DB.signOut();
     } catch (err) {
       console.warn("[ZAKI] signout", err);
     }
-    state.session = null;
-    state.profile = null;
-    state.friends = null;
     leaveRoom();
     state.tab = "home";
     state.authMode = "login";
@@ -814,10 +991,355 @@
     renderAuth();
   }
 
+  /* ---------- تأكيد عام ---------- */
+
+  var confirmCallback = null;
+
+  function openConfirm(text, yesLabel, onYes) {
+    var box = $("zmaLogoutConfirm");
+    if (!box) return;
+    confirmCallback = typeof onYes === "function" ? onYes : null;
+    $("zmaLogoutText").textContent = text;
+    $("zmaLogoutYes").textContent = yesLabel;
+    $("zmaLogoutNo").textContent = T("common.cancel");
+    box.classList.add("is-open");
+    box.setAttribute("aria-hidden", "false");
+  }
+
+  function closeConfirm() {
+    var box = $("zmaLogoutConfirm");
+    if (!box) return;
+    box.classList.remove("is-open");
+    box.setAttribute("aria-hidden", "true");
+    confirmCallback = null;
+  }
+
+  /* ---------- الإشعارات ---------- */
+
+  async function refreshNotifCount(animate) {
+    try {
+      var before = state.notifCount;
+      var count = await DB.notificationsCount();
+      var grew = count > before;
+      setBell(count);
+      if (grew && animate !== false) {
+        ringBell();
+        toast(T("notif.newToast"));
+      }
+      return count;
+    } catch (err) {
+      console.warn("[ZAKI] notif count", err);
+      return state.notifCount;
+    }
+  }
+
+  function startNotifWatch() {
+    if (state.notifTimer) clearInterval(state.notifTimer);
+    refreshNotifCount(false);
+    state.notifTimer = setInterval(function () {
+      if (state.step === "app" && !state.room) refreshNotifCount(true);
+    }, 30000);
+
+    if (!startNotifWatch._bound) {
+      startNotifWatch._bound = true;
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && state.step === "app") refreshNotifCount(true);
+      });
+    }
+  }
+
+  function openNotifications() {
+    var modal = $("zmaNotifModal");
+    if (!modal) return;
+    $("zmaNotifTitle").textContent = T("notif.title");
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    renderNotifications();
+    DB.markNotificationsSeen().then(function () { setBell(0); }).catch(function (err) {
+      console.warn("[ZAKI] mark seen", err);
+    });
+  }
+
+  function closeNotifications() {
+    var modal = $("zmaNotifModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  function notifRowHtml(item) {
+    var isRequest = item.kind === "friend_request";
+    var line = '<span class="zma-notif-name">' + esc(item.actor_name) + '</span> ' +
+      '<span class="zma-notif-muted">' + esc(T(isRequest ? "notif.friendRequest" : item.kind === "message_like" ? "notif.messageLike" : "notif.profileLike")) + '</span>';
+
+    var preview = item.kind === "message_like" && item.preview
+      ? '<div class="zma-notif-preview">' + esc(item.preview) + '</div>'
+      : "";
+
+    var actions = isRequest
+      ? '<div class="zma-notif-actions">' +
+          '<button type="button" class="zma-notif-action is-accept" data-req-accept="' + esc(item.ref_id) + '">' + esc(T("notif.accept")) + '</button>' +
+          '<button type="button" class="zma-notif-action" data-req-reject="' + esc(item.ref_id) + '">' + esc(T("notif.reject")) + '</button>' +
+        '</div>'
+      : "";
+
+    return '<div class="zma-notif-row" data-notif-key="' + esc(item.kind + ":" + item.ref_id) + '">' +
+      '<span class="zma-notif-av" data-user-avatar="' + esc(item.actor_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(item.actor_name)) + '</span>' +
+      '<div class="zma-notif-body">' +
+        '<p class="zma-notif-line">' + line + '</p>' +
+        preview +
+        '<div class="zma-notif-time">' + esc(timeAgo(item.created_at)) + '</div>' +
+        actions +
+      '</div>' +
+    '</div>';
+  }
+
+  async function renderNotifications() {
+    var list = $("zmaNotifList");
+    if (!list) return;
+    list.innerHTML = '<div class="zma-loading">' + esc(T("common.loading")) + '</div>';
+    try {
+      var items = await DB.notifications();
+      if (!$("zmaNotifModal").classList.contains("is-open")) return;
+      if (!items.length) {
+        list.innerHTML = '<div class="zma-empty">' + esc(T("notif.empty")) + '</div>';
+        return;
+      }
+      list.innerHTML = items.map(notifRowHtml).join("");
+    } catch (err) {
+      console.error("[ZAKI] notifications", err);
+      list.innerHTML = '<div class="zma-empty">' + esc(T("notif.loadError")) + '</div>';
+    }
+  }
+
+  async function respondRequest(requestId, accept, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      await DB.respondFriendRequest(requestId, accept);
+      toast(T(accept ? "notif.accepted" : "notif.rejected"));
+      state.friends = null;
+      renderNotifications();
+      refreshNotifCount(false);
+      if (accept && state.tab === "people") loadFriendsInto("zmaFriendsList");
+    } catch (err) {
+      console.error("[ZAKI] respond request", err);
+      if (btn) btn.disabled = false;
+      toast(T("notif.actionError"));
+    }
+  }
+
+  /* ---------- بروفايل مستخدم آخر ---------- */
+
+  async function openUserProfile(code) {
+    if (!code) return;
+    if (state.profile && code === state.profile.user_code) {
+      openProfile();
+      return;
+    }
+
+    var modal = $("zmaUserModal");
+    if (!modal) return;
+
+    state.userProfileCode = code;
+    $("zmaUserTitle").textContent = T("user.title");
+    $("zmaUserAv").textContent = "…";
+    $("zmaUserName").textContent = "…";
+    $("zmaUserHandle").textContent = "";
+    $("zmaUserId").textContent = "ID " + code;
+    $("zmaUserLikeCount").textContent = "0";
+    $("zmaUserLikeBtn").classList.remove("is-liked", "is-pop");
+    $("zmaUserLikeBtn").disabled = true;
+    $("zmaUserActions").innerHTML = '<div class="zma-loading">' + esc(T("common.loading")) + '</div>';
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+
+    try {
+      var info = await DB.userProfile(code);
+      if (!info) throw new Error("user_not_found");
+      if (state.userProfileCode !== code) return;
+      renderUserProfile(info);
+    } catch (err) {
+      console.error("[ZAKI] user profile", err);
+      var actions = $("zmaUserActions");
+      if (actions) actions.innerHTML = '<div class="zma-user-empty">' + esc(T("user.loadError")) + '</div>';
+    }
+  }
+
+  function userActionButton(icon, label, action, danger) {
+    return '<button type="button" class="zma-v01-pm-btn' + (danger ? " is-danger" : "") + '" data-user-action="' + esc(action) + '">' +
+      '<span class="zma-v01-pm-btn-ic" aria-hidden="true">' + icon + '</span>' +
+      '<span class="zma-v01-pm-btn-label">' + esc(label) + '</span>' +
+      '</button>';
+  }
+
+  function renderUserProfile(info) {
+    $("zmaUserAv").textContent = initialOf(info.display_name || info.username);
+    $("zmaUserName").textContent = info.display_name || info.username;
+    $("zmaUserHandle").textContent = "@" + (info.username || "");
+    $("zmaUserId").textContent = "ID " + (info.user_code || "");
+
+    var likeBtn = $("zmaUserLikeBtn");
+    $("zmaUserLikeCount").textContent = String(Number(info.likes_count) || 0);
+    likeBtn.classList.toggle("is-liked", !!info.liked_by_me);
+    likeBtn.setAttribute("aria-pressed", info.liked_by_me ? "true" : "false");
+    likeBtn.disabled = false;
+
+    var actions = "";
+    if (info.is_friend) {
+      actions += userActionButton(ICON_CHAT, T("user.message"), "message");
+      actions += userActionButton(ICON_TRASH, T("user.removeFriend"), "remove", true);
+    } else if (info.request_pending) {
+      actions += '<button type="button" class="zma-v01-pm-btn" disabled>' +
+        '<span class="zma-v01-pm-btn-ic" aria-hidden="true">' + ICON_CLOCK + '</span>' +
+        '<span class="zma-v01-pm-btn-label">' + esc(T("user.requestPending")) + '</span>' +
+        '</button>';
+    } else {
+      var label = info.request_incoming ? T("notif.accept") : T("user.addFriend");
+      actions += userActionButton(ICON_USER_PLUS, label, "add");
+    }
+
+    $("zmaUserActions").innerHTML = actions;
+  }
+
+  function closeUserProfile() {
+    var modal = $("zmaUserModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    state.userProfileCode = null;
+  }
+
+  async function toggleUserLike(btn) {
+    if (!state.userProfileCode || !btn) return;
+    btn.disabled = true;
+    try {
+      var result = await DB.toggleProfileLike(state.userProfileCode);
+      $("zmaUserLikeCount").textContent = String(Number(result && result.likes_count) || 0);
+      btn.classList.toggle("is-liked", !!(result && result.liked));
+      btn.setAttribute("aria-pressed", result && result.liked ? "true" : "false");
+      btn.classList.remove("is-pop");
+      void btn.offsetWidth;
+      btn.classList.add("is-pop");
+      setTimeout(function () { btn.classList.remove("is-pop"); }, 650);
+    } catch (err) {
+      console.error("[ZAKI] profile like", err);
+      toast(T("toast.likeError"));
+    }
+    btn.disabled = false;
+  }
+
+  async function openChatWithUser(code) {
+    closeUserProfile();
+    state.tab = "chat";
+    renderHeader();
+    if (!state.friends) {
+      try { state.friends = await DB.myFriends(); } catch (err) { console.warn("[ZAKI] friends", err); }
+    }
+    openChat(code);
+  }
+
+  async function removeFriendNow(code) {
+    try {
+      await DB.removeFriend(code);
+      toast(T("user.removed"));
+      state.friends = null;
+      closeUserProfile();
+      if (state.tab === "people") loadFriendsInto("zmaFriendsList");
+      else if (state.tab === "chat") renderTab();
+    } catch (err) {
+      console.error("[ZAKI] remove friend", err);
+      toast(T("user.removeError"));
+    }
+  }
+
+  /* ---------- شريط التبويبات: موضع التقعر ---------- */
+
+  function positionDockNotch() {
+    var dock = $("zmaDock");
+    var notch = $("zmaDockNotch");
+    if (!dock || !notch) return;
+    var active = dock.querySelector(".zma-dock-btn.is-active");
+    if (!active) {
+      notch.style.opacity = "0";
+      return;
+    }
+    notch.style.opacity = "0.9";
+    var dockRect = dock.getBoundingClientRect();
+    var rect = active.getBoundingClientRect();
+    var left = rect.left - dockRect.left + rect.width / 2 - 48;
+    notch.style.transform = "translateX(" + left + "px)";
+  }
+
   /* ---------- الأحداث العامة ---------- */
 
   function bindGlobal() {
     el.avatar.addEventListener("click", openProfile);
+
+    var bell = $("zmaBellBtn");
+    if (bell) bell.addEventListener("click", openNotifications);
+
+    $("zmaNotifBack").addEventListener("click", closeNotifications);
+
+    $("zmaNotifList").addEventListener("click", function (event) {
+      var avatar = event.target.closest("[data-user-avatar]");
+      if (avatar) {
+        openUserProfile(avatar.getAttribute("data-user-avatar"));
+        return;
+      }
+      var acceptBtn = event.target.closest("[data-req-accept]");
+      if (acceptBtn) {
+        respondRequest(acceptBtn.getAttribute("data-req-accept"), true, acceptBtn);
+        return;
+      }
+      var rejectBtn = event.target.closest("[data-req-reject]");
+      if (rejectBtn) {
+        respondRequest(rejectBtn.getAttribute("data-req-reject"), false, rejectBtn);
+      }
+    });
+
+    $("zmaUserBack").addEventListener("click", closeUserProfile);
+
+    $("zmaUserCopyIdBtn").addEventListener("click", function () {
+      copyCode(state.userProfileCode || "", $("zmaUserCopyIdBtn"));
+    });
+
+    $("zmaUserLikeBtn").addEventListener("click", function () {
+      toggleUserLike($("zmaUserLikeBtn"));
+    });
+
+    $("zmaUserActions").addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-user-action]");
+      if (!btn) return;
+      var action = btn.getAttribute("data-user-action");
+      var code = state.userProfileCode;
+      if (!code) return;
+
+      if (action === "message") {
+        openChatWithUser(code);
+        return;
+      }
+      if (action === "add") {
+        btn.disabled = true;
+        DB.sendFriendRequest(code).then(function (result) {
+          var accepted = result && result.request_status === "accepted";
+          toast(T(accepted ? "toast.friendAdded" : "toast.requestSent"));
+          state.friends = null;
+          refreshNotifCount(false);
+          return DB.userProfile(code).then(renderUserProfile);
+        }).catch(function (err) {
+          console.error("[ZAKI] user add", err);
+          btn.disabled = false;
+          toast(T(err && String(err.message || "").indexOf("already_friends") !== -1 ? "people.friendAdded" : "people.sendError"));
+        });
+        return;
+      }
+      if (action === "remove") {
+        openConfirm(T("user.removeConfirm", { name: $("zmaUserName").textContent }), T("common.delete"), function () {
+          removeFriendNow(code);
+        });
+      }
+    });
 
     var smallLogo = $("zmaSmallLogo");
     if (smallLogo) {
@@ -859,7 +1381,23 @@
       if (state.step === "app" && !state.room) renderTab();
     });
 
-    $("zmaV01LogoutBtn").addEventListener("click", doLogout);
+    $("zmaV01LogoutBtn").addEventListener("click", function () {
+      openConfirm(T("profile.logoutConfirm"), T("profile.logoutYes"), doLogout);
+    });
+
+    $("zmaLogoutYes").addEventListener("click", function () {
+      var cb = confirmCallback;
+      closeConfirm();
+      if (cb) cb();
+    });
+
+    $("zmaLogoutNo").addEventListener("click", closeConfirm);
+
+    $("zmaLogoutConfirm").addEventListener("click", function (event) {
+      if (event.target === $("zmaLogoutConfirm")) closeConfirm();
+    });
+
+    window.addEventListener("resize", positionDockNotch);
   }
 
   async function start() {
