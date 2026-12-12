@@ -889,6 +889,716 @@
   }
 </style>
 
+
+<style id="zma-v01-style">
+  #introCard, #msgIntroEn, #msgIntroAr, .welcome-text {
+    opacity: 1 !important;
+  }
+
+  /* إخفاء أزرار فتح/انضمام الغرف القديمة فقط */
+  #zmaOpenCreateRoomBtn,
+  #zmaOpenJoinRoomBtn,
+  #zmaOpenSavedRoomsBtn,
+  .zma-chat-icons-bar,
+  .zma-saved-rooms-above-btns {
+    display: none !important;
+  }
+
+  /* الشريط السفلي الأصلي بأيقوناته الأربع بدون أي قفل على الشات */
+  .zma-dock {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 950 !important;
+    border-top: 0 !important;
+  }
+
+  /* الخانة الثالثة فقط (Play بدل News): ضبابية + قفل أبيض بحجم الخانة + لا تستجيب للنقر */
+  .zma-dock > :nth-child(3) {
+    position: relative !important;
+    overflow: hidden !important;
+    cursor: not-allowed !important;
+    pointer-events: auto !important;
+  }
+  .zma-dock > :nth-child(3) > *:not(.zma-play-lock-overlay) {
+    filter: blur(2.5px) brightness(0.65) !important;
+  }
+  .zma-play-lock-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 5;
+    pointer-events: auto;
+  }
+  .zma-play-lock-overlay svg {
+    width: 72%;
+    height: 72%;
+    max-width: 28px;
+    max-height: 28px;
+    stroke: #ffffff;
+    fill: rgba(255, 255, 255, 0.16);
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
+  }
+
+  #zmaDockCurveSvg {
+    position: absolute;
+    top: -16px;
+    left: 0;
+    width: 100%;
+    height: 22px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+  #zmaDockCurvePath {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.45);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+    transition: d 0.4s cubic-bezier(0.22, 1.18, 0.36, 1);
+  }
+
+  @keyframes zmaV01FadeUp {
+    0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes zmaV01SearchPulse {
+    0%, 100% {
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.12), 0 0 34px rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    50% {
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.28), 0 0 54px rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.44);
+    }
+  }
+  @keyframes zmaWipFloat {
+    0%, 100% { transform: translateY(0px); opacity: 0.92; }
+    50% { transform: translateY(-5px); opacity: 1; }
+  }
+  @keyframes zmaAvatarPulse {
+    0%, 100% {
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.34), 0 0 54px rgba(255, 255, 255, 0.16);
+      transform: scale(1);
+    }
+    50% {
+      box-shadow: 0 0 34px rgba(255, 255, 255, 0.52), 0 0 72px rgba(255, 255, 255, 0.24);
+      transform: scale(1.02);
+    }
+  }
+  @keyframes zmaBtnPulse {
+    0%, 100% {
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.14), 0 0 32px rgba(255, 255, 255, 0.06);
+    }
+    50% {
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.26), 0 0 46px rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  /* تحسينات واجهة الدخول الأصلية بشعار ZAKI */
+  .zma-v01-saved-accounts {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    animation: zmaV01FadeUp 0.28s ease both;
+  }
+  .zma-v01-saved-heading {
+    font-size: 0.78rem;
+    color: rgba(148, 163, 184, 0.92);
+    margin-bottom: 8px;
+  }
+  .zma-v01-saved-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.03);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .zma-v01-saved-item:last-child { margin-bottom: 0; }
+  .zma-v01-saved-item:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .zma-v01-saved-pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .zma-v01-saved-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .zma-v01-saved-text { min-width: 0; }
+  .zma-v01-saved-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zma-v01-saved-sub {
+    font-size: 0.74rem;
+    color: rgba(148, 163, 184, 0.86);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .zma-v01-three-dots {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .zma-v01-acc-menu {
+    display: none;
+    position: absolute;
+    top: 36px;
+    inset-inline-end: 8px;
+    z-index: 25;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #11151f;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+  }
+  .zma-v01-acc-menu.is-open {
+    display: block;
+    animation: zmaV01FadeUp 0.18s ease both;
+  }
+  .zma-v01-acc-remove {
+    padding: 8px 13px;
+    border: none;
+    background: transparent;
+    color: #fca5a5;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .zma-v01-acc-remove:hover { background: rgba(255, 255, 255, 0.08); }
+
+  .zma-v01-pass-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .zma-v01-pass-box input {
+    width: 100%;
+    padding-inline-end: 38px !important;
+    box-sizing: border-box;
+  }
+  .zma-v01-eye-toggle {
+    position: absolute;
+    inset-inline-end: 8px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(226, 232, 240, 0.85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .zma-v01-eye-toggle svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* شاشة الشات (chat-tab.js) */
+  #zmaV01ChatView {
+    display: none;
+    position: fixed;
+    inset: 64px 0 76px 0;
+    z-index: 20;
+    overflow-y: auto;
+    padding: 12px 16px 24px;
+    box-sizing: border-box;
+    animation: zmaV01FadeUp 0.25s ease both;
+  }
+  #zmaV01ChatView.is-visible { display: block; }
+  .zma-v01-section-head {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+  }
+  .zma-v01-chat-list { display: flex; flex-direction: column; gap: 10px; }
+  .zma-v01-chat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(12, 15, 22, 0.86);
+  }
+  .zma-v01-chat-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1.02rem;
+  }
+  .zma-v01-chat-meta { min-width: 0; flex: 1; }
+  .zma-v01-chat-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zma-v01-chat-sub {
+    font-size: 0.76rem;
+    color: rgba(148, 163, 184, 0.86);
+    margin-top: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .zma-v01-empty-note {
+    text-align: center;
+    padding: 28px 14px;
+    font-size: 0.9rem;
+    color: rgba(203, 213, 225, 0.86);
+  }
+
+  /* شاشة الأصدقاء والبحث بالـ ID */
+  #zmaV01FriendsView {
+    display: none;
+    position: fixed;
+    inset: 64px 0 76px 0;
+    z-index: 20;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+    box-sizing: border-box;
+    animation: zmaV01FadeUp 0.25s ease both;
+  }
+  #zmaV01FriendsView.is-visible { display: block; }
+  .zma-v01-friends-note {
+    text-align: center;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: rgba(241, 245, 249, 0.92);
+    margin: 8px 0 18px;
+  }
+  .zma-v01-search-panel {
+    max-width: 430px;
+    margin: 0 auto;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(11, 14, 21, 0.92);
+    padding: 12px;
+    animation: zmaV01SearchPulse 3.2s ease-in-out infinite;
+  }
+  .zma-v01-search-field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .zma-v01-search-field:focus {
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+  .zma-v01-results-box {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zma-v01-result-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .zma-v01-result-info { min-width: 0; }
+  .zma-v01-result-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .zma-v01-result-id {
+    font-size: 0.76rem;
+    color: rgba(148, 163, 184, 0.88);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .zma-v01-add-btn {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .zma-v01-search-msg {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: rgba(148, 163, 184, 0.88);
+    text-align: center;
+  }
+
+  /* المنزل قيد التطوير */
+  #zmaWipShell {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px 96px;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #f8fafc;
+    text-align: center;
+    font: inherit;
+    pointer-events: none;
+  }
+  #zmaWipShell.is-visible { display: flex !important; }
+  .zma-wip-center-box {
+    max-width: 340px;
+    animation: zmaWipFloat 3.2s ease-in-out infinite;
+  }
+  .zma-wip-icon-wrap {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.16);
+  }
+  .zma-wip-icon-wrap svg {
+    width: 26px;
+    height: 26px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .zma-wip-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #ffffff;
+  }
+  .zma-wip-msg {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(226, 232, 240, 0.86);
+  }
+
+  /* البروفايل وزر نسخ الـ ID */
+  #zmaProfileView {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+    flex-direction: column;
+    direction: ltr;
+    background:
+      radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.11), rgba(8, 10, 14, 0.97) 58%),
+      #07080b;
+    color: #f8fafc;
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    padding: 22px 18px 98px;
+  }
+  #zmaProfileView.is-open {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .zma-pv-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 44px;
+    margin-bottom: 28px;
+  }
+  .zma-pv-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #07080b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    animation: zmaBtnPulse 3s ease-in-out infinite;
+  }
+  .zma-pv-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font: inherit;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .zma-pv-card {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .zma-pv-avatar {
+    flex: 0 0 auto;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid rgba(255, 255, 255, 0.72);
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(215, 222, 234, 0.88) 72%);
+    color: #090b10;
+    font: inherit;
+    font-size: 30px;
+    font-weight: 800;
+    animation: zmaAvatarPulse 3.2s ease-in-out infinite;
+  }
+  .zma-pv-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .zma-pv-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    word-break: break-word;
+  }
+  .zma-pv-handle {
+    font-size: 0.9rem;
+    color: rgba(241, 245, 249, 0.78);
+    word-break: break-word;
+  }
+  .zma-pv-id-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+    flex-wrap: wrap;
+  }
+  .zma-pv-id-text {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    color: #f8fafc;
+  }
+  .zma-pv-copy-btn {
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zma-pv-copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
+  .zma-pv-section {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto 14px;
+  }
+  .zma-pv-dd-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #07080b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    animation: zmaBtnPulse 3.4s ease-in-out infinite;
+  }
+  .zma-pv-dd-menu {
+    display: none;
+    margin-top: 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #07080b;
+    overflow: hidden;
+  }
+  .zma-pv-dd-menu.is-open {
+    display: block;
+    animation: zmaV01FadeUp 0.22s ease both;
+  }
+  .zma-pv-dd-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: #07080b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+  .zma-pv-dd-item:last-child { border-bottom: 0; }
+  .zma-pv-logout-wrap {
+    width: 100%;
+    max-width: 460px;
+    margin: 14px auto 0;
+  }
+  #zmaPvLogoutActionBtn {
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(155deg, rgba(14, 17, 23, 0.96), rgba(4, 5, 8, 0.99));
+    color: #f8fafc;
+    font: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #zmaLogoutConfirmModal {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 7, 11, 0.68);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  #zmaLogoutConfirmModal.is-open {
+    display: flex;
+    opacity: 1;
+  }
+  .zma-lc-box {
+    width: 100%;
+    max-width: 356px;
+    padding: 22px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(12, 14, 19, 0.97);
+    color: rgba(241, 245, 249, 0.92);
+    text-align: center;
+    font: inherit;
+  }
+  .zma-lc-msg {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .zma-lc-actions { display: flex; gap: 10px; }
+  .zma-lc-btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(226, 232, 240, 0.88);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .zma-lc-btn.black-confirm {
+    background: #06070a;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+</style>
+
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
@@ -4266,6 +4976,806 @@
     document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
+  }
+})();
+</script>
+
+
+<div id="zmaV01ChatView" aria-label="Chats"></div>
+
+<div id="zmaV01FriendsView" aria-label="Friends">
+  <div class="zma-v01-friends-note" id="zmaV01FriendsNote">ابحث عن أصدقائك بواسطة الـ ID</div>
+  <div class="zma-v01-search-panel">
+    <input type="text" inputmode="numeric" maxlength="10" class="zma-v01-search-field" id="zmaV01IdSearchInput" placeholder="اكتب الـ ID (مثال: 001...)" />
+    <div class="zma-v01-results-box" id="zmaV01IdSearchResults"></div>
+    <div class="zma-v01-search-msg" id="zmaV01IdSearchMsg"></div>
+  </div>
+</div>
+
+<div id="zmaWipShell" aria-live="polite">
+  <div class="zma-wip-center-box">
+    <div class="zma-wip-icon-wrap">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15 15"/>
+      </svg>
+    </div>
+    <div class="zma-wip-title" id="zmaWipTitle">قيد التطوير</div>
+    <div class="zma-wip-msg" id="zmaWipMsg"></div>
+  </div>
+</div>
+
+<section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
+  <div class="zma-pv-top">
+    <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
+    <div class="zma-pv-title" id="zmaPvTitle">Profile</div>
+  </div>
+
+  <div class="zma-pv-card">
+    <div class="zma-pv-avatar" id="zmaPvAvatar">Z</div>
+    <div class="zma-pv-info">
+      <div class="zma-pv-name" id="zmaPvName">user</div>
+      <div class="zma-pv-handle" id="zmaPvUsername">@user</div>
+      <div class="zma-pv-id-row">
+        <span class="zma-pv-id-text" id="zmaPvIdValue">ID: 0010000000</span>
+        <button type="button" class="zma-pv-copy-btn" id="zmaPvCopyIdBtn">نسخ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zma-pv-section">
+    <button type="button" class="zma-pv-dd-btn" id="zmaPvLangToggle" aria-expanded="false" aria-controls="zmaPvLangMenu">
+      <span id="zmaPvLangLabel">Language</span>
+      <span id="zmaPvLangCurrent">العربية</span>
+    </button>
+    <div class="zma-pv-dd-menu" id="zmaPvLangMenu" role="menu">
+      <button type="button" class="zma-pv-dd-item" data-zma-lang="ar">
+        <span>العربية</span>
+        <span>AR</span>
+      </button>
+      <button type="button" class="zma-pv-dd-item" data-zma-lang="en">
+        <span>English</span>
+        <span>EN</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="zma-pv-logout-wrap" id="zmaPvLogoutSlot">
+    <button type="button" id="zmaPvLogoutActionBtn">تسجيل الخروج</button>
+  </div>
+</section>
+
+<div id="zmaLogoutConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="zma-lc-box">
+    <div class="zma-lc-msg" id="zmaLogoutConfirmText">هل أنت متأكد أنك تريد تسجيل الخروج؟</div>
+    <div class="zma-lc-actions">
+      <button type="button" class="zma-lc-btn" id="zmaLogoutCancelBtn">إلغاء</button>
+      <button type="button" class="zma-lc-btn black-confirm" id="zmaLogoutConfirmBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<script src="chat-tab.js"></script>
+
+<script id="zma-v01-script">
+(function () {
+  var K_ACTIVE = "zaki_v01_active_user";
+  var K_VISIBLE = "zaki_v01_visible_accounts";
+  var K_USERS = "zaki_v01_local_users_cache";
+  var K_LANG = "zaki_lang";
+
+  var activeTab = 1; // 0=المنزل، 1=الشات، 2=Play المقفلة، 3=الأصدقاء
+
+  function getLang() {
+    try {
+      var l = localStorage.getItem(K_LANG) || document.documentElement.lang || "ar";
+      return l === "en" ? "en" : "ar";
+    } catch (e) {
+      return "ar";
+    }
+  }
+
+  function setLang(l) {
+    var lang = l === "en" ? "en" : "ar";
+    try { localStorage.setItem(K_LANG, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    if (document.body) {
+      document.body.setAttribute("lang", lang);
+      document.body.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    }
+    syncAll();
+  }
+
+  function readJson(k, fb) {
+    try {
+      var raw = localStorage.getItem(k);
+      if (!raw) return fb;
+      var p = JSON.parse(raw);
+      return (p !== null && p !== undefined) ? p : fb;
+    } catch (e) {
+      return fb;
+    }
+  }
+
+  function writeJson(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+
+  function genId001() {
+    var existing = new Set(readJson(K_USERS, []).map(function (u) { return String(u.id); }));
+    for (var attempt = 0; attempt < 150; attempt++) {
+      var tail = "";
+      for (var i = 0; i < 7; i++) {
+        tail += String(Math.floor(Math.random() * 10));
+      }
+      var id = "001" + tail;
+      if (!existing.has(id)) return id;
+    }
+    return "001" + String(Date.now()).slice(-7);
+  }
+
+  function getCurrentUser() {
+    var u = readJson(K_ACTIVE, null);
+    return (u && u.id) ? u : null;
+  }
+
+  function saveUserSession(u) {
+    if (!u || !u.id) {
+      try { localStorage.removeItem(K_ACTIVE); } catch (e) {}
+      return;
+    }
+    writeJson(K_ACTIVE, u);
+    var users = readJson(K_USERS, []);
+    var idx = users.findIndex(function (x) {
+      return String(x.id) === String(u.id) || String(x.username || "").toLowerCase() === String(u.username || "").toLowerCase();
+    });
+    if (idx >= 0) {
+      users[idx] = Object.assign({}, users[idx], u);
+    } else {
+      users.push(u);
+    }
+    writeJson(K_USERS, users);
+
+    var vis = readJson(K_VISIBLE, []);
+    vis = vis.filter(function (x) { return String(x.id) !== String(u.id); });
+    vis.unshift({
+      id: String(u.id),
+      name: String(u.name || u.username || "User"),
+      username: String(u.username || "user")
+    });
+    writeJson(K_VISIBLE, vis.slice(0, 8));
+  }
+
+  function getFriendsForUser(userId) {
+    var users = readJson(K_USERS, []);
+    var found = users.find(function (u) { return String(u.id) === String(userId); });
+    if (found && Array.isArray(found.friends)) return found.friends;
+    var cur = getCurrentUser();
+    return (cur && Array.isArray(cur.friends)) ? cur.friends : [];
+  }
+
+  function removeFromVisibleList(accId) {
+    var vis = readJson(K_VISIBLE, []).filter(function (x) { return String(x.id) !== String(accId); });
+    writeJson(K_VISIBLE, vis);
+    renderVisibleAccounts();
+  }
+
+  function findAuthForm() {
+    var forms = Array.from(document.querySelectorAll("form"));
+    for (var i = 0; i < forms.length; i++) {
+      var f = forms[i];
+      if (f.closest("#zmaProfileView") || f.closest("#zmaLogoutConfirmModal")) continue;
+      if (f.querySelector('input[type="password"]')) return f;
+    }
+    return null;
+  }
+
+  function isSignUpModeActive() {
+    var form = findAuthForm();
+    if (!form) return false;
+    var activeToggle = form.querySelector('[aria-pressed="true"], .active, .is-active, [data-mode="signup"], [data-tab="signup"]');
+    if (activeToggle && /sign\s*up|create|register|إنشاء/i.test(activeToggle.textContent || "")) return true;
+    var textInputs = Array.from(form.querySelectorAll('input:not([type="password"]):not([type="hidden"])')).filter(function (inp) {
+      return inp.offsetParent !== null;
+    });
+    return textInputs.length >= 2;
+  }
+
+  function ensureConfirmPasswordAndAccountsUI() {
+    var form = findAuthForm();
+    if (!form) return;
+
+    var isAr = getLang() === "ar";
+    var passInputs = Array.from(form.querySelectorAll('input[type="password"]'));
+    var mainPass = passInputs[0] || null;
+    var confirmPass = document.getElementById("zmaV01ConfirmPassInput");
+
+    if (mainPass && !confirmPass) {
+      var box = document.createElement("div");
+      box.className = "zma-v01-pass-box";
+      box.id = "zmaV01ConfirmPassBox";
+
+      confirmPass = document.createElement("input");
+      confirmPass.type = "password";
+      confirmPass.id = "zmaV01ConfirmPassInput";
+      confirmPass.className = mainPass.className;
+
+      var eye2 = document.createElement("button");
+      eye2.type = "button";
+      eye2.className = "zma-v01-eye-toggle";
+      eye2.setAttribute("data-eye-for", "zmaV01ConfirmPassInput");
+      eye2.innerHTML = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      box.appendChild(confirmPass);
+      box.appendChild(eye2);
+      mainPass.insertAdjacentElement("afterend", box);
+
+      if (!mainPass.parentElement.classList.contains("zma-v01-pass-box")) {
+        var wrap1 = document.createElement("div");
+        wrap1.className = "zma-v01-pass-box";
+        mainPass.parentNode.insertBefore(wrap1, mainPass);
+        wrap1.appendChild(mainPass);
+        var eye1 = document.createElement("button");
+        eye1.type = "button";
+        eye1.className = "zma-v01-eye-toggle";
+        eye1.setAttribute("data-eye-for", mainPass.id || "zmaV01MainPass");
+        if (!mainPass.id) mainPass.id = "zmaV01MainPass";
+        eye1.setAttribute("data-eye-for", mainPass.id);
+        eye1.innerHTML = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        wrap1.appendChild(eye1);
+      }
+    }
+
+    if (confirmPass) {
+      confirmPass.placeholder = isAr ? "أعد كتابة كلمة السر للتأكيد" : "Confirm password";
+    }
+
+    var savedBox = document.getElementById("zmaV01SavedAccountsBox");
+    if (!savedBox) {
+      savedBox = document.createElement("div");
+      savedBox.id = "zmaV01SavedAccountsBox";
+      savedBox.className = "zma-v01-saved-accounts";
+      form.insertBefore(savedBox, form.firstChild);
+    }
+    renderVisibleAccounts();
+  }
+
+  function renderVisibleAccounts() {
+    var box = document.getElementById("zmaV01SavedAccountsBox");
+    if (!box) return;
+    var isAr = getLang() === "ar";
+    var vis = readJson(K_VISIBLE, []);
+    box.innerHTML = "";
+
+    if (!vis.length) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "block";
+    var heading = document.createElement("div");
+    heading.className = "zma-v01-saved-heading";
+    heading.textContent = isAr ? "الحسابات الموجودة" : "Saved Accounts";
+    box.appendChild(heading);
+
+    vis.forEach(function (acc) {
+      var item = document.createElement("div");
+      item.className = "zma-v01-saved-item";
+
+      var pick = document.createElement("div");
+      pick.className = "zma-v01-saved-pick";
+
+      var circle = document.createElement("div");
+      circle.className = "zma-v01-saved-circle";
+      circle.textContent = ((acc.name || acc.username || "U").trim().slice(0, 1) || "U").toUpperCase();
+
+      var txt = document.createElement("div");
+      txt.className = "zma-v01-saved-text";
+
+      var nm = document.createElement("div");
+      nm.className = "zma-v01-saved-name";
+      nm.textContent = acc.name || acc.username;
+
+      var sub = document.createElement("div");
+      sub.className = "zma-v01-saved-sub";
+      sub.textContent = "ID: " + acc.id;
+
+      txt.appendChild(nm);
+      txt.appendChild(sub);
+      pick.appendChild(circle);
+      pick.appendChild(txt);
+
+      pick.addEventListener("click", function () {
+        var form = findAuthForm();
+        if (!form) return;
+        var inputs = Array.from(form.querySelectorAll('input:not([type="password"]):not([type="hidden"])'));
+        var targetInp = inputs[inputs.length - 1] || inputs[0];
+        if (targetInp) targetInp.value = acc.name || acc.username || "";
+        var pInp = form.querySelector('input[type="password"]');
+        if (pInp) {
+          pInp.value = "";
+          pInp.focus();
+        }
+      });
+
+      var dots = document.createElement("button");
+      dots.type = "button";
+      dots.className = "zma-v01-three-dots";
+      dots.textContent = "⋮";
+
+      var menu = document.createElement("div");
+      menu.className = "zma-v01-acc-menu";
+
+      var remBtn = document.createElement("button");
+      remBtn.type = "button";
+      remBtn.className = "zma-v01-acc-remove";
+      remBtn.textContent = isAr ? "إزالة من القائمة" : "Remove from list";
+      remBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        menu.classList.remove("is-open");
+        removeFromVisibleList(acc.id);
+      });
+
+      dots.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        document.querySelectorAll(".zma-v01-acc-menu.is-open").forEach(function (m) {
+          if (m !== menu) m.classList.remove("is-open");
+        });
+        menu.classList.toggle("is-open");
+      });
+
+      menu.appendChild(remBtn);
+      item.appendChild(pick);
+      item.appendChild(dots);
+      item.appendChild(menu);
+      box.appendChild(item);
+    });
+  }
+
+  function bindAuthFormValidation() {
+    var form = findAuthForm();
+    if (!form || form.dataset.zmaV01Bound === "1") return;
+    form.dataset.zmaV01Bound = "1";
+
+    form.addEventListener("submit", function (ev) {
+      var isAr = getLang() === "ar";
+      var passInputs = Array.from(form.querySelectorAll('input[type="password"]'));
+      var p1 = passInputs[0] ? passInputs[0].value : "";
+      var p2 = passInputs[1] ? passInputs[1].value : p1;
+
+      if (p1 !== p2) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        alert(isAr ? "كلمتا السر غير متطابقتين." : "Passwords do not match.");
+        return;
+      }
+
+      var textInputs = Array.from(form.querySelectorAll('input:not([type="password"]):not([type="hidden"])'));
+      var displayName = (textInputs[0] ? textInputs[0].value : "").trim();
+      var userName = (textInputs[1] ? textInputs[1].value : displayName).trim().replace(/^@+/, "");
+
+      var users = readJson(K_USERS, []);
+      var existing = users.find(function (u) {
+        return String(u.username || "").toLowerCase() === userName.toLowerCase() ||
+               String(u.name || "").toLowerCase() === displayName.toLowerCase();
+      });
+
+      if (existing) {
+        if (existing.password && existing.password !== p1) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          alert(isAr ? "كلمة السر غير صحيحة." : "Incorrect password.");
+          return;
+        }
+        saveUserSession(existing);
+      } else {
+        var created = {
+          id: genId001(),
+          name: displayName || userName || "User",
+          username: (userName || displayName || "user").toLowerCase(),
+          password: p1,
+          friends: []
+        };
+        saveUserSession(created);
+      }
+
+      setTimeout(function () {
+        syncAll();
+      }, 60);
+    }, true);
+  }
+
+  function enhanceThirdDockTabAsLockedPlay() {
+    var dock = document.querySelector(".zma-dock");
+    if (!dock) return;
+    var children = Array.from(dock.children).filter(function (el) {
+      return el.id !== "zmaDockCurveSvg";
+    });
+    var third = children[2];
+    if (!third) return;
+
+    if (!third.querySelector(".zma-play-lock-overlay")) {
+      var ov = document.createElement("span");
+      ov.className = "zma-play-lock-overlay";
+      ov.setAttribute("aria-hidden", "true");
+      ov.innerHTML = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11"/></svg>';
+      third.appendChild(ov);
+    }
+  }
+
+  function ensureDockCurve() {
+    var dock = document.querySelector(".zma-dock");
+    if (!dock) return;
+    var svg = document.getElementById("zmaDockCurveSvg");
+    var path = document.getElementById("zmaDockCurvePath");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("id", "zmaDockCurveSvg");
+      svg.setAttribute("viewBox", "0 0 1000 22");
+      svg.setAttribute("preserveAspectRatio", "none");
+      path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("id", "zmaDockCurvePath");
+      svg.appendChild(path);
+      dock.insertBefore(svg, dock.firstChild);
+    }
+    var r = dock.getBoundingClientRect();
+    if (r.width <= 0) return;
+    svg.setAttribute("viewBox", "0 0 " + Math.round(r.width) + " 22");
+
+    var btns = Array.from(dock.children).filter(function (el) {
+      return el.id !== "zmaDockCurveSvg";
+    });
+    var activeEl = btns[activeTab] || btns[1] || btns[0];
+    var w = Math.round(r.width);
+    var baseY = 18;
+    var archY = 5;
+    if (!activeEl) {
+      path.setAttribute("d", "M 0 " + baseY + " L " + w + " " + baseY);
+      return;
+    }
+    var b = activeEl.getBoundingClientRect();
+    var cx = Math.max(46, Math.min(w - 46, b.left - r.left + b.width / 2));
+    var span = 54;
+    var lx = Math.max(0, cx - span);
+    var rx = Math.min(w, cx + span);
+    path.setAttribute(
+      "d",
+      "M 0 " + baseY +
+      " L " + lx.toFixed(1) + " " + baseY +
+      " C " + (lx + 20).toFixed(1) + " " + baseY + ", " + (cx - 26).toFixed(1) + " " + archY + ", " + cx.toFixed(1) + " " + archY +
+      " C " + (cx + 26).toFixed(1) + " " + archY + ", " + (rx - 20).toFixed(1) + " " + baseY + ", " + rx.toFixed(1) + " " + baseY +
+      " L " + w + " " + baseY
+    );
+  }
+
+  function runIdSearch() {
+    var isAr = getLang() === "ar";
+    var inp = document.getElementById("zmaV01IdSearchInput");
+    var resBox = document.getElementById("zmaV01IdSearchResults");
+    var msgEl = document.getElementById("zmaV01IdSearchMsg");
+    if (!inp || !resBox || !msgEl) return;
+
+    var q = inp.value.replace(/\D/g, "").trim();
+    resBox.innerHTML = "";
+    msgEl.textContent = "";
+
+    if (!q) return;
+
+    var cur = getCurrentUser();
+    var users = readJson(K_USERS, []);
+    var matches = users.filter(function (u) {
+      if (!u || !u.id) return false;
+      if (cur && String(u.id) === String(cur.id)) return false;
+      return String(u.id).includes(q);
+    });
+
+    if (!matches.length) {
+      msgEl.textContent = isAr ? "لا توجد نتائج لهذا الـ ID." : "No matching ID found.";
+      return;
+    }
+
+    var myFriends = getFriendsForUser(cur ? cur.id : "");
+    matches.forEach(function (person) {
+      var card = document.createElement("div");
+      card.className = "zma-v01-result-card";
+
+      var info = document.createElement("div");
+      info.className = "zma-v01-result-info";
+
+      var t = document.createElement("div");
+      t.className = "zma-v01-result-title";
+      t.textContent = person.name || person.username || person.id;
+
+      var d = document.createElement("div");
+      d.className = "zma-v01-result-id";
+      d.textContent = "ID: " + person.id;
+
+      info.appendChild(t);
+      info.appendChild(d);
+
+      var already = myFriends.some(function (f) { return String(f.id) === String(person.id); });
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zma-v01-add-btn";
+      btn.textContent = already ? (isAr ? "مضاف" : "Added") : (isAr ? "إضافة" : "Add");
+      btn.disabled = already;
+
+      btn.addEventListener("click", function () {
+        if (!cur) return;
+        var nextF = getFriendsForUser(cur.id).slice();
+        if (!nextF.some(function (f) { return String(f.id) === String(person.id); })) {
+          nextF.unshift({
+            id: String(person.id),
+            name: String(person.name || person.username || person.id),
+            username: String(person.username || ""),
+            addedAt: Date.now()
+          });
+        }
+        cur.friends = nextF;
+        saveUserSession(cur);
+        btn.textContent = isAr ? "مضاف" : "Added";
+        btn.disabled = true;
+        if (window.ZAKI_CHAT_TAB && typeof window.ZAKI_CHAT_TAB.render === "function") {
+          window.ZAKI_CHAT_TAB.render();
+        }
+      });
+
+      card.appendChild(info);
+      card.appendChild(btn);
+      resBox.appendChild(card);
+    });
+  }
+
+  function syncProfile() {
+    var isAr = getLang() === "ar";
+    var u = getCurrentUser();
+    var nm = (u && u.name) ? String(u.name) : "user";
+    var un = (u && u.username) ? "@" + String(u.username).replace(/^@+/, "") : "@user";
+    var idVal = (u && u.id) ? String(u.id) : genId001();
+
+    var pvTitle = document.getElementById("zmaPvTitle");
+    var pvBack = document.getElementById("zmaProfileBackBtn");
+    var pvAv = document.getElementById("zmaPvAvatar");
+    var pvName = document.getElementById("zmaPvName");
+    var pvHandle = document.getElementById("zmaPvUsername");
+    var pvId = document.getElementById("zmaPvIdValue");
+    var pvCopy = document.getElementById("zmaPvCopyIdBtn");
+    var pvLangL = document.getElementById("zmaPvLangLabel");
+    var pvLangC = document.getElementById("zmaPvLangCurrent");
+    var loBtn = document.getElementById("zmaPvLogoutActionBtn");
+    var loTxt = document.getElementById("zmaLogoutConfirmText");
+    var loCan = document.getElementById("zmaLogoutCancelBtn");
+    var loCon = document.getElementById("zmaLogoutConfirmBtn");
+
+    if (pvTitle) pvTitle.textContent = isAr ? "الملف الشخصي" : "Profile";
+    if (pvBack) pvBack.textContent = isAr ? "رجوع" : "Back";
+    if (pvAv) pvAv.textContent = (nm.trim().slice(0, 1) || "U").toUpperCase();
+    if (pvName) pvName.textContent = nm;
+    if (pvHandle) pvHandle.textContent = un;
+    if (pvId) pvId.textContent = "ID: " + idVal;
+    if (pvCopy) {
+      pvCopy.textContent = isAr ? "نسخ" : "Copy";
+      pvCopy.setAttribute("data-id", idVal);
+    }
+    if (pvLangL) pvLangL.textContent = isAr ? "اللغة" : "Language";
+    if (pvLangC) pvLangC.textContent = isAr ? "العربية" : "English";
+    if (loBtn) loBtn.textContent = isAr ? "تسجيل الخروج" : "Log out";
+    if (loTxt) loTxt.textContent = isAr ? "هل أنت متأكد أنك تريد تسجيل الخروج؟" : "Are you sure you want to log out?";
+    if (loCan) loCan.textContent = isAr ? "إلغاء" : "Cancel";
+    if (loCon) loCon.textContent = isAr ? "تسجيل الخروج" : "Log out";
+  }
+
+  function syncScreens() {
+    var isAr = getLang() === "ar";
+    var user = getCurrentUser();
+    var chatV = document.getElementById("zmaV01ChatView");
+    var friV = document.getElementById("zmaV01FriendsView");
+    var wip = document.getElementById("zmaWipShell");
+    var wipT = document.getElementById("zmaWipTitle");
+    var wipM = document.getElementById("zmaWipMsg");
+    var note = document.getElementById("zmaV01FriendsNote");
+    var sInp = document.getElementById("zmaV01IdSearchInput");
+
+    if (note) {
+      note.textContent = isAr ? "ابحث عن أصدقائك بواسطة الـ ID" : "Search for friends by ID";
+    }
+    if (sInp) {
+      sInp.placeholder = isAr ? "اكتب الـ ID (مثال: 001...)" : "Type ID (e.g. 001...)";
+    }
+
+    var showAppViews = Boolean(user);
+
+    if (chatV) {
+      var showChat = showAppViews && (activeTab === 1);
+      chatV.classList.toggle("is-visible", showChat);
+      if (showChat && window.ZAKI_CHAT_TAB && typeof window.ZAKI_CHAT_TAB.render === "function") {
+        window.ZAKI_CHAT_TAB.render();
+      }
+    }
+
+    if (friV) {
+      friV.classList.toggle("is-visible", showAppViews && (activeTab === 3));
+    }
+
+    if (wip && wipT && wipM) {
+      if (showAppViews && activeTab === 0) {
+        wipT.textContent = isAr ? "المنزل" : "Home";
+        wipM.textContent = isAr ? "واجهة المنزل قيد التطوير." : "Home is under development.";
+        wip.classList.add("is-visible");
+      } else {
+        wip.classList.remove("is-visible");
+      }
+    }
+
+    enhanceThirdDockTabAsLockedPlay();
+    ensureDockCurve();
+  }
+
+  function syncAll() {
+    ensureConfirmPasswordAndAccountsUI();
+    bindAuthFormValidation();
+    syncProfile();
+    syncScreens();
+  }
+
+  window.ZAKI_V01 = {
+    getLang: getLang,
+    setLang: setLang,
+    getCurrentUser: getCurrentUser,
+    getFriendsForUser: getFriendsForUser
+  };
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".zma-v01-saved-item")) {
+      document.querySelectorAll(".zma-v01-acc-menu.is-open").forEach(function (m) {
+        m.classList.remove("is-open");
+      });
+    }
+
+    var eyeBtn = e.target.closest(".zma-v01-eye-toggle");
+    if (eyeBtn) {
+      e.preventDefault();
+      var tid = eyeBtn.getAttribute("data-eye-for");
+      var inp = tid ? document.getElementById(tid) : null;
+      if (inp) inp.type = (inp.type === "password") ? "text" : "password";
+      return;
+    }
+
+    // منع النقر على الخانة الثالثة (Play المقفلة) تماماً
+    var dock = document.querySelector(".zma-dock");
+    if (dock && dock.contains(e.target)) {
+      var children = Array.from(dock.children).filter(function (el) {
+        return el.id !== "zmaDockCurveSvg";
+      });
+      var clickedItem = children.find(function (el) {
+        return el === e.target || el.contains(e.target);
+      });
+      if (clickedItem) {
+        var idx = children.indexOf(clickedItem);
+        if (idx === 2) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        activeTab = idx;
+        setTimeout(syncScreens, 25);
+      }
+    }
+
+    var av = document.getElementById("zmaAvatar");
+    if (av && (e.target === av || av.contains(e.target))) {
+      e.preventDefault();
+      e.stopPropagation();
+      syncProfile();
+      var pv = document.getElementById("zmaProfileView");
+      if (pv) {
+        pv.style.display = "flex";
+        requestAnimationFrame(function () { pv.classList.add("is-open"); });
+      }
+      return;
+    }
+
+    if (e.target.closest("#zmaProfileBackBtn")) {
+      e.preventDefault();
+      var pv2 = document.getElementById("zmaProfileView");
+      var m2 = document.getElementById("zmaPvLangMenu");
+      if (m2) m2.classList.remove("is-open");
+      if (pv2) {
+        pv2.classList.remove("is-open");
+        setTimeout(function () { pv2.style.display = "none"; }, 250);
+      }
+      return;
+    }
+
+    var copyBtn = e.target.closest("#zmaPvCopyIdBtn");
+    if (copyBtn) {
+      e.preventDefault();
+      var isAr = getLang() === "ar";
+      var idToCopy = copyBtn.getAttribute("data-id") || "";
+      if (idToCopy) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(idToCopy).catch(function () {});
+        }
+        var oldTxt = copyBtn.textContent;
+        copyBtn.textContent = isAr ? "تم النسخ" : "Copied";
+        setTimeout(function () { copyBtn.textContent = oldTxt; }, 1400);
+      }
+      return;
+    }
+
+    var lt = e.target.closest("#zmaPvLangToggle");
+    var lm = document.getElementById("zmaPvLangMenu");
+    if (lt && lm) {
+      e.preventDefault();
+      lm.classList.toggle("is-open");
+      return;
+    }
+
+    var li = e.target.closest("[data-zma-lang]");
+    if (li) {
+      e.preventDefault();
+      if (lm) lm.classList.remove("is-open");
+      setLang(li.getAttribute("data-zma-lang"));
+      return;
+    }
+
+    if (e.target.closest("#zmaPvLogoutActionBtn")) {
+      e.preventDefault();
+      var mod = document.getElementById("zmaLogoutConfirmModal");
+      if (mod) {
+        mod.style.display = "flex";
+        requestAnimationFrame(function () { mod.classList.add("is-open"); });
+      }
+      return;
+    }
+
+    if (e.target.closest("#zmaLogoutCancelBtn") || e.target.id === "zmaLogoutConfirmModal") {
+      e.preventDefault();
+      var mod2 = document.getElementById("zmaLogoutConfirmModal");
+      if (mod2) {
+        mod2.classList.remove("is-open");
+        setTimeout(function () { mod2.style.display = "none"; }, 250);
+      }
+      return;
+    }
+
+    if (e.target.closest("#zmaLogoutConfirmBtn")) {
+      e.preventDefault();
+      var mod3 = document.getElementById("zmaLogoutConfirmModal");
+      if (mod3) {
+        mod3.classList.remove("is-open");
+        mod3.style.display = "none";
+      }
+      var pv3 = document.getElementById("zmaProfileView");
+      if (pv3) {
+        pv3.classList.remove("is-open");
+        pv3.style.display = "none";
+      }
+      saveUserSession(null);
+      syncAll();
+      return;
+    }
+  }, true);
+
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "zmaV01IdSearchInput") {
+      runIdSearch();
+    }
+  }, true);
+
+  window.addEventListener("resize", ensureDockCurve);
+
+  function boot() {
+    setLang(getLang());
+    syncAll();
+    setTimeout(syncAll, 200);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
 </script>
