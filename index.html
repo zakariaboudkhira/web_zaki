@@ -42,6 +42,8 @@
 
 
 
+
+
 <style id="zma-final-style">
   #introCard, #msgIntroEn, #msgIntroAr, .welcome-text {
     opacity: 1 !important;
@@ -273,7 +275,6 @@
     animation: zmaSmoothTextReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
     word-break: break-word;
   }
-  /* خط ناعم ومناسب لطابع التطبيق لاسم المستخدم */
   .zma-pv-handle {
     font: inherit;
     font-size: 0.94rem;
@@ -2436,6 +2437,12 @@
 
 
 
+
+</div>
+
+
+
+
 <section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
   <div class="zma-pv-top">
     <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
@@ -2495,9 +2502,34 @@
     if (savedLangInit === "ar" || savedLangInit === "en") {
       selectedAppLang = savedLangInit;
     }
+    var savedBackup = localStorage.getItem("zaki_saved_user");
+    if (savedBackup) {
+      var parsedBackup = JSON.parse(savedBackup);
+      if (parsedBackup && typeof parsedBackup === "object") {
+        if (parsedBackup.name) capturedUserName = String(parsedBackup.name);
+        if (parsedBackup.handle) capturedUserHandle = String(parsedBackup.handle);
+      }
+    }
   } catch (e) {}
 
-  // أصوات ناعمة ومناسبة مع صوت مخصص ومختلف لخانة البروفايل
+  function persistUserBackup(nameVal, handleVal) {
+    try {
+      var cur = {};
+      var raw = localStorage.getItem("zaki_saved_user");
+      if (raw) {
+        try { cur = JSON.parse(raw) || {}; } catch (e0) {}
+      }
+      if (nameVal && nameVal.toLowerCase() !== "user") cur.name = nameVal;
+      if (handleVal && handleVal.toLowerCase() !== "user" && handleVal.toLowerCase() !== "@user") {
+        cur.handle = handleVal;
+      }
+      if (cur.name || cur.handle) {
+        localStorage.setItem("zaki_saved_user", JSON.stringify(cur));
+      }
+    } catch (e) {}
+  }
+
+  // صوت نقر ناعم ومريح موحد للأزرار وللبروفايل
   function playSoftButtonSound(kind) {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -2507,32 +2539,6 @@
         audioCtx.resume().catch(function () {});
       }
       var now = audioCtx.currentTime;
-
-      if (kind === "profile") {
-        // نغمة ثنائية ناعمة وهادئة خاصة بخانة البروفايل
-        var o1 = audioCtx.createOscillator();
-        var o2 = audioCtx.createOscillator();
-        var g = audioCtx.createGain();
-        o1.type = "sine";
-        o2.type = "triangle";
-        o1.frequency.setValueAtTime(528, now);
-        o1.frequency.exponentialRampToValueAtTime(660, now + 0.11);
-        o2.frequency.setValueAtTime(792, now + 0.03);
-        o2.frequency.exponentialRampToValueAtTime(990, now + 0.13);
-
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.032, now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0007, now + 0.14);
-
-        o1.connect(g);
-        o2.connect(g);
-        g.connect(audioCtx.destination);
-        o1.start(now);
-        o2.start(now + 0.02);
-        o1.stop(now + 0.145);
-        o2.stop(now + 0.145);
-        return;
-      }
 
       var osc = audioCtx.createOscillator();
       var gain = audioCtx.createGain();
@@ -2580,6 +2586,9 @@
         capturedUserName = val;
       }
     });
+    if (capturedUserName || capturedUserHandle) {
+      persistUserBackup(capturedUserName, capturedUserHandle);
+    }
   }
 
   function resolveUserIdentity() {
@@ -2592,6 +2601,7 @@
         if (!st) return;
         for (var i = 0; i < st.length; i++) {
           var k = st.key(i) || "";
+          if (k === "zaki_saved_user") continue;
           var v = st.getItem(k) || "";
           if (!v || v.length > 500) continue;
           var kl = k.toLowerCase();
@@ -2642,6 +2652,10 @@
           break;
         }
       }
+    }
+
+    if (nameVal || handleVal) {
+      persistUserBackup(nameVal, handleVal);
     }
 
     var finalName = nameVal || "user";
@@ -2933,8 +2947,12 @@
     }, 260);
   }
 
+  // يشمل واجهة الأخبار، الشات، والواجهات الرئيسية الأخرى
   var mainPhraseMap = {
     arToEn: {
+      "الأخبار": "News",
+      "آخر التحديثات والمستجدات في ZAKI.": "Latest updates and news in ZAKI.",
+      "آخر التحديثات والمستجدات في ZAKI": "Latest updates and news in ZAKI.",
       "الشات": "Chats",
       "المحادثات": "Chats",
       "مساحة المحادثات جاهزة للبدء.": "Chat space is ready to start.",
@@ -2948,6 +2966,9 @@
       "تم": "Done"
     },
     enToAr: {
+      "News": "الأخبار",
+      "Latest updates and news in ZAKI.": "آخر التحديثات والمستجدات في ZAKI.",
+      "Latest updates and news in ZAKI": "آخر التحديثات والمستجدات في ZAKI.",
       "Chats": "الشات",
       "Chat space is ready to start.": "مساحة المحادثات جاهزة للبدء.",
       "Home": "الرئيسية",
@@ -2982,7 +3003,6 @@
     }
   }
 
-  // تطبيق اللغة المختارة وتثبيتها عبر كامل التطبيق وعبر تبديل الخانات السفلية
   function applyWholeAppLanguage(lang, skipNativeClick) {
     var targetLang = (lang === "ar" || lang === "en") ? lang : getEffectiveLang();
     selectedAppLang = targetLang;
@@ -3062,6 +3082,9 @@
   }
 
   function performLogout() {
+    var curIdentity = resolveUserIdentity();
+    persistUserBackup(curIdentity.name, curIdentity.handle);
+
     closeLogoutConfirm();
     closeProfileView();
 
@@ -3080,16 +3103,14 @@
       var keysToRemove = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i) || "";
-        if (/user|auth|session|login|token|account|profile/i.test(k) && !/lang/i.test(k)) {
+        if (k === "zaki_saved_user" || /lang/i.test(k)) continue;
+        if (/user|auth|session|login|token|account|profile/i.test(k)) {
           keysToRemove.push(k);
         }
       }
       keysToRemove.forEach(function (k) { localStorage.removeItem(k); });
       sessionStorage.clear();
     } catch (e) {}
-
-    capturedUserName = "";
-    capturedUserHandle = "";
 
     setTimeout(function () {
       location.reload();
@@ -3125,9 +3146,7 @@
     var isAvatarClick = Boolean(avatar && (e.target === avatar || avatar.contains(e.target)));
 
     var clickedBtn = e.target.closest("button, [role='button'], .zma-dock-btn, #zmaAvatar");
-    if (isAvatarClick) {
-      playSoftButtonSound("profile");
-    } else if (clickedBtn) {
+    if (clickedBtn) {
       var idLow = (clickedBtn.id || "").toLowerCase();
       if (/logout/.test(idLow)) {
         playSoftButtonSound("danger");
@@ -3197,7 +3216,6 @@
       if (ddToggle) ddToggle.setAttribute("aria-expanded", "false");
     }
 
-    // تثبيت اللغة المختارة عند النقر على أي خانة في الشريط السفلي أو أي تبويب آخر
     var isDockTab = Boolean(e.target.closest(".zma-dock-btn, .zma-dock button"));
     setTimeout(function () {
       if (selectedAppLang && !isDockTab) {
