@@ -1,6 +1,9 @@
 {
-  "name": " ",
-  "short_name": " ",
+  "name": "ZAKI",
+  "short_name": "ZAKI",
+  "description": "ZAKI — مساحة للتواصل واللعب مع الأصدقاء",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

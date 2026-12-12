@@ -1,24 +1,19 @@
-const CACHE_NAME = "zaki-pwa-v40";
+const CACHE_NAME = "zaki-pwa-v41";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./css/app.css",
+  "./js/config.js",
+  "./js/i18n.js",
+  "./js/db.js",
+  "./js/app.js",
   "./manifest.json",
   "./zaki.jpg",
   "./icon-192.png",
   "./icon-512.png",
   "./loading.png",
-  "./logo.png",
-  "./continue.png",
-  "./continueS.png",
-  "./en.png",
-  "./ar.png",
-  "./downloadwhite.png",
-  "./dowloadblack.png",
-  "./signenwhite.png",
-  "./signenblack.png",
-  "./signarwhite.png",
-  "./signarblack.png"
+  "./logo.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -45,7 +40,12 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+
   const url = new URL(event.request.url);
+
+  // لا نتدخل في طلبات Supabase أو أي نطاق خارجي
+  if (url.origin !== self.location.origin) return;
+
   const isCodeAsset =
     event.request.mode === "navigate" ||
     url.pathname.endsWith(".html") ||
@@ -69,7 +69,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200 && url.origin === self.location.origin) {
+        if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
         }

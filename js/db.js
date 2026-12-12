@@ -1,0 +1,207 @@
+/* ============================================================
+   ZAKI · طبقة الوصول إلى Supabase
+   تعتمد على: js/config.js + مكتبة supabase-js (window.supabase)
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var cfg = window.ZAKI_SUPABASE || {};
+  if (!cfg.url || !cfg.anonKey) {
+    console.error("[ZAKI] إعدادات Supabase ناقصة في js/config.js");
+    return;
+  }
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    console.error("[ZAKI] مكتبة supabase-js لم تُحمَّل");
+    return;
+  }
+
+  var client = window.supabase.createClient(cfg.url, cfg.anonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
+
+  /* ---------- الجلسة والملف الشخصي ---------- */
+
+  async function getSession() {
+    var res = await client.auth.getSession();
+    if (res.error) throw res.error;
+    return res.data.session || null;
+  }
+
+  async function getMyProfile() {
+    var session = await getSession();
+    if (!session) return null;
+
+    var res = await client
+      .from("profiles")
+      .select("id, user_code, username, display_name, onboarding_done, created_at")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (res.error) throw res.error;
+    return res.data || null;
+  }
+
+  async function updateMyProfile(patch) {
+    var session = await getSession();
+    if (!session) throw new Error("not_authenticated");
+
+    var res = await client
+      .from("profiles")
+      .update(patch)
+      .eq("id", session.user.id)
+      .select("id, user_code, username, display_name, onboarding_done")
+      .single();
+
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  /* ---------- التسجيل والدخول ---------- */
+
+  async function isUsernameAvailable(username) {
+    var res = await client.rpc("username_available", { p_username: username });
+    if (res.error) throw res.error;
+    return res.data === true;
+  }
+
+  async function signUp(params) {
+    var res = await client.auth.signUp({
+      email: params.email,
+      password: params.password,
+      options: {
+        data: {
+          username: params.username,
+          display_name: params.displayName
+        }
+      }
+    });
+    if (res.error) throw res.error;
+    return res.data; // { user, session } — session = null إذا كان تأكيد البريد مفعّلًا
+  }
+
+  async function signIn(email, password) {
+    var res = await client.auth.signInWithPassword({ email: email, password: password });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function signOut() {
+    var res = await client.auth.signOut();
+    if (res.error) throw res.error;
+  }
+
+  function onAuthChange(callback) {
+    var subscription = client.auth.onAuthStateChange(function (event, session) {
+      callback(event, session);
+    });
+    return subscription.data.subscription;
+  }
+
+  /* ---------- الأصدقاء ---------- */
+
+  async function findUser(query) {
+    var res = await client.rpc("find_user", { p_query: String(query || "") });
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function addFriendByCode(code) {
+    var res = await client.rpc("add_friend_by_code", { p_code: String(code || "") });
+    if (res.error) throw res.error;
+    return (res.data && res.data[0]) || null;
+  }
+
+  async function myFriends() {
+    var res = await client.rpc("my_friends");
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  /* ---------- الغرف والرسائل ---------- */
+
+  async function createRoom(name, color) {
+    var res = await client.rpc("create_room", { p_name: name, p_color: color || "#7c3aed" });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function joinRoomByCode(code) {
+    var res = await client.rpc("join_room_by_code", { p_code: String(code || "") });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function myRooms() {
+    var res = await client.rpc("my_rooms");
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function openDirectRoom(friendCode) {
+    var res = await client.rpc("open_direct_room", { p_friend_code: String(friendCode || "") });
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function roomMessages(roomId, limit) {
+    var res = await client
+      .from("messages")
+      .select("id, room_id, sender_id, body, created_at, profiles:profiles!messages_sender_id_fkey(username, display_name)")
+      .eq("room_id", roomId)
+      .order("created_at", { ascending: false })
+      .limit(limit || 50);
+    if (res.error) throw res.error;
+    return (res.data || []).reverse();
+  }
+
+  async function sendMessage(roomId, body) {
+    var session = await getSession();
+    if (!session) throw new Error("not_authenticated");
+
+    var res = await client
+      .from("messages")
+      .insert({ room_id: roomId, sender_id: session.user.id, body: body })
+      .select("id, room_id, sender_id, body, created_at")
+      .single();
+
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  function subscribeToRoom(roomId, onMessage) {
+    return client
+      .channel("room:" + roomId)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
+        function (payload) { onMessage(payload.new); }
+      )
+      .subscribe();
+  }
+
+  window.ZakiDB = {
+    client: client,
+    getSession: getSession,
+    getMyProfile: getMyProfile,
+    updateMyProfile: updateMyProfile,
+    isUsernameAvailable: isUsernameAvailable,
+    signUp: signUp,
+    signIn: signIn,
+    signOut: signOut,
+    onAuthChange: onAuthChange,
+    findUser: findUser,
+    addFriendByCode: addFriendByCode,
+    myFriends: myFriends,
+    createRoom: createRoom,
+    joinRoomByCode: joinRoomByCode,
+    myRooms: myRooms,
+    openDirectRoom: openDirectRoom,
+    roomMessages: roomMessages,
+    sendMessage: sendMessage,
+    subscribeToRoom: subscribeToRoom
+  };
+})();
