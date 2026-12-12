@@ -85,7 +85,7 @@
       "people.add": "إضافة",
       "people.added": "صديق",
       "people.adding": "…",
-      "people.listTitle": "أصدقائي",
+      "people.listTitle": "قائمة أصدقائي",
       "people.empty": "لا يوجد أصدقاء بعد.",
       "people.addError": "تعذر إضافة الصديق.",
       "people.self": "هذا رقمك أنت.",
@@ -93,9 +93,6 @@
       "profile.title": "الملف الشخصي",
       "profile.language": "اللغة",
       "profile.logout": "تسجيل الخروج",
-      "profile.logoutConfirm": "هل أنت متأكد من تسجيل الخروج؟",
-      "profile.logoutYes": "نعم، خروج",
-      "profile.logoutNo": "إلغاء",
 
       "error.generic": "حدث خطأ غير متوقع، حاول مجددًا.",
       "error.offline": "تحقق من اتصالك بالإنترنت."
@@ -187,9 +184,6 @@
       "profile.title": "Profile",
       "profile.language": "Language",
       "profile.logout": "Log out",
-      "profile.logoutConfirm": "Are you sure you want to log out?",
-      "profile.logoutYes": "Yes, log out",
-      "profile.logoutNo": "Cancel",
 
       "error.generic": "Something went wrong. Please try again.",
       "error.offline": "Check your internet connection."

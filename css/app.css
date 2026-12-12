@@ -6,6 +6,38 @@
 .zf-msg.is-error { color: #fca5a5; }
 .zf-msg.is-ok { color: #86efac; }
 
+/* ---------- أشرطة التمرير ---------- */
+.zma-body,
+#zmaV01ProfileModal {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.zma-body::-webkit-scrollbar,
+#zmaV01ProfileModal::-webkit-scrollbar {
+  width: 8px;
+  height: 0;
+}
+
+.zma-body::-webkit-scrollbar-thumb,
+#zmaV01ProfileModal::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.zma-body::-webkit-scrollbar-thumb:hover,
+#zmaV01ProfileModal::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+  background-clip: padding-box;
+}
+
+.zma-body::-webkit-scrollbar-track,
+#zmaV01ProfileModal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 /* ---------- حقل كلمة السر وزر الإظهار ---------- */
 .zf-pass-wrap {
   position: relative;
@@ -41,7 +73,7 @@
 .zma-view {
   width: 100%;
   max-width: 520px;
-  margin: 0 auto;
+  margin: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -90,122 +122,30 @@
 }
 
 /* ---------- الرئيسية ---------- */
-.zma-hello {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 6px;
-  padding: 8px 0 4px;
-}
-
-.zma-hello-av {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  display: flex;
+.zma-home-only {
   align-items: center;
   justify-content: center;
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: #030304;
-  background: linear-gradient(145deg, #ffffff, #cfcfd8);
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
-  margin-bottom: 4px;
-}
-
-.zma-hello-title {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.zma-hello-sub {
-  margin: 0;
-  font-size: 0.9rem;
-  color: #a9a9b8;
-  unicode-bidi: plaintext;
-}
-
-.zma-id-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: "label label" "value copy";
-  align-items: center;
-  gap: 4px 12px;
-  padding: 16px 18px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-}
-
-.zma-id-label {
-  grid-area: label;
-  font-size: 0.8rem;
-  color: #a9a9b8;
-}
-
-.zma-id-value {
-  grid-area: value;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #ffffff;
-}
-
-.zma-id-copy {
-  grid-area: copy;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.16s ease, background-color 0.2s ease;
-}
-
-.zma-id-copy:active { transform: scale(0.95); }
-
-.zma-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-}
-
-.zma-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 14px 10px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.zma-stat-num {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.zma-stat-label {
-  font-size: 0.78rem;
-  color: #a9a9b8;
-}
-
-.zma-home-hint {
-  margin: 2px 0 0;
   text-align: center;
-  font-size: 0.82rem;
-  line-height: 1.7;
-  color: #9a9aa8;
+}
+
+.zma-home-welcome {
+  margin: 0;
+  max-width: 560px;
+  font-size: clamp(1.55rem, 6vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.55;
+  color: #ffffff;
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.30), 0 0 60px rgba(255, 255, 255, 0.10);
+  animation: zmaHomeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes zmaHomeIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(7px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-home-welcome { animation: none; }
 }
 
 /* ---------- القوائم ---------- */
@@ -284,33 +224,96 @@
 }
 
 /* ---------- البحث عن الأصدقاء ---------- */
+.zma-friends-page { gap: 12px; }
+
+@keyframes zmaSearchGlow {
+  0%, 100% {
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 22px rgba(255, 255, 255, 0.06);
+  }
+  50% {
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 42px rgba(255, 255, 255, 0.14);
+  }
+}
+
 .zma-search-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(12, 15, 22, 0.9);
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  animation: zmaSearchGlow 4.6s ease-in-out infinite;
+  transition: border-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+.zma-search-card:focus-within {
+  animation: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 0 44px rgba(255, 255, 255, 0.18);
+}
+
+.zma-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .zma-search-input {
-  width: 100%;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.05);
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 10, 15, 0.65);
   color: #ffffff;
   font: inherit;
   font-size: 0.92rem;
   outline: none;
-  text-align: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  transition: border-color 0.2s ease;
+  text-align: start;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.zma-search-input:focus { border-color: rgba(255, 255, 255, 0.5); }
+.zma-search-input::placeholder { color: rgba(203, 213, 225, 0.45); }
+.zma-search-input:focus {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+.zma-search-btn {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #08090d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+}
+
+.zma-search-btn svg { width: 20px; height: 20px; }
+.zma-search-btn:hover { box-shadow: 0 0 30px rgba(255, 255, 255, 0.5); }
+.zma-search-btn:active { transform: scale(0.94); }
+.zma-search-btn:disabled { opacity: 0.55; cursor: default; }
+
+.zma-search-hint {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: rgba(203, 213, 225, 0.55);
+  text-align: start;
+}
+
+.zma-friends-list-title { margin: 2px 0 0; }
 
 .zma-search-status {
   min-height: 18px;
@@ -319,10 +322,18 @@
   color: #9aa6b8;
 }
 
+.zma-search-status:empty {
+  min-height: 0;
+}
+
 .zma-search-results {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.zma-search-results:empty {
+  display: none;
 }
 
 .zma-search-row {
@@ -362,6 +373,10 @@
   color: #cfcfe0;
   font-size: 0.76rem;
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-search-card { animation: none; }
 }
 
 /* ---------- الشات ---------- */
@@ -525,16 +540,6 @@
   stroke-linejoin: round;
 }
 
-/* ---------- الملف الشخصي ---------- */
-.zma-v01-pm-un,
-.zma-v01-pm-id {
-  unicode-bidi: plaintext;
-}
-
-#zmaV01ProfileModal {
-  overscroll-behavior: contain;
-}
-
 /* ---------- الهاتف ---------- */
 @media (max-width: 480px) {
   .zma-header {
@@ -566,8 +571,7 @@
   }
 
   .zma-view-title { font-size: 1.25rem; }
-  .zma-hello-av { width: 62px; height: 62px; font-size: 1.4rem; }
-  .zma-hello-title { font-size: 1.2rem; }
+  .zma-home-welcome { font-size: 1.5rem; }
 
   .zma-bubble { max-width: 88%; }
 

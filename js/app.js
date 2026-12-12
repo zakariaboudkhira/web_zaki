@@ -12,6 +12,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var delay = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
+  var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
+
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -432,52 +436,37 @@
   /* ---------- الرئيسية ---------- */
 
   function renderHome() {
-    var name = displayName();
-    var code = state.profile ? state.profile.user_code : "";
-
-    el.body.innerHTML = '<div class="zma-view">' +
-      '<div class="zma-hello">' +
-        '<div class="zma-hello-av">' + esc(initials()) + '</div>' +
-        '<h2 class="zma-hello-title">' + esc(T("home.welcome", { name: name })) + '</h2>' +
-        '<p class="zma-hello-sub">@' + esc(state.profile ? state.profile.username : "") + '</p>' +
-      '</div>' +
-      '<div class="zma-id-card">' +
-        '<div class="zma-id-label">' + esc(T("home.yourId")) + '</div>' +
-        '<div class="zma-id-value" id="zmaHomeId" dir="ltr">' + esc(code) + '</div>' +
-        '<button type="button" class="zma-id-copy" id="zmaHomeCopyBtn">' + esc(T("common.copy")) + '</button>' +
-      '</div>' +
-      '<div class="zma-stats" id="zmaHomeStats">' +
-        '<div class="zma-stat"><span class="zma-stat-num">…</span><span class="zma-stat-label">' + esc(T("home.friendsCount")) + '</span></div>' +
-      '</div>' +
-      '<p class="zma-home-hint">' + esc(T("home.hint")) + '</p>' +
+    el.body.innerHTML = '<div class="zma-view zma-home-only">' +
+      '<h2 class="zma-home-welcome">' + esc(T("home.welcome", { name: displayName() })) + '</h2>' +
       '</div>';
-
-    var copyBtn = $("zmaHomeCopyBtn");
-    if (copyBtn) copyBtn.addEventListener("click", function () { copyCode(code, copyBtn); });
-    refreshHomeStats();
-  }
-
-  async function refreshHomeStats() {
-    try {
-      var friends = await DB.myFriends();
-      state.friends = friends;
-      var stats = $("zmaHomeStats");
-      if (stats) {
-        stats.innerHTML = '<div class="zma-stat"><span class="zma-stat-num">' + friends.length + '</span>' +
-          '<span class="zma-stat-label">' + esc(T("home.friendsCount")) + '</span></div>';
-      }
-    } catch (err) {
-      console.warn("[ZAKI] stats", err);
-    }
   }
 
   function copyCode(code, btn) {
-    if (!code) return;
-    var original = btn.textContent;
+    if (!code || !btn) return;
+    var isIcon = btn.hasAttribute("data-copy-icon");
+    var original = null;
+
+    if (!isIcon) {
+      original = btn.dataset.label || btn.textContent;
+      btn.dataset.label = original;
+    }
+
     var done = function () {
-      btn.textContent = T("common.copied");
-      setTimeout(function () { btn.textContent = original; }, 1300);
+      if (isIcon) {
+        btn.innerHTML = ICON_CHECK;
+        btn.classList.add("is-done");
+        btn.setAttribute("aria-label", T("common.copied"));
+        setTimeout(function () {
+          btn.innerHTML = ICON_COPY;
+          btn.classList.remove("is-done");
+          btn.setAttribute("aria-label", T("common.copy"));
+        }, 1300);
+      } else {
+        btn.textContent = T("common.copied");
+        setTimeout(function () { btn.textContent = original; }, 1300);
+      }
     };
+
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(code).then(done).catch(done);
     } else {
@@ -639,29 +628,32 @@
   /* ---------- الأصدقاء ---------- */
 
   function renderPeople() {
-    el.body.innerHTML = '<div class="zma-view">' +
+    el.body.innerHTML = '<div class="zma-view zma-friends-page">' +
       '<h2 class="zma-view-title">' + esc(T("people.title")) + '</h2>' +
-      '<p class="zma-view-sub">' + esc(T("people.note")) + '</p>' +
-      '<div class="zma-search-card">' +
-        '<input type="text" id="zmaUserSearch" class="zma-search-input" maxlength="24" autocomplete="off" placeholder="' + esc(T("people.searchPh")) + '" />' +
-        '<div class="zma-search-status" id="zmaSearchStatus"></div>' +
-        '<div class="zma-search-results" id="zmaSearchResults"></div>' +
-      '</div>' +
-      '<h3 class="zma-list-title">' + esc(T("people.listTitle")) + '</h3>' +
+      '<form class="zma-search-card" id="zmaSearchForm" novalidate>' +
+        '<div class="zma-search-bar">' +
+          '<input type="text" id="zmaUserSearch" class="zma-search-input" maxlength="24" autocomplete="off" placeholder="' + esc(T("people.searchPh")) + '" />' +
+          '<button type="submit" class="zma-search-btn" id="zmaSearchBtn" aria-label="' + esc(T("people.search")) + '">' + ICON_SEARCH + '</button>' +
+        '</div>' +
+        '<p class="zma-search-hint">' + esc(T("people.note")) + '</p>' +
+      '</form>' +
+      '<div class="zma-search-status" id="zmaSearchStatus"></div>' +
+      '<div class="zma-search-results" id="zmaSearchResults"></div>' +
+      '<h3 class="zma-list-title zma-friends-list-title">' + esc(T("people.listTitle")) + '</h3>' +
       '<div class="zma-list" id="zmaFriendsList"><div class="zma-loading">' + esc(T("common.loading")) + '</div></div>' +
       '</div>';
 
-    var input = $("zmaUserSearch");
-    var timer = null;
-    input.addEventListener("input", function () {
-      clearTimeout(timer);
+    $("zmaSearchForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var input = $("zmaUserSearch");
       var query = input.value.trim();
       if (!query) {
         $("zmaSearchResults").innerHTML = "";
         $("zmaSearchStatus").textContent = "";
+        input.focus();
         return;
       }
-      timer = setTimeout(function () { runSearch(query); }, 350);
+      runSearch(query);
     });
 
     loadFriendsInto("zmaFriendsList");
@@ -777,14 +769,22 @@
     if (!modal) return;
 
     $("zmaV01ProfileTitle").textContent = T("profile.title");
-    $("zmaV01ProfileBack").textContent = T("common.back");
+    $("zmaV01ProfileBack").setAttribute("aria-label", T("common.back"));
     $("zmaV01ProfileAv").textContent = initials();
     $("zmaV01ProfileName").textContent = displayName();
     $("zmaV01ProfileUser").textContent = "@" + (state.profile.username || "");
-    $("zmaV01ProfileId").textContent = "ID: " + (state.profile.user_code || "");
-    $("zmaV01CopyIdBtn").textContent = T("common.copy");
-    $("zmaV01LangBtn").textContent = T("profile.language") + ": " + (I.getLang() === "ar" ? "العربية" : "English");
-    $("zmaV01LogoutBtn").textContent = T("profile.logout");
+    $("zmaV01ProfileId").textContent = "ID " + (state.profile.user_code || "");
+
+    var copyBtn = $("zmaV01CopyIdBtn");
+    if (copyBtn) {
+      copyBtn.innerHTML = ICON_COPY;
+      copyBtn.classList.remove("is-done");
+      copyBtn.setAttribute("aria-label", T("common.copy"));
+    }
+
+    $("zmaV01LangLabel").textContent = T("profile.language");
+    $("zmaV01LangValue").textContent = I.getLang() === "ar" ? "العربية" : "English";
+    $("zmaV01LogoutLabel").textContent = T("profile.logout");
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -797,22 +797,7 @@
     modal.setAttribute("aria-hidden", "true");
   }
 
-  function openLogout() {
-    var modal = $("zmaLogoutModal");
-    if (!modal) return;
-    $("zmaFloatText").textContent = T("profile.logoutConfirm");
-    $("zmaConfirmYes").textContent = T("profile.logoutYes");
-    $("zmaConfirmNo").textContent = T("profile.logoutNo");
-    modal.style.display = "flex";
-  }
-
-  function closeLogout() {
-    var modal = $("zmaLogoutModal");
-    if (modal) modal.style.display = "none";
-  }
-
   async function doLogout() {
-    closeLogout();
     closeProfile();
     try {
       await DB.signOut();
@@ -871,24 +856,10 @@
       I.toggleLang();
       openProfile();
       renderHeader();
-      if (state.step === "app") renderTab();
+      if (state.step === "app" && !state.room) renderTab();
     });
 
-    $("zmaV01LogoutBtn").addEventListener("click", openLogout);
-
-    $("zmaConfirmNo").addEventListener("click", closeLogout);
-    $("zmaConfirmYes").addEventListener("click", doLogout);
-
-    el.logoutModal.addEventListener("click", function (event) {
-      if (event.target === el.logoutModal) closeLogout();
-    });
-
-    var profileModal = $("zmaV01ProfileModal");
-    if (profileModal) {
-      profileModal.addEventListener("click", function (event) {
-        if (event.target === profileModal) closeProfile();
-      });
-    }
+    $("zmaV01LogoutBtn").addEventListener("click", doLogout);
   }
 
   async function start() {
@@ -905,7 +876,6 @@
     el.dots = $("zfDots");
     el.avatar = $("zmaAvatar");
     el.body = $("zmaBody");
-    el.logoutModal = $("zmaLogoutModal");
 
     dockButtons().forEach(function (btn) {
       var label = T("nav." + (btn.dataset.tab || "home"));

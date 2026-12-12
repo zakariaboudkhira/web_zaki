@@ -15,16 +15,25 @@
   <link rel="preload" as="image" href="ar.png?v=41" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=41" />
+  <link rel="stylesheet" href="css/app.css?v=42" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
-    0% { opacity: 0; transform: translateY(8px) scale(0.988); }
+    0% { opacity: 0; transform: translateY(10px) scale(0.985); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes zmaGlowPulse {
-    0%, 100% { box-shadow: 0 0 18px rgba(255, 255, 255, 0.14); }
-    50% { box-shadow: 0 0 30px rgba(255, 255, 255, 0.28); }
+    0%, 100% { box-shadow: 0 0 18px rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.10); }
+    50% { box-shadow: 0 0 34px rgba(255, 255, 255, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.22); }
+  }
+  @keyframes zmaRingSpin { to { transform: rotate(360deg); } }
+  @keyframes zmaCardSheen {
+    0%, 100% { transform: translateX(-45%); }
+    50% { transform: translateX(45%); }
+  }
+  @keyframes zmaBgFloat {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+    50% { transform: translate3d(0, -14px, 0) scale(1.06); opacity: 0.85; }
   }
 
   #zmaV01ProfileModal {
@@ -33,93 +42,220 @@
     inset: 0;
     z-index: 1600;
     flex-direction: column;
-    background: #07080b;
+    background:
+      radial-gradient(900px 500px at 20% -10%, rgba(255, 255, 255, 0.10), transparent 60%),
+      radial-gradient(700px 420px at 100% 0%, rgba(124, 58, 237, 0.12), transparent 55%),
+      #07080b;
     color: #f8fafc;
+    overflow-x: hidden;
     overflow-y: auto;
-    padding: 20px 18px 96px;
+    overscroll-behavior: contain;
+    padding: 20px 18px calc(40px + env(safe-area-inset-bottom, 0px));
+    direction: ltr;
+    font-family: "Cairo", "Space Grotesk", sans-serif;
+  }
+  #zmaV01ProfileModal::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: 0;
+    right: 0;
+    height: 70vh;
+    background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.10), transparent 55%);
+    pointer-events: none;
+    animation: zmaBgFloat 9s ease-in-out infinite;
   }
   #zmaV01ProfileModal.is-open {
     display: flex;
-    animation: zmaSoftIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: zmaSoftIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
   .zma-v01-pm-top {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 42px;
-    margin-bottom: 24px;
+    min-height: 44px;
+    margin-bottom: 26px;
+    direction: ltr;
   }
   .zma-v01-pm-back {
-    padding: 8px 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: #0e1118;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.05);
     color: #ffffff;
-    font: inherit;
-    font-size: 0.9rem;
     cursor: pointer;
-    transition: transform 0.16s ease;
+    transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
   }
-  .zma-v01-pm-back:active { transform: scale(0.96); }
+  .zma-v01-pm-back svg { width: 20px; height: 20px; }
+  .zma-v01-pm-back:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.40);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.18);
+  }
+  .zma-v01-pm-back:active { transform: scale(0.94); }
   .zma-v01-pm-title {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+    white-space: nowrap;
   }
+
   .zma-v01-pm-card {
+    position: relative;
     max-width: 440px;
     width: 100%;
-    margin: 0 auto 20px;
+    margin: 0 auto 22px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
+    padding: 22px 20px;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.05));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    direction: ltr;
+    text-align: left;
+    overflow: hidden;
+  }
+  .zma-v01-pm-card::after {
+    content: "";
+    position: absolute;
+    inset: -40% -60%;
+    background: linear-gradient(120deg, transparent 40%, rgba(255, 255, 255, 0.10) 50%, transparent 60%);
+    transform: translateX(-45%);
+    animation: zmaCardSheen 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .zma-v01-pm-av-wrap {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    display: grid;
+    place-items: center;
+  }
+  .zma-v01-pm-av-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.75), rgba(124, 58, 237, 0.55), rgba(255, 255, 255, 0.10));
+    filter: blur(2px);
+    animation: zmaRingSpin 7s linear infinite;
+    opacity: 0.85;
+  }
+  .zma-v01-pm-av-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #0a0b10;
   }
   .zma-v01-pm-av {
-    width: 76px;
-    height: 76px;
+    position: relative;
+    z-index: 1;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
-    color: #090b10;
+    background: radial-gradient(circle at 30% 25%, #ffffff, #c9c9d6 70%);
+    color: #08090d;
+    font-family: "Space Grotesk", "Cairo", sans-serif;
     font-size: 28px;
-    font-weight: 800;
-    animation: zmaGlowPulse 3.2s ease-in-out infinite;
+    font-weight: 700;
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.35), inset 0 -6px 14px rgba(0, 0, 0, 0.18);
+    animation: zmaGlowPulse 3.4s ease-in-out infinite;
   }
-  .zma-v01-pm-nm { font-size: 1.16rem; font-weight: 700; }
-  .zma-v01-pm-un { font-size: 0.88rem; color: rgba(203, 213, 225, 0.78); margin-top: 2px; }
+  .zma-v01-pm-meta {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    flex: 1;
+    direction: ltr;
+    text-align: left;
+  }
+  .zma-v01-pm-nm {
+    font-family: "Cairo", "Space Grotesk", sans-serif;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.35;
+    word-break: break-word;
+    unicode-bidi: plaintext;
+  }
+  .zma-v01-pm-un {
+    margin-top: 3px;
+    font-family: "Space Grotesk", "Cairo", sans-serif;
+    font-size: 0.86rem;
+    color: rgba(203, 213, 225, 0.72);
+    unicode-bidi: plaintext;
+  }
   .zma-v01-pm-id-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
     flex-wrap: wrap;
+    direction: ltr;
   }
   .zma-v01-pm-id {
-    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.06);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.82rem;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.055);
+    font-family: "Space Grotesk", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.80rem;
+    letter-spacing: 0.8px;
+    color: #e8e8f0;
+    direction: ltr;
   }
   .zma-v01-pm-copy {
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.16);
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
     color: #ffffff;
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
     cursor: pointer;
-    transition: transform 0.16s ease, background-color 0.2s ease;
+    transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
   }
-  .zma-v01-pm-copy:active { transform: scale(0.95); }
+  .zma-v01-pm-copy svg { width: 17px; height: 17px; }
+  .zma-v01-pm-copy:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+  }
+  .zma-v01-pm-copy:active { transform: scale(0.92); }
+  .zma-v01-pm-copy.is-done {
+    background: #ffffff;
+    color: #08090d;
+    border-color: #ffffff;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
+  }
+
   .zma-v01-pm-actions {
     max-width: 440px;
     width: 100%;
@@ -127,21 +263,79 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    direction: ltr;
   }
   .zma-v01-pm-btn {
     width: 100%;
-    padding: 14px 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: #0e1118;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
     color: #ffffff;
     font: inherit;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.16s ease, border-color 0.2s ease;
+    text-align: left;
+    transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease;
   }
-  .zma-v01-pm-btn:active { transform: scale(0.98); }
+  .zma-v01-pm-btn:hover {
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.10);
+  }
+  .zma-v01-pm-btn:active { transform: scale(0.985); }
+  .zma-v01-pm-btn-ic {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .zma-v01-pm-btn-ic svg { width: 18px; height: 18px; }
+  .zma-v01-pm-btn-label { flex: 1; min-width: 0; }
+  .zma-v01-pm-btn-value {
+    font-family: "Space Grotesk", "Cairo", sans-serif;
+    font-size: 0.82rem;
+    color: rgba(203, 213, 225, 0.72);
+  }
+  .zma-v01-pm-btn.is-danger .zma-v01-pm-btn-ic {
+    color: #ff8a8a;
+    border-color: rgba(255, 107, 107, 0.25);
+    background: rgba(255, 107, 107, 0.08);
+  }
+  .zma-v01-pm-btn.is-danger:hover {
+    border-color: rgba(255, 107, 107, 0.45);
+    box-shadow: 0 0 24px rgba(255, 107, 107, 0.12);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #zmaV01ProfileModal::before,
+    .zma-v01-pm-card::after,
+    .zma-v01-pm-av-wrap::before,
+    .zma-v01-pm-av {
+      animation: none !important;
+    }
+  }
+  @media (max-width: 480px) {
+    #zmaV01ProfileModal {
+      padding: 16px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+    .zma-v01-pm-card { padding: 18px 16px; gap: 14px; border-radius: 22px; }
+    .zma-v01-pm-av-wrap { width: 76px; height: 76px; }
+    .zma-v01-pm-av { width: 62px; height: 62px; font-size: 24px; }
+    .zma-v01-pm-nm { font-size: 1.08rem; }
+    .zma-v01-pm-title { font-size: 0.95rem; }
+  }
 </style>
 </head>
 <body>
@@ -175,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=41").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=42").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -641,8 +835,6 @@
     overflow-y: auto;
     padding: 24px 20px;
     display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   @keyframes zmaTextFadeIn {
@@ -691,94 +883,6 @@
     object-fit: contain;
     display: block;
     filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.45));
-  }
-
-  .zma-logout-btn {
-    margin-top: 6px;
-    height: 44px;
-    padding: 0 22px;
-    border-radius: 14px;
-    border: 1px solid #ff6b6b;
-    background: #ef4444;
-    color: #ffffff;
-    font-size: 0.96rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-  }
-
-  .zma-logout-btn:active {
-    transform: scale(0.94);
-  }
-
-  /* رسالة تأكيد عائمة فوق الواجهة مع خلفية ضبابية وإضاءة ناعمة */
-  @keyframes zmaModalPop {
-    0% { opacity: 0; transform: scale(0.92) translateY(8px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .zma-float-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 990;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .zma-float-box {
-    width: 100%;
-    max-width: 360px;
-    background: rgba(16, 16, 24, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 24px;
-    padding: 24px 20px;
-    text-align: center;
-    box-shadow: 0 0 32px rgba(255, 255, 255, 0.22), 0 20px 45px rgba(0, 0, 0, 0.85);
-    animation: zmaModalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .zma-float-text {
-    margin: 0 0 18px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.7;
-    color: #ffffff;
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
-  }
-
-  .zma-confirm-actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-  }
-
-  .zma-confirm-yes {
-    height: 40px;
-    padding: 0 18px;
-    border-radius: 12px;
-    border: none;
-    background: #ef4444;
-    color: #ffffff;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 0 16px rgba(239, 68, 68, 0.65);
-  }
-
-  .zma-confirm-no {
-    height: 40px;
-    padding: 0 18px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
-    font-weight: 700;
-    cursor: pointer;
   }
 
   /* شريط سفلي ثابت الاتجاه حتى لا تنقلب الأيقونات عند تغيير اللغة */
@@ -867,16 +971,6 @@
 </nav>
 </section>
 
-<div id="zmaLogoutModal" class="zma-float-backdrop" style="display:none;" role="dialog" aria-modal="true">
-  <div class="zma-float-box">
-    <p class="zma-float-text" id="zmaFloatText"></p>
-    <div class="zma-confirm-actions">
-      <button type="button" class="zma-confirm-yes" id="zmaConfirmYes"></button>
-      <button type="button" class="zma-confirm-no" id="zmaConfirmNo"></button>
-    </div>
-  </div>
-</div>
-
 <!-- /ZAKI Complete Flow v5 -->
 
 <!-- ZAKI_V01_START -->
@@ -888,30 +982,47 @@
 
 <section id="zmaV01ProfileModal" aria-hidden="true">
   <div class="zma-v01-pm-top">
-    <button type="button" id="zmaV01ProfileBack" class="zma-v01-pm-back">رجوع</button>
+    <button type="button" id="zmaV01ProfileBack" class="zma-v01-pm-back" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
     <div class="zma-v01-pm-title" id="zmaV01ProfileTitle">الملف الشخصي</div>
   </div>
+
   <div class="zma-v01-pm-card">
-    <div class="zma-v01-pm-av" id="zmaV01ProfileAv">Z</div>
-    <div>
+    <div class="zma-v01-pm-av-wrap">
+      <div class="zma-v01-pm-av" id="zmaV01ProfileAv">Z</div>
+    </div>
+    <div class="zma-v01-pm-meta">
       <div class="zma-v01-pm-nm" id="zmaV01ProfileName">User</div>
       <div class="zma-v01-pm-un" id="zmaV01ProfileUser">@user</div>
       <div class="zma-v01-pm-id-wrap">
-        <span class="zma-v01-pm-id" id="zmaV01ProfileId">ID: 0010000000</span>
-        <button type="button" id="zmaV01CopyIdBtn" class="zma-v01-pm-copy">نسخ</button>
+        <span class="zma-v01-pm-id" id="zmaV01ProfileId" dir="ltr">ID 0010000000</span>
+        <button type="button" id="zmaV01CopyIdBtn" class="zma-v01-pm-copy" data-copy-icon aria-label="نسخ"></button>
       </div>
     </div>
   </div>
+
   <div class="zma-v01-pm-actions">
-    <button type="button" id="zmaV01LangBtn" class="zma-v01-pm-btn">اللغة / Language</button>
-    <button type="button" id="zmaV01LogoutBtn" class="zma-v01-pm-btn">تسجيل الخروج</button>
+    <button type="button" id="zmaV01LangBtn" class="zma-v01-pm-btn">
+      <span class="zma-v01-pm-btn-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+      </span>
+      <span class="zma-v01-pm-btn-label" id="zmaV01LangLabel">اللغة</span>
+      <span class="zma-v01-pm-btn-value" id="zmaV01LangValue">العربية</span>
+    </button>
+    <button type="button" id="zmaV01LogoutBtn" class="zma-v01-pm-btn is-danger">
+      <span class="zma-v01-pm-btn-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      </span>
+      <span class="zma-v01-pm-btn-label" id="zmaV01LogoutLabel">تسجيل الخروج</span>
+    </button>
   </div>
 </section>
 <!-- ZAKI_V01_END -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
-<script src="js/i18n.js?v=41"></script>
+<script src="js/i18n.js?v=42"></script>
 <script src="js/db.js?v=41"></script>
-<script src="js/app.js?v=41"></script>
+<script src="js/app.js?v=42"></script>
 </body>
 </html>
