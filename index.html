@@ -24,27 +24,53 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=40" />
 
-<style id="zma-profile-view-style">
+<style id="zma-clean-ui-style">
+  .zma-msg-smooth {
+    animation: zmaMsgFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes zmaMsgFadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .zma-hide-lang-back {
+    display: none !important;
+  }
+  .zma-lang-next-center {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    float: none !important;
+  }
+  .zma-lang-actions-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  .zma-lang-switch-hidden {
+    display: none !important;
+  }
+  .zma-lang-switch-visible {
+    display: inline-flex !important;
+  }
   #zmaProfileView {
     position: fixed;
     inset: 0;
-    z-index: 950;
-    display: flex;
+    z-index: 1200;
+    display: none;
     flex-direction: column;
-    background: inherit;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: #0d0f14;
+    color: inherit;
     opacity: 0;
-    transform: translateY(18px) scale(0.985);
-    pointer-events: none;
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(16px);
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     overflow-y: auto;
     padding: 20px 18px 96px;
   }
   #zmaProfileView.is-open {
+    display: flex;
     opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
+    transform: translateY(0);
   }
   .zma-pv-top {
     display: flex;
@@ -64,11 +90,6 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease;
-  }
-  .zma-pv-back:hover {
-    background: rgba(255,255,255,0.14);
-    transform: translateX(-2px);
   }
   .zma-pv-card {
     display: flex;
@@ -87,8 +108,8 @@
     align-items: center;
     justify-content: center;
     border: 2px solid rgba(255,255,255,0.22);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.22);
-    font-size: 32px;
+    background: rgba(255,255,255,0.08);
+    font-size: 30px;
     font-weight: 700;
   }
   .zma-pv-avatar img {
@@ -123,28 +144,17 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
-    transition: background 0.2s ease;
-  }
-  .zma-pv-dd-btn:hover {
-    background: rgba(255,255,255,0.12);
   }
   .zma-pv-dd-menu {
+    display: none;
     margin-top: 8px;
     border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(20, 22, 28, 0.96);
+    background: #171a22;
     overflow: hidden;
-    max-height: 0;
-    opacity: 0;
-    transform: translateY(-6px);
-    pointer-events: none;
-    transition: max-height 0.25s ease, opacity 0.2s ease, transform 0.25s ease;
   }
   .zma-pv-dd-menu.is-open {
-    max-height: 200px;
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
+    display: block;
   }
   .zma-pv-dd-item {
     width: 100%;
@@ -163,9 +173,6 @@
   .zma-pv-dd-item:last-child {
     border-bottom: 0;
   }
-  .zma-pv-dd-item:hover {
-    background: rgba(255,255,255,0.1);
-  }
   .zma-pv-logout-wrap {
     width: 100%;
     max-width: 460px;
@@ -173,57 +180,6 @@
   }
   .zma-pv-logout-wrap .zma-logout-btn {
     width: 100%;
-  }
-</style>
-
-
-
-
-<style id="zma-lang-step-layout">
-  .zma-hide-lang-back {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-  .zma-lang-next-center {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    float: none !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  .zma-lang-actions-center {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 12px !important;
-    width: 100% !important;
-  }
-  .zma-lang-switch-hidden {
-    opacity: 0 !important;
-    transform: translateY(-6px) scale(0.95) !important;
-    pointer-events: none !important;
-    transition: opacity 0.24s ease, transform 0.24s ease !important;
-  }
-  .zma-lang-switch-visible {
-    opacity: 1 !important;
-    transform: translateY(0) scale(1) !important;
-    pointer-events: auto !important;
-    transition: opacity 0.28s ease, transform 0.28s ease !important;
-  }
-  .zma-msg-smooth-enter {
-    animation: zmaSmoothMessageIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes zmaSmoothMessageIn {
-    0% {
-      opacity: 0;
-      transform: translateY(10px) scale(0.985);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
   }
 </style>
 
@@ -2156,11 +2112,11 @@
 
 <section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
   <div class="zma-pv-top">
-    <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back to Home">
+    <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">
       <span aria-hidden="true">&#8592;</span>
-      <span id="zmaPvBackText">Home / الرئيسية</span>
+      <span>Back / رجوع</span>
     </button>
-    <span id="zmaPvTitle" style="font-weight:600;opacity:0.85;">Profile</span>
+    <span style="font-weight:600;opacity:0.85;">Profile</span>
   </div>
 
   <div class="zma-pv-card">
@@ -2171,7 +2127,7 @@
 
   <div class="zma-pv-section">
     <button type="button" class="zma-pv-dd-btn" id="zmaPvLangToggle" aria-expanded="false" aria-controls="zmaPvLangMenu">
-      <span id="zmaPvLangLabel">Language / اللغة</span>
+      <span>Language / اللغة</span>
       <span id="zmaPvLangCurrent">English</span>
     </button>
     <div class="zma-pv-dd-menu" id="zmaPvLangMenu" role="menu">
@@ -2190,24 +2146,89 @@
 </section>
 
 
-<script id="zma-profile-controller">
-(function zmaProfileControllerInit() {
-  function getPv() {
-    return document.getElementById("zmaProfileView");
-  }
-  function getAvatar() {
-    return document.getElementById("zmaAvatar") || document.querySelector(".zma-avatar");
+<script id="zma-clean-ui-script">
+(function () {
+  function isVisible(el) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
   }
 
-  function syncProfileData() {
+  function getLangSwitches() {
+    return Array.from(document.querySelectorAll("button, [role='button'], [id*='Lang'], [class*='lang']")).filter(function (el) {
+      if (el.closest("#zmaProfileView") || el.closest(".zma-pv-section")) return false;
+      const meta = ((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("aria-label") || "")).toLowerCase();
+      const txt = (el.textContent || "").trim();
+      return /lang|language|zf-lang|zma-lang/i.test(meta) || (/en/i.test(txt) && (/ع|ar/i.test(txt) || txt.length <= 8));
+    });
+  }
+
+  function syncStepsAndMessages() {
+    const all = Array.from(document.querySelectorAll("body *"));
+    const langScreen = all.find(function (el) {
+      return el.children.length === 0 && isVisible(el) && /choose a language|اختر لغة/i.test((el.textContent || "").trim());
+    });
+    const welcomeScreen = all.find(function (el) {
+      return el.children.length === 0 && isVisible(el) && /(welcome|مرحباً|أهلاً)\s+بك\s+في\s+zaki|welcome to zaki/i.test((el.textContent || "").trim());
+    });
+
+    const switches = getLangSwitches();
+    document.querySelectorAll(".zma-hide-lang-back, .zma-lang-next-center, .zma-lang-actions-center").forEach(function (el) {
+      el.classList.remove("zma-hide-lang-back", "zma-lang-next-center", "zma-lang-actions-center");
+    });
+    switches.forEach(function (sw) {
+      sw.classList.remove("zma-lang-switch-hidden", "zma-lang-switch-visible");
+    });
+
+    if (langScreen) {
+      switches.forEach(function (sw) {
+        sw.classList.add("zma-lang-switch-visible");
+      });
+      let box = langScreen.parentElement;
+      let btns = [];
+      for (let i = 0; i < 6 && box; i++) {
+        const found = Array.from(box.querySelectorAll("button"));
+        if (found.some(function (b) { return /next|continue|متابعة/i.test((b.textContent || "") + " " + (b.id || "")); })) {
+          btns = found;
+          break;
+        }
+        box = box.parentElement;
+      }
+      if (box && btns.length) {
+        btns.forEach(function (b) {
+          const m = ((b.textContent || "") + " " + (b.id || "") + " " + (b.className || "")).toLowerCase();
+          if (/back|prev|عودة|رجوع/.test(m)) b.classList.add("zma-hide-lang-back");
+          else if (/next|continue|متابعة/.test(m)) b.classList.add("zma-lang-next-center");
+        });
+        const row = btns[0].parentElement;
+        if (row && row !== box) row.classList.add("zma-lang-actions-center");
+        else box.classList.add("zma-lang-actions-center");
+      }
+    } else if (welcomeScreen) {
+      switches.forEach(function (sw) {
+        sw.classList.add("zma-lang-switch-hidden");
+      });
+    }
+
+    document.querySelectorAll("p, h1, h2, h3, .message, .msg").forEach(function (el) {
+      if (el.closest("#zmaProfileView") || el.dataset.zmaAnimated) return;
+      if (isVisible(el) && (el.textContent || "").trim().length >= 6) {
+        el.dataset.zmaAnimated = "1";
+        el.classList.add("zma-msg-smooth");
+      }
+    });
+  }
+
+  function syncProfileView() {
+    const avatar = document.getElementById("zmaAvatar") || document.querySelector(".zma-avatar");
     const pvAvatar = document.getElementById("zmaPvAvatar");
     const pvName = document.getElementById("zmaPvName");
     const pvHandle = document.getElementById("zmaPvUsername");
     const ddCurrent = document.getElementById("zmaPvLangCurrent");
-    const avatarTrigger = getAvatar();
 
-    if (pvAvatar && avatarTrigger) {
-      const img = avatarTrigger.querySelector("img");
+    if (pvAvatar && avatar) {
+      const img = avatar.querySelector("img");
       if (img && (img.currentSrc || img.src)) {
         pvAvatar.innerHTML = "";
         const copy = document.createElement("img");
@@ -2215,29 +2236,29 @@
         copy.alt = img.alt || "Avatar";
         pvAvatar.appendChild(copy);
       } else {
-        const txt = (avatarTrigger.textContent || "").trim();
-        pvAvatar.textContent = (txt || "Z").slice(0, 2).toUpperCase();
+        const t = (avatar.textContent || "").trim();
+        pvAvatar.textContent = (t || "Z").slice(0, 2).toUpperCase();
       }
     }
 
-    const nameCandidate = document.querySelector("[data-zma-name], #zmaProfileName, #profileName, .zma-profile-name");
-    const handleCandidate = document.querySelector("[data-zma-username], #zmaProfileUsername, #profileUsername, .zma-username");
-    if (pvName && nameCandidate && nameCandidate.textContent.trim()) {
-      pvName.textContent = nameCandidate.textContent.trim();
-    }
-    if (pvHandle && handleCandidate && handleCandidate.textContent.trim()) {
-      const raw = handleCandidate.textContent.trim();
+    const nameEl = document.querySelector("[data-zma-name], #zmaProfileName, #profileName, .zma-profile-name");
+    const userEl = document.querySelector("[data-zma-username], #zmaProfileUsername, #profileUsername, .zma-username");
+    if (pvName && nameEl && nameEl.textContent.trim()) pvName.textContent = nameEl.textContent.trim();
+    if (pvHandle && userEl && userEl.textContent.trim()) {
+      const raw = userEl.textContent.trim();
       pvHandle.textContent = raw.startsWith("@") ? raw : "@" + raw;
     }
 
-    const isAr = document.documentElement.lang === "ar" || document.dir === "rtl";
-    if (ddCurrent) ddCurrent.textContent = isAr ? "العربية" : "English";
+    if (ddCurrent) {
+      const isAr = document.documentElement.lang === "ar" || document.dir === "rtl";
+      ddCurrent.textContent = isAr ? "العربية" : "English";
+    }
   }
 
-  function openProfileView() {
-    const pv = getPv();
+  function openProfile() {
+    const pv = document.getElementById("zmaProfileView");
     if (!pv) return;
-    syncProfileData();
+    syncProfileView();
     pv.style.display = "flex";
     requestAnimationFrame(function () {
       pv.classList.add("is-open");
@@ -2245,45 +2266,42 @@
     });
   }
 
-  function closeProfileView() {
-    const pv = getPv();
-    const ddMenu = document.getElementById("zmaPvLangMenu");
-    const ddToggle = document.getElementById("zmaPvLangToggle");
-    if (ddMenu && ddToggle) {
-      ddMenu.classList.remove("is-open");
-      ddToggle.setAttribute("aria-expanded", "false");
-    }
+  function closeProfile() {
+    const pv = document.getElementById("zmaProfileView");
+    const menu = document.getElementById("zmaPvLangMenu");
+    const toggle = document.getElementById("zmaPvLangToggle");
+    if (menu) menu.classList.remove("is-open");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
     if (!pv) return;
     pv.classList.remove("is-open");
     pv.setAttribute("aria-hidden", "true");
     setTimeout(function () {
-      if (!pv.classList.contains("is-open")) {
-        pv.style.display = "none";
-      }
-    }, 320);
+      if (!pv.classList.contains("is-open")) pv.style.display = "none";
+    }, 260);
   }
 
-  function relocateLogout() {
+  function init() {
     const logoutBtn = document.getElementById("zmaLogoutBtn");
     const logoutSlot = document.getElementById("zmaPvLogoutSlot");
     if (logoutBtn && logoutSlot && !logoutSlot.contains(logoutBtn)) {
       logoutSlot.appendChild(logoutBtn);
     }
+    syncStepsAndMessages();
+    setTimeout(syncStepsAndMessages, 150);
   }
 
   document.addEventListener("click", function (e) {
-    const avatar = getAvatar();
+    const avatar = document.getElementById("zmaAvatar") || document.querySelector(".zma-avatar");
     if (avatar && (e.target === avatar || avatar.contains(e.target))) {
       e.preventDefault();
       e.stopPropagation();
-      openProfileView();
+      openProfile();
       return;
     }
 
-    const backBtn = e.target.closest("#zmaProfileBackBtn");
-    if (backBtn) {
+    if (e.target.closest("#zmaProfileBackBtn")) {
       e.preventDefault();
-      closeProfileView();
+      closeProfile();
       return;
     }
 
@@ -2302,169 +2320,35 @@
       e.preventDefault();
       const lang = langItem.getAttribute("data-zma-lang");
       const ddCurrent = document.getElementById("zmaPvLangCurrent");
-      const targetBtn =
-        document.getElementById("langBtn") ||
-        document.getElementById("zfLangBtn") ||
-        document.getElementById("zmaLangBtn");
-      const currentIsAr = document.documentElement.lang === "ar" || document.dir === "rtl";
-      if (targetBtn && ((lang === "ar" && !currentIsAr) || (lang === "en" && currentIsAr))) {
+      const targetBtn = document.getElementById("langBtn") || document.getElementById("zfLangBtn") || document.getElementById("zmaLangBtn");
+      const isAr = document.documentElement.lang === "ar" || document.dir === "rtl";
+      if (targetBtn && ((lang === "ar" && !isAr) || (lang === "en" && isAr))) {
         targetBtn.click();
       } else {
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       }
       if (ddCurrent) ddCurrent.textContent = lang === "ar" ? "العربية" : "English";
-      if (ddMenu && ddToggle) {
-        ddMenu.classList.remove("is-open");
-        ddToggle.setAttribute("aria-expanded", "false");
-      }
+      if (ddMenu) ddMenu.classList.remove("is-open");
+      if (ddToggle) ddToggle.setAttribute("aria-expanded", "false");
+      setTimeout(syncStepsAndMessages, 80);
       return;
     }
 
-    if (ddMenu && !ddMenu.contains(e.target)) {
-      const t = document.getElementById("zmaPvLangToggle");
-      ddMenu.classList.remove("is-open");
-      if (t) t.setAttribute("aria-expanded", "false");
-    }
+    setTimeout(syncStepsAndMessages, 80);
   }, true);
 
   document.addEventListener("keydown", function (e) {
-    const pv = getPv();
-    if (e.key === "Escape" && pv && pv.classList.contains("is-open")) {
-      closeProfileView();
+    if (e.key === "Escape") {
+      const pv = document.getElementById("zmaProfileView");
+      if (pv && pv.classList.contains("is-open")) closeProfile();
     }
   });
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", relocateLogout);
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    relocateLogout();
-  }
-})();
-</script>
-
-
-<script id="zma-lang-step-controller">
-(function zmaLangStepController() {
-  const markedMessages = new WeakSet();
-
-  function isVisible(el) {
-    if (!el) return false;
-    const rect = el.getBoundingClientRect();
-    const style = window.getComputedStyle(el);
-    return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
-  }
-
-  function findLangSwitches() {
-    const candidates = Array.from(document.querySelectorAll("button, [role='button'], .lang-btn, [id*='Lang'], [class*='lang']"));
-    return candidates.filter(function (el) {
-      if (el.closest("#zmaProfileView")) return false;
-      const idOrCls = ((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("aria-label") || "")).toLowerCase();
-      const txt = (el.textContent || "").trim();
-      const looksLikeToggle =
-        /lang|language|switch.?lang|zf-lang|zma-lang/i.test(idOrCls) ||
-        (/en/i.test(txt) && (/ع|ar/i.test(txt) || txt.length <= 8));
-      return looksLikeToggle && !el.closest(".zma-pv-section");
-    });
-  }
-
-  function animateMessages() {
-    const blocks = Array.from(document.querySelectorAll("p, h1, h2, h3, .message, .msg, .card, [class*='step'] > div, [class*='slide'] > div"));
-    blocks.forEach(function (el) {
-      if (el.closest("#zmaProfileView") || el.querySelector("button")) return;
-      const txt = (el.textContent || "").trim();
-      if (txt.length >= 6 && isVisible(el) && !markedMessages.has(el)) {
-        markedMessages.add(el);
-        el.classList.remove("zma-msg-smooth-enter");
-        void el.offsetWidth;
-        el.classList.add("zma-msg-smooth-enter");
-      }
-    });
-  }
-
-  function applyStepRules() {
-    const allEls = Array.from(document.querySelectorAll("body *"));
-    const langMarker = allEls.find(function (el) {
-      if (el.children.length > 0 || !isVisible(el)) return false;
-      const t = (el.textContent || "").trim();
-      return /choose a language/i.test(t) || /اختر لغة/i.test(t);
-    });
-
-    const welcomeMarker = allEls.find(function (el) {
-      if (el.children.length > 0 || !isVisible(el)) return false;
-      const t = (el.textContent || "").trim();
-      return /welcome to zaki/i.test(t) || /مرحباً بك في zaki/i.test(t) || /أهلاً بك في zaki/i.test(t);
-    });
-
-    const langSwitches = findLangSwitches();
-
-    // تنظيف الحالات السابقة
-    document.querySelectorAll(".zma-hide-lang-back, .zma-lang-next-center, .zma-lang-actions-center").forEach(function (el) {
-      el.classList.remove("zma-hide-lang-back", "zma-lang-next-center", "zma-lang-actions-center");
-    });
-    langSwitches.forEach(function (sw) {
-      sw.classList.remove("zma-lang-switch-hidden", "zma-lang-switch-visible");
-    });
-
-    // 1) في واجهة اختيار اللغة: إظهار أداة اللغة + إخفاء Back + توسيط Next في الأسفل
-    if (langMarker) {
-      langSwitches.forEach(function (sw) {
-        sw.style.display = "";
-        sw.style.visibility = "";
-        sw.classList.add("zma-lang-switch-visible");
-      });
-
-      let container = langMarker.parentElement;
-      let foundButtons = [];
-      for (let i = 0; i < 6 && container; i++) {
-        const btns = Array.from(container.querySelectorAll("button"));
-        const hasNext = btns.some(function (b) {
-          return /next|continue|متابعة/i.test((b.textContent || "") + " " + (b.id || "") + " " + (b.className || ""));
-        });
-        if (hasNext && btns.length >= 1) {
-          foundButtons = btns;
-          break;
-        }
-        container = container.parentElement;
-      }
-
-      if (container && foundButtons.length > 0) {
-        foundButtons.forEach(function (btn) {
-          const meta = ((btn.textContent || "") + " " + (btn.id || "") + " " + (btn.className || "")).toLowerCase();
-          if (/back|prev|عودة|رجوع/.test(meta)) {
-            btn.classList.add("zma-hide-lang-back");
-          } else if (/next|continue|متابعة/.test(meta)) {
-            btn.classList.add("zma-lang-next-center");
-          }
-        });
-        const actionsRow = foundButtons[0].parentElement;
-        if (actionsRow && actionsRow !== container) {
-          actionsRow.classList.add("zma-lang-actions-center");
-        } else if (container) {
-          container.classList.add("zma-lang-actions-center");
-        }
-      }
-    } else if (welcomeMarker) {
-      // 2) في واجهة الترحيب: إخفاء زر تبديل اللغة
-      langSwitches.forEach(function (sw) {
-        sw.classList.add("zma-lang-switch-hidden");
-      });
-    }
-
-    animateMessages();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyStepRules);
-  } else {
-    applyStepRules();
-  }
-
-  const observer = new MutationObserver(function () {
-    applyStepRules();
-  });
-  if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    init();
   }
 })();
 </script>
