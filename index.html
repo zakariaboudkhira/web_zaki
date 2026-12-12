@@ -3046,26 +3046,81 @@
   function make001Id() {
     var d = "";
     for (var i = 0; i < 7; i++) d += String(Math.floor(Math.random() * 10));
-    return "001" + d;
+    var id = "001" + d;
+    return id === "0010000000" ? "0017482913" : id;
   }
+
+  function extractUserFromOtherStorage() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf("zaki_v01_") === 0) continue;
+        var raw = localStorage.getItem(key);
+        if (!raw || (raw[0] !== "{" && raw[0] !== "[")) continue;
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+          var nm = obj.displayName || obj.name || obj.fullName || "";
+          var un = obj.username || obj.user || obj.handle || "";
+          if (nm || un) {
+            return {
+              id: String(obj.id || make001Id()),
+              name: String(nm || un).trim(),
+              username: String(un || nm).trim().replace(/^@+/, "").toLowerCase(),
+              friends: Array.isArray(obj.friends) ? obj.friends : []
+            };
+          }
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function getCurrentUser() {
     var u = readJ(K_USER, null);
-    return (u && u.id) ? u : null;
+    if (u && (u.name || u.username)) {
+      if (!u.id || String(u.id) === "0010000000") {
+        u.id = make001Id();
+        setCurrentUser(u);
+      }
+      return u;
+    }
+    var fallback = extractUserFromOtherStorage();
+    if (fallback) {
+      setCurrentUser(fallback);
+      return fallback;
+    }
+    return null;
   }
+
   function setCurrentUser(u) {
-    if (!u || !u.id) {
+    if (!u || (!u.name && !u.username)) {
       try { localStorage.removeItem(K_USER); } catch (e) {}
       return;
     }
+    if (!u.id || String(u.id) === "0010000000") {
+      u.id = make001Id();
+    }
+    u.name = String(u.name || u.username).trim();
+    u.username = String(u.username || u.name).trim().replace(/^@+/, "").toLowerCase();
+    u.friends = Array.isArray(u.friends) ? u.friends : [];
+
     writeJ(K_USER, u);
     var all = readJ(K_USERS, []);
-    var idx = all.findIndex(function (x) { return String(x.id) === String(u.id); });
-    if (idx >= 0) all[idx] = Object.assign({}, all[idx], u);
-    else all.push(u);
+    var idx = all.findIndex(function (x) {
+      return String(x.id) === String(u.id) || String(x.username || "").toLowerCase() === u.username;
+    });
+    if (idx >= 0) {
+      u.id = all[idx].id || u.id;
+      all[idx] = Object.assign({}, all[idx], u);
+    } else {
+      all.push(u);
+    }
     writeJ(K_USERS, all);
 
-    var vis = readJ(K_LIST, []).filter(function (x) { return String(x.id) !== String(u.id); });
-    vis.unshift({ id: String(u.id), name: String(u.name || u.username), username: String(u.username || "user") });
+    var vis = readJ(K_LIST, []).filter(function (x) {
+      return String(x.id) !== String(u.id) && String(x.username || "").toLowerCase() !== u.username;
+    });
+    vis.unshift({ id: String(u.id), name: u.name, username: u.username });
     writeJ(K_LIST, vis.slice(0, 8));
   }
 
@@ -3075,6 +3130,40 @@
       if (forms[i].querySelector('input[type="password"]')) return forms[i];
     }
     return null;
+  }
+
+  function captureFormInputs(form) {
+    if (!form) return null;
+    var txts = Array.from(form.querySelectorAll('input:not([type="password"]):not([type="hidden"])')).filter(function (el) {
+      return el.id !== "zmaV01SearchInput";
+    });
+    var nRaw = "";
+    var uRaw = "";
+    txts.forEach(function (inp) {
+      var val = String(inp.value || "").trim();
+      if (!val) return;
+      var hint = ((inp.id || "") + " " + (inp.name || "") + " " + (inp.placeholder || "")).toLowerCase();
+      if (!uRaw && (hint.indexOf("user") !== -1 || hint.indexOf("مستخدم") !== -1 || hint.indexOf("@") !== -1)) {
+        uRaw = val.replace(/^@+/, "");
+      } else if (!nRaw) {
+        nRaw = val;
+      } else if (!uRaw) {
+        uRaw = val.replace(/^@+/, "");
+      }
+    });
+    if (!nRaw && !uRaw) return null;
+    var uname = (uRaw || nRaw).toLowerCase();
+    var dname = nRaw || uRaw;
+    var all = readJ(K_USERS, []);
+    var existing = all.find(function (x) {
+      return String(x.username || "").toLowerCase() === uname || String(x.name || "").toLowerCase() === dname.toLowerCase();
+    });
+    return {
+      id: (existing && existing.id && String(existing.id) !== "0010000000") ? String(existing.id) : make001Id(),
+      name: dname,
+      username: uname,
+      friends: (existing && Array.isArray(existing.friends)) ? existing.friends : []
+    };
   }
 
   function stylePlayTab() {
@@ -3153,40 +3242,21 @@
         return;
       }
 
-      var txts = Array.from(form.querySelectorAll('input:not([type="password"]):not([type="hidden"])'));
-      var nRaw = (txts[0] ? txts[0].value : "").trim();
-      var uRaw = (txts[1] ? txts[1].value : nRaw).trim().replace(/^@+/, "");
-      var uname = (uRaw || nRaw || "user").toLowerCase();
-      var dname = nRaw || uRaw || "User";
-
-      var all = readJ(K_USERS, []);
-      var existing = all.find(function (u) {
-        return String(u.username || "").toLowerCase() === uname ||
-               String(u.name || "").toLowerCase() === dname.toLowerCase();
-      });
-
-      if (existing) {
-        existing.password = p1 || existing.password;
-        setCurrentUser(existing);
-      } else {
-        setCurrentUser({
-          id: make001Id(),
-          name: dname,
-          username: uname,
-          password: p1,
-          friends: []
-        });
+      var captured = captureFormInputs(form);
+      if (captured) {
+        captured.password = p1;
+        setCurrentUser(captured);
+        if (API_BASE) {
+          fetch(API_BASE + "/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: captured.name, username: captured.username, password: p1 || "123456" })
+          }).catch(function () {});
+        }
       }
 
-      if (API_BASE) {
-        fetch(API_BASE + "/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: dname, username: uname, password: p1 || "123456" })
-        }).catch(function () {});
-      }
-
-      setTimeout(applyAll, 50);
+      setTimeout(applyAll, 60);
+      setTimeout(applyAll, 240);
     }, true);
   }
 
@@ -3252,7 +3322,12 @@
     var u = getCurrentUser();
     var nm = (u && u.name) ? u.name : "User";
     var un = (u && u.username) ? "@" + u.username : "@user";
-    var idv = (u && u.id) ? String(u.id) : "0010000000";
+    var idv = (u && u.id && String(u.id) !== "0010000000") ? String(u.id) : make001Id();
+
+    if (u && (!u.id || String(u.id) === "0010000000")) {
+      u.id = idv;
+      setCurrentUser(u);
+    }
 
     var tEl = document.getElementById("zmaV01ProfileTitle");
     var bEl = document.getElementById("zmaV01ProfileBack");
