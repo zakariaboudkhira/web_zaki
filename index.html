@@ -34,6 +34,8 @@
 
 
 
+
+
 <style id="zma-final-style">
   #introCard, #msgIntroEn, #msgIntroAr, .welcome-text {
     opacity: 1 !important;
@@ -46,10 +48,14 @@
     100% { opacity: 1; transform: translateX(0) scale(1); }
   }
 
-  /* إخفاء زر اللغة العلوي في واجهة الترحيب */
-  .zma-hide-welcome-lang {
+  /* حذف زر تغيير اللغة كلياً في واجهة الترحيب */
+  .zma-welcome-lang-gone {
     display: none !important;
     visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
     pointer-events: none !important;
   }
 
@@ -66,28 +72,28 @@
     display: none !important;
   }
 
-  /* الخط التفاعلي المنحني فوق الخانات في الأسفل */
+  /* الخط السفلي المنخفض والقريب من الخانات مع انحناء للأعلى حول الخانة الكبيرة النشطة */
   .zma-dock {
     position: relative !important;
     border-top: 0 !important;
   }
   #zmaDockCurveSvg {
     position: absolute;
-    top: -18px;
+    top: -16px;
     left: 0;
     width: 100%;
     height: 22px;
     pointer-events: none;
     overflow: visible;
-    z-index: 2;
+    z-index: 3;
   }
   #zmaDockCurvePath {
     fill: none;
-    stroke: rgba(255, 255, 255, 0.35);
-    stroke-width: 1.75;
+    stroke: rgba(255, 255, 255, 0.42);
+    stroke-width: 1.8;
     stroke-linecap: round;
     filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
-    transition: d 0.42s cubic-bezier(0.22, 1.15, 0.36, 1);
+    transition: d 0.44s cubic-bezier(0.22, 1.18, 0.36, 1);
   }
 
   #zmaWelcomeDoneBtn {
@@ -112,11 +118,11 @@
 
   @keyframes zmaAvatarHalo {
     0%, 100% {
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.32), 0 0 52px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 24px rgba(255, 255, 255, 0.34), 0 0 54px rgba(255, 255, 255, 0.16);
       transform: scale(1);
     }
     50% {
-      box-shadow: 0 0 34px rgba(255, 255, 255, 0.5), 0 0 70px rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 34px rgba(255, 255, 255, 0.52), 0 0 72px rgba(255, 255, 255, 0.24);
       transform: scale(1.02);
     }
   }
@@ -169,7 +175,7 @@
     padding: 9px 18px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.24);
-    background: rgba(12, 14, 20, 0.85);
+    background: #07080b;
     color: #ffffff;
     font: inherit;
     font-size: 0.92rem;
@@ -198,7 +204,6 @@
     white-space: nowrap;
   }
 
-  /* الصورة على الجهة اليسرى وبجانبها الاسم واسم المستخدم */
   .zma-pv-card {
     width: 100%;
     max-width: 460px;
@@ -337,25 +342,99 @@
   .zma-pv-logout-wrap {
     width: 100%;
     max-width: 460px;
-    margin: 6px auto 0;
+    margin: 8px auto 0;
   }
-  .zma-pv-logout-wrap .zma-logout-btn,
+  #zmaPvLogoutActionBtn,
   .zma-pv-logout-wrap button {
     width: 100%;
-    padding: 14px 18px;
+    padding: 15px 18px;
     border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #07080b;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+    animation: zmaSoftBtnGlow 3.6s ease-in-out infinite;
+    transition: transform 0.2s ease, border-color 0.22s ease, background-color 0.22s ease;
+  }
+  #zmaPvLogoutActionBtn:hover,
+  .zma-pv-logout-wrap button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+  #zmaPvLogoutActionBtn:active,
+  .zma-pv-logout-wrap button:active {
+    transform: scale(0.985);
+  }
+
+  /* نافذة تأكيد تسجيل الخروج المتناسقة */
+  #zmaLogoutConfirmModal {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.24s ease;
+    direction: ltr;
+  }
+  #zmaLogoutConfirmModal.is-open {
+    display: flex;
+    opacity: 1;
+  }
+  .zma-lc-box {
+    width: 100%;
+    max-width: 360px;
+    padding: 22px 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #090b10;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8), 0 0 28px rgba(255, 255, 255, 0.14);
+    transform: scale(0.94);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #zmaLogoutConfirmModal.is-open .zma-lc-box {
+    transform: scale(1);
+  }
+  .zma-lc-msg {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+    text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+  }
+  .zma-lc-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .zma-lc-btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     background: #07080b;
     color: #ffffff;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-    text-shadow: 0 0 14px rgba(255, 255, 255, 0.42);
-    animation: zmaSoftBtnGlow 3.6s ease-in-out infinite;
-    transition: transform 0.2s ease, border-color 0.22s ease;
+    transition: background-color 0.2s ease, transform 0.18s ease;
   }
-  .zma-pv-logout-wrap button:active {
-    transform: scale(0.985);
+  .zma-lc-btn.primary {
+    background: #ffffff;
+    color: #07080b;
+    border-color: #ffffff;
+  }
+  .zma-lc-btn:active {
+    transform: scale(0.97);
   }
 </style>
 
@@ -2300,6 +2379,10 @@
 
 
 
+
+
+
+
 <section id="zmaProfileView" aria-label="Profile" aria-hidden="true">
   <div class="zma-pv-top">
     <button type="button" class="zma-pv-back" id="zmaProfileBackBtn" aria-label="Back">Back</button>
@@ -2331,12 +2414,27 @@
     </div>
   </div>
 
-  <div class="zma-pv-logout-wrap" id="zmaPvLogoutSlot"></div>
+  <div class="zma-pv-logout-wrap" id="zmaPvLogoutSlot">
+    <button type="button" id="zmaPvLogoutActionBtn">Log out</button>
+  </div>
 </section>
+
+<div id="zmaLogoutConfirmModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="zma-lc-box">
+    <div class="zma-lc-msg" id="zmaLogoutConfirmText">Are you sure you want to log out?</div>
+    <div class="zma-lc-actions">
+      <button type="button" class="zma-lc-btn" id="zmaLogoutCancelBtn">Cancel</button>
+      <button type="button" class="zma-lc-btn primary" id="zmaLogoutConfirmBtn">Log out</button>
+    </div>
+  </div>
+</div>
 
 
 <script id="zma-final-script">
 (function () {
+  var capturedUserName = "";
+  var capturedUserHandle = "";
+
   function isShown(el) {
     if (!el) return false;
     var r = el.getBoundingClientRect();
@@ -2344,35 +2442,124 @@
     return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
   }
 
-  // إخفاء زر تغيير اللغة في واجهة الترحيب
-  function hideWelcomeTopLanguageButton() {
+  // التقاط الاسم واسم المستخدم عند الكتابة أو تسجيل الدخول
+  function captureInputsSnapshot() {
+    var inputs = Array.from(document.querySelectorAll("input"));
+    inputs.forEach(function (inp) {
+      var val = (inp.value || "").trim();
+      if (!val) return;
+      var meta = ((inp.id || "") + " " + (inp.name || "") + " " + (inp.placeholder || "") + " " + (inp.getAttribute("aria-label") || "")).toLowerCase();
+      if (/email|pass|password|كلمة|البريد/.test(meta)) return;
+      if (/user.?name|handle|@|اسم.?المستخدم/.test(meta)) {
+        capturedUserHandle = val;
+      } else if (/name|full|display|الاسم/.test(meta)) {
+        capturedUserName = val;
+      }
+    });
+  }
+
+  // قراءة معلومات المستخدم الفعلية من جميع المصادر المتاحة
+  function resolveUserIdentity() {
+    captureInputsSnapshot();
+    var nameVal = capturedUserName;
+    var handleVal = capturedUserHandle;
+
+    try {
+      var storages = [window.localStorage, window.sessionStorage];
+      storages.forEach(function (st) {
+        if (!st) return;
+        for (var i = 0; i < st.length; i++) {
+          var k = st.key(i) || "";
+          var v = st.getItem(k) || "";
+          if (!v || v.length > 500) continue;
+          var kl = k.toLowerCase();
+          if (!nameVal && /(display.?name|full.?name|^name$|user.?name_text|profile.?name|الاسم)/.test(kl) && !/user_?name|handle/.test(kl)) {
+            var cleanN = v.replace(/^"+|"+$/g, "").trim();
+            if (cleanN && cleanN.toLowerCase() !== "user") nameVal = cleanN;
+          }
+          if (!handleVal && /(username|user_name|handle|@|اسم.?المستخدم)/.test(kl)) {
+            var cleanH = v.replace(/^"+|"+$/g, "").trim();
+            if (cleanH && cleanH.toLowerCase() !== "user" && cleanH.toLowerCase() !== "@user") handleVal = cleanH;
+          }
+          if (v.trim().startsWith("{")) {
+            try {
+              var obj = JSON.parse(v);
+              if (obj && typeof obj === "object") {
+                var nCand = obj.name || obj.fullName || obj.full_name || obj.displayName || obj.display_name || "";
+                var hCand = obj.username || obj.user_name || obj.handle || "";
+                if (!nameVal && typeof nCand === "string" && nCand.trim() && nCand.trim().toLowerCase() !== "user") {
+                  nameVal = nCand.trim();
+                }
+                if (!handleVal && typeof hCand === "string" && hCand.trim() && hCand.trim().toLowerCase() !== "user") {
+                  handleVal = hCand.trim();
+                }
+              }
+            } catch (e2) {}
+          }
+        }
+      });
+    } catch (e) {}
+
+    if (!nameVal) {
+      var nameEls = Array.from(document.querySelectorAll("[data-zma-name], #zmaProfileName, #profileName, .zma-profile-name, #userName, .user-name"));
+      for (var j = 0; j < nameEls.length; j++) {
+        var t = (nameEls[j].textContent || "").trim();
+        if (t && t.toLowerCase() !== "user") {
+          nameVal = t;
+          break;
+        }
+      }
+    }
+
+    if (!handleVal) {
+      var userEls = Array.from(document.querySelectorAll("[data-zma-username], #zmaProfileUsername, #profileUsername, .zma-username, #userHandle, .user-handle"));
+      for (var m = 0; m < userEls.length; m++) {
+        var u = (userEls[m].textContent || "").trim();
+        if (u && u.toLowerCase() !== "user" && u.toLowerCase() !== "@user") {
+          handleVal = u;
+          break;
+        }
+      }
+    }
+
+    var finalName = nameVal || "user";
+    var cleanHandle = handleVal ? (handleVal.startsWith("@") ? handleVal : "@" + handleVal) : "@user";
+    return { name: finalName, handle: cleanHandle };
+  }
+
+  // حذف زر تغيير اللغة كلياً في واجهة الترحيب للرسائل الثلاث
+  function removeWelcomeLanguageToggleCompletely() {
     var all = Array.from(document.querySelectorAll("body *"));
     var welcomeEl = all.find(function (el) {
       return el.children.length === 0 && isShown(el) && /(welcome to zaki|مرحباً بك في zaki|أهلاً بك في zaki)/i.test((el.textContent || "").trim());
     });
 
-    document.querySelectorAll(".zma-hide-welcome-lang").forEach(function (el) {
-      el.classList.remove("zma-hide-welcome-lang");
+    document.querySelectorAll(".zma-welcome-lang-gone").forEach(function (el) {
+      el.classList.remove("zma-welcome-lang-gone");
     });
 
     if (!welcomeEl) return;
 
     var wTop = welcomeEl.getBoundingClientRect().top;
-    var langSwitches = Array.from(document.querySelectorAll("button, [role='button'], [id*='Lang'], [class*='lang'], [class*='Lang']")).filter(function (el) {
-      if (!isShown(el) || el.closest("#zmaProfileView")) return false;
+    var candidates = Array.from(document.querySelectorAll("button, [role='button'], a, div, span")).filter(function (el) {
+      if (el.closest("#zmaProfileView") || el.closest("#introCard")) return false;
       var txt = (el.textContent || "").trim();
-      var meta = ((el.id || "") + " " + (el.className || "")).toLowerCase();
-      return /lang/i.test(meta) || (/en/i.test(txt) && /ع|ar/i.test(txt));
+      var meta = ((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("aria-label") || "")).toLowerCase();
+      var looksLikeLang = /lang|language|zf-lang|zma-lang/i.test(meta) || (/en/i.test(txt) && (/ع|ar/i.test(txt) || txt.length <= 6));
+      if (!looksLikeLang) return false;
+      var r = el.getBoundingClientRect();
+      return r.top < wTop + 40 && r.height > 0 && r.height < 90;
     });
 
-    langSwitches.forEach(function (sw) {
-      if (sw.getBoundingClientRect().top < wTop) {
-        sw.classList.add("zma-hide-welcome-lang");
-      }
+    candidates.forEach(function (el) {
+      // إخفاء العنصر أو حاويته الصغيرة المباشرة دون إخفاء حاوية الصفحة الكبرى
+      var target = (el.parentElement && el.parentElement.getBoundingClientRect().height < 95 && el.parentElement.getBoundingClientRect().width < 220)
+        ? el.parentElement
+        : el;
+      target.classList.add("zma-welcome-lang-gone");
     });
   }
 
-  // إزالة الخط العلوي أسفل الشعار وصورة البروفايل
   function removeTopDividerLines() {
     var header = document.querySelector("header, .zma-header, .zma-topbar");
     if (!header) return;
@@ -2381,7 +2568,7 @@
 
     var hRect = header.getBoundingClientRect();
     Array.from(document.querySelectorAll("div, hr, span")).forEach(function (el) {
-      if (el.closest("#zmaProfileView") || el.closest(".zma-dock")) return;
+      if (el.closest("#zmaProfileView") || el.closest(".zma-dock") || el.closest("svg")) return;
       var r = el.getBoundingClientRect();
       var s = getComputedStyle(el);
       var isThinLine = r.width > 120 && r.height >= 1 && r.height <= 4;
@@ -2394,7 +2581,7 @@
     });
   }
 
-  // الخط التفاعلي المنحني فوق الخانات السفلية
+  // الخط المنخفض القريب من الخانات السفلية مع انحناء للأعلى حول الخانة الكبيرة النشطة
   function ensureAndUpdateDockCurve() {
     var dock = document.querySelector(".zma-dock");
     if (!dock) return;
@@ -2422,24 +2609,27 @@
     }) || btns[0];
 
     var w = Math.round(dockRect.width);
+    // خط منخفض وقريب من الخانات (y = 18) وينحني للأعلى (y = 5) حول الخانة الكبيرة النشطة
+    var baseY = 18;
+    var archUpY = 5;
+
     if (!activeBtn) {
-      path.setAttribute("d", "M 0 10 Q " + (w / 2) + " 10, " + w + " 10");
+      path.setAttribute("d", "M 0 " + baseY + " L " + w + " " + baseY);
       return;
     }
 
     var bRect = activeBtn.getBoundingClientRect();
-    var centerX = Math.max(40, Math.min(w - 40, bRect.left - dockRect.left + bRect.width / 2));
-    var curveSpan = 56;
-    var leftX = Math.max(0, centerX - curveSpan);
-    var rightX = Math.min(w, centerX + curveSpan);
+    var centerX = Math.max(46, Math.min(w - 46, bRect.left - dockRect.left + bRect.width / 2));
+    var span = 54;
+    var leftX = Math.max(0, centerX - span);
+    var rightX = Math.min(w, centerX + span);
 
-    // انحناء دائري/مقعر ناعم عند الخانة المختارة
     var d =
-      "M 0 10 " +
-      "L " + leftX.toFixed(1) + " 10 " +
-      "C " + (leftX + 18).toFixed(1) + " 10, " + (centerX - 24).toFixed(1) + " 20, " + centerX.toFixed(1) + " 20 " +
-      "C " + (centerX + 24).toFixed(1) + " 20, " + (rightX - 18).toFixed(1) + " 10, " + rightX.toFixed(1) + " 10 " +
-      "L " + w + " 10";
+      "M 0 " + baseY + " " +
+      "L " + leftX.toFixed(1) + " " + baseY + " " +
+      "C " + (leftX + 20).toFixed(1) + " " + baseY + ", " + (centerX - 26).toFixed(1) + " " + archUpY + ", " + centerX.toFixed(1) + " " + archUpY + " " +
+      "C " + (centerX + 26).toFixed(1) + " " + archUpY + ", " + (rightX - 20).toFixed(1) + " " + baseY + ", " + rightX.toFixed(1) + " " + baseY + " " +
+      "L " + w + " " + baseY;
 
     path.setAttribute("d", d);
   }
@@ -2542,66 +2732,6 @@
     }
   }
 
-  // قراءة الاسم واسم المستخدم اللذين وضعهما المستخدم عند تسجيل الدخول
-  function readLoggedInUserInfo() {
-    var foundName = "";
-    var foundUser = "";
-
-    var inputs = Array.from(document.querySelectorAll("input"));
-    inputs.forEach(function (inp) {
-      var hint = ((inp.id || "") + " " + (inp.name || "") + " " + (inp.placeholder || "") + " " + (inp.getAttribute("aria-label") || "")).toLowerCase();
-      var val = (inp.value || "").trim();
-      if (!val) return;
-      if (/user.?name|handle|@|اسم.?المستخدم/.test(hint)) {
-        if (!foundUser) foundUser = val;
-      } else if (/name|full.?name|display|الاسم/.test(hint)) {
-        if (!foundName) foundName = val;
-      }
-    });
-
-    if (!foundName || !foundUser) {
-      try {
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i) || "";
-          var v = localStorage.getItem(k) || "";
-          if (!v || v.length > 160) continue;
-          if (/name/i.test(k) && !/user/i.test(k) && !foundName && v.trim()) {
-            foundName = v.trim();
-          }
-          if (/(username|handle)/i.test(k) && !foundUser && v.trim()) {
-            foundUser = v.trim();
-          }
-          if (v.trim().startsWith("{")) {
-            var obj = JSON.parse(v);
-            if (obj && typeof obj === "object") {
-              if (!foundName && (obj.name || obj.fullName || obj.displayName)) {
-                foundName = String(obj.name || obj.fullName || obj.displayName).trim();
-              }
-              if (!foundUser && (obj.username || obj.user_name || obj.handle)) {
-                foundUser = String(obj.username || obj.user_name || obj.handle).trim();
-              }
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    if (!foundName) {
-      var nameDom = document.querySelector("[data-zma-name], #zmaProfileName, #profileName, .zma-profile-name, #userDisplayName");
-      if (nameDom && nameDom.textContent.trim()) foundName = nameDom.textContent.trim();
-    }
-    if (!foundUser) {
-      var userDom = document.querySelector("[data-zma-username], #zmaProfileUsername, #profileUsername, .zma-username, #userHandle");
-      if (userDom && userDom.textContent.trim()) foundUser = userDom.textContent.trim();
-    }
-
-    var cleanHandle = foundUser ? (foundUser.startsWith("@") ? foundUser : "@" + foundUser) : "";
-    return {
-      name: foundName || "user",
-      handle: cleanHandle || "@user"
-    };
-  }
-
   function syncProfileData() {
     var isAr = document.documentElement.lang === "ar" || document.dir === "rtl";
     var pvTitle = document.getElementById("zmaPvTitle");
@@ -2611,14 +2741,22 @@
     var pvHandle = document.getElementById("zmaPvUsername");
     var pvLangLabel = document.getElementById("zmaPvLangLabel");
     var ddCurrent = document.getElementById("zmaPvLangCurrent");
+    var logoutBtn = document.getElementById("zmaPvLogoutActionBtn");
+    var confirmText = document.getElementById("zmaLogoutConfirmText");
+    var cancelBtn = document.getElementById("zmaLogoutCancelBtn");
+    var confirmBtn = document.getElementById("zmaLogoutConfirmBtn");
     var topAvatar = document.getElementById("zmaAvatar");
 
     if (pvTitle) pvTitle.textContent = isAr ? "الملف الشخصي" : "Profile";
     if (pvBack) pvBack.textContent = isAr ? "رجوع" : "Back";
     if (pvLangLabel) pvLangLabel.textContent = isAr ? "اللغة" : "Language";
     if (ddCurrent) ddCurrent.textContent = isAr ? "العربية" : "English";
+    if (logoutBtn) logoutBtn.textContent = isAr ? "تسجيل الخروج" : "Log out";
+    if (confirmText) confirmText.textContent = isAr ? "هل أنت متأكد أنك تريد تسجيل الخروج؟" : "Are you sure you want to log out?";
+    if (cancelBtn) cancelBtn.textContent = isAr ? "إلغاء" : "Cancel";
+    if (confirmBtn) confirmBtn.textContent = isAr ? "تسجيل الخروج" : "Log out";
 
-    var info = readLoggedInUserInfo();
+    var info = resolveUserIdentity();
     if (pvName) pvName.textContent = info.name;
     if (pvHandle) pvHandle.textContent = info.handle;
 
@@ -2631,8 +2769,10 @@
         copy.alt = info.name;
         pvAvatar.appendChild(copy);
       } else {
-        var initialSource = (topAvatar && topAvatar.textContent.trim()) ? topAvatar.textContent.trim() : info.name;
-        pvAvatar.textContent = (initialSource || "U").trim().slice(0, 1).toUpperCase();
+        var initialChar = (info.name && info.name.toLowerCase() !== "user")
+          ? info.name.trim().slice(0, 1).toUpperCase()
+          : ((topAvatar && topAvatar.textContent.trim()) ? topAvatar.textContent.trim().slice(0, 1).toUpperCase() : "U");
+        pvAvatar.textContent = initialChar || "U";
       }
     }
   }
@@ -2662,30 +2802,98 @@
     }, 260);
   }
 
+  // تغيير لغة التطبيق بالكامل
   function applyWholeAppLanguage(lang) {
     var targetLang = lang === "ar" ? "ar" : "en";
-    var targetBtn = document.getElementById("langBtn") || document.getElementById("zfLangBtn") || document.getElementById("zmaLangBtn");
     var currentIsAr = document.documentElement.lang === "ar" || document.dir === "rtl";
-
-    if (targetBtn && ((targetLang === "ar" && !currentIsAr) || (targetLang === "en" && currentIsAr))) {
-      targetBtn.click();
-    }
 
     document.documentElement.lang = targetLang;
     document.documentElement.dir = targetLang === "ar" ? "rtl" : "ltr";
     if (document.body) {
       document.body.setAttribute("lang", targetLang);
+      document.body.setAttribute("dir", targetLang === "ar" ? "rtl" : "ltr");
     }
+
     try {
       localStorage.setItem("zaki_lang", targetLang);
       localStorage.setItem("lang", targetLang);
     } catch (e) {}
 
+    // البحث عن أي زر تبديل لغة أصلي في التطبيق وتفعيله إذا كانت اللغة الحالية مختلفة
+    var allBtns = Array.from(document.querySelectorAll("button, [role='button']"));
+    var nativeLangBtn = allBtns.find(function (b) {
+      if (b.closest("#zmaProfileView") || b.closest("#zmaLogoutConfirmModal")) return false;
+      var idc = ((b.id || "") + " " + (b.className || "")).toLowerCase();
+      var tx = (b.textContent || "").trim();
+      return /lang/i.test(idc) || (/en/i.test(tx) && /ع|ar/i.test(tx));
+    });
+
+    if (nativeLangBtn && ((targetLang === "ar" && !currentIsAr) || (targetLang === "en" && currentIsAr))) {
+      nativeLangBtn.click();
+    }
+
+    // تحديث العناصر التي تحمل سمات الترجمة إن وجدت
+    document.querySelectorAll("[data-i18n], [data-en], [data-ar]").forEach(function (el) {
+      if (el.closest("#zmaProfileView") || el.closest("#zmaLogoutConfirmModal")) return;
+      if (targetLang === "ar" && el.getAttribute("data-ar")) el.textContent = el.getAttribute("data-ar");
+      if (targetLang === "en" && el.getAttribute("data-en")) el.textContent = el.getAttribute("data-en");
+    });
+
+    // إرسال حدث مخصص لأي مستمع لغة داخل التطبيق
+    try {
+      window.dispatchEvent(new CustomEvent("zaki:languageChange", { detail: { lang: targetLang } }));
+      document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang: targetLang } }));
+    } catch (e) {}
+
     syncProfileData();
     revealIntroImmediate();
-    hideWelcomeTopLanguageButton();
+    removeWelcomeLanguageToggleCompletely();
     syncWelcomeDoneButton();
     ensureAndUpdateDockCurve();
+  }
+
+  function openLogoutConfirm() {
+    var modal = document.getElementById("zmaLogoutConfirmModal");
+    if (!modal) return;
+    syncProfileData();
+    modal.style.display = "flex";
+    requestAnimationFrame(function () {
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+    });
+  }
+
+  function closeLogoutConfirm() {
+    var modal = document.getElementById("zmaLogoutConfirmModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    setTimeout(function () {
+      if (!modal.classList.contains("is-open")) modal.style.display = "none";
+    }, 240);
+  }
+
+  function performLogout() {
+    closeLogoutConfirm();
+    closeProfileView();
+    var origLogout = document.getElementById("zmaLogoutBtn");
+    if (origLogout) {
+      origLogout.click();
+      return;
+    }
+    var fallbackBtn = Array.from(document.querySelectorAll("button")).find(function (b) {
+      if (b.id === "zmaPvLogoutActionBtn" || b.id === "zmaLogoutConfirmBtn") return false;
+      return /logout|log out|sign out|تسجيل الخروج/i.test((b.textContent || "") + " " + (b.id || ""));
+    });
+    if (fallbackBtn) {
+      fallbackBtn.click();
+    } else {
+      try {
+        localStorage.removeItem("zaki_user");
+        localStorage.removeItem("user");
+      } catch (e) {}
+      location.reload();
+    }
   }
 
   var touchStartX = 0;
@@ -2705,7 +2913,14 @@
     }
   }, { passive: true });
 
+  document.addEventListener("input", function () {
+    captureInputsSnapshot();
+    syncProfileData();
+  }, true);
+
   document.addEventListener("click", function (e) {
+    captureInputsSnapshot();
+
     var avatar = document.getElementById("zmaAvatar");
     if (avatar && (e.target === avatar || avatar.contains(e.target))) {
       e.preventDefault();
@@ -2739,7 +2954,25 @@
       applyWholeAppLanguage(lang);
       setTimeout(function () {
         applyWholeAppLanguage(lang);
-      }, 60);
+      }, 80);
+      return;
+    }
+
+    if (e.target.closest("#zmaPvLogoutActionBtn")) {
+      e.preventDefault();
+      openLogoutConfirm();
+      return;
+    }
+
+    if (e.target.closest("#zmaLogoutCancelBtn") || e.target.id === "zmaLogoutConfirmModal") {
+      e.preventDefault();
+      closeLogoutConfirm();
+      return;
+    }
+
+    if (e.target.closest("#zmaLogoutConfirmBtn")) {
+      e.preventDefault();
+      performLogout();
       return;
     }
 
@@ -2751,31 +2984,36 @@
     setTimeout(function () {
       syncProfileData();
       revealIntroImmediate();
-      hideWelcomeTopLanguageButton();
+      removeWelcomeLanguageToggleCompletely();
       syncWelcomeDoneButton();
       removeTopDividerLines();
       ensureAndUpdateDockCurve();
-    }, 60);
+    }, 70);
   }, true);
 
   window.addEventListener("resize", ensureAndUpdateDockCurve);
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      var modal = document.getElementById("zmaLogoutConfirmModal");
+      if (modal && modal.classList.contains("is-open")) {
+        closeLogoutConfirm();
+        return;
+      }
       var pv = document.getElementById("zmaProfileView");
       if (pv && pv.classList.contains("is-open")) closeProfileView();
     }
   });
 
   function init() {
-    var logoutBtn = document.getElementById("zmaLogoutBtn");
-    var logoutSlot = document.getElementById("zmaPvLogoutSlot");
-    if (logoutBtn && logoutSlot && !logoutSlot.contains(logoutBtn)) {
-      logoutSlot.appendChild(logoutBtn);
+    var origLogout = document.getElementById("zmaLogoutBtn");
+    var pvLogoutBtn = document.getElementById("zmaPvLogoutActionBtn");
+    if (origLogout && pvLogoutBtn && origLogout !== pvLogoutBtn) {
+      origLogout.style.display = "none";
     }
     syncProfileData();
     revealIntroImmediate();
-    hideWelcomeTopLanguageButton();
+    removeWelcomeLanguageToggleCompletely();
     syncWelcomeDoneButton();
     removeTopDividerLines();
     ensureAndUpdateDockCurve();
