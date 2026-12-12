@@ -3,10 +3,9 @@
     var container = document.getElementById("zmaV01ChatView");
     if (!container) return;
 
-    var lang = (window.ZAKI_V01 && typeof window.ZAKI_V01.getLang === "function")
-      ? window.ZAKI_V01.getLang()
-      : "ar";
-    var isAr = lang === "ar";
+    var isAr = (window.ZAKI_V01 && typeof window.ZAKI_V01.getLang === "function")
+      ? (window.ZAKI_V01.getLang() === "ar")
+      : true;
     var user = (window.ZAKI_V01 && typeof window.ZAKI_V01.getCurrentUser === "function")
       ? window.ZAKI_V01.getCurrentUser()
       : null;
@@ -22,7 +21,7 @@
     container.innerHTML = "";
 
     var head = document.createElement("div");
-    head.className = "zma-v01-title";
+    head.className = "zma-v01-heading";
     head.textContent = isAr ? "الشات" : "Chats";
     container.appendChild(head);
 
@@ -34,19 +33,19 @@
       empty.className = "zma-v01-empty";
       empty.textContent = isAr
         ? "لا يوجد أصدقاء بعد. ابحث عن صديق بالـ ID من قسم الأصدقاء."
-        : "No friends yet. Search by ID in Friends.";
+        : "No friends yet. Search by ID in the Friends tab.";
       list.appendChild(empty);
     } else {
       friends.forEach(function (f) {
-        var item = document.createElement("div");
-        item.className = "zma-v01-item";
+        var row = document.createElement("div");
+        row.className = "zma-v01-card zma-v01-anim-item";
 
         var av = document.createElement("div");
         av.className = "zma-v01-av";
         av.textContent = ((f.name || f.username || "F").trim().slice(0, 1) || "F").toUpperCase();
 
-        var body = document.createElement("div");
-        body.className = "zma-v01-body";
+        var info = document.createElement("div");
+        info.className = "zma-v01-info";
 
         var nm = document.createElement("div");
         nm.className = "zma-v01-name";
@@ -56,11 +55,11 @@
         sub.className = "zma-v01-sub";
         sub.textContent = "ID: " + String(f.id || "");
 
-        body.appendChild(nm);
-        body.appendChild(sub);
-        item.appendChild(av);
-        item.appendChild(body);
-        list.appendChild(item);
+        info.appendChild(nm);
+        info.appendChild(sub);
+        row.appendChild(av);
+        row.appendChild(info);
+        list.appendChild(row);
       });
     }
 
