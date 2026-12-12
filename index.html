@@ -177,16 +177,53 @@
 </style>
 
 
-<style id="zma-hide-onboarding-lang">
-  .zf-lang-hero-btn,
-  #zfHeroLangBtn,
-  .zf-lang-step .zf-lang-btn,
-  .zf-onboarding .zf-lang-btn,
-  [class*="onboarding"] [id*="Lang"],
-  [class*="welcome"] [id*="Lang"] {
+
+
+<style id="zma-lang-step-layout">
+  .zma-hide-lang-back {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
+  }
+  .zma-lang-next-center {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .zma-lang-actions-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  .zma-lang-switch-hidden {
+    opacity: 0 !important;
+    transform: translateY(-6px) scale(0.95) !important;
+    pointer-events: none !important;
+    transition: opacity 0.24s ease, transform 0.24s ease !important;
+  }
+  .zma-lang-switch-visible {
+    opacity: 1 !important;
+    transform: translateY(0) scale(1) !important;
+    pointer-events: auto !important;
+    transition: opacity 0.28s ease, transform 0.28s ease !important;
+  }
+  .zma-msg-smooth-enter {
+    animation: zmaSmoothMessageIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes zmaSmoothMessageIn {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 </style>
 
@@ -2302,6 +2339,132 @@
     document.addEventListener("DOMContentLoaded", relocateLogout);
   } else {
     relocateLogout();
+  }
+})();
+</script>
+
+
+<script id="zma-lang-step-controller">
+(function zmaLangStepController() {
+  const markedMessages = new WeakSet();
+
+  function isVisible(el) {
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle(el);
+    return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+  }
+
+  function findLangSwitches() {
+    const candidates = Array.from(document.querySelectorAll("button, [role='button'], .lang-btn, [id*='Lang'], [class*='lang']"));
+    return candidates.filter(function (el) {
+      if (el.closest("#zmaProfileView")) return false;
+      const idOrCls = ((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("aria-label") || "")).toLowerCase();
+      const txt = (el.textContent || "").trim();
+      const looksLikeToggle =
+        /lang|language|switch.?lang|zf-lang|zma-lang/i.test(idOrCls) ||
+        (/en/i.test(txt) && (/ع|ar/i.test(txt) || txt.length <= 8));
+      return looksLikeToggle && !el.closest(".zma-pv-section");
+    });
+  }
+
+  function animateMessages() {
+    const blocks = Array.from(document.querySelectorAll("p, h1, h2, h3, .message, .msg, .card, [class*='step'] > div, [class*='slide'] > div"));
+    blocks.forEach(function (el) {
+      if (el.closest("#zmaProfileView") || el.querySelector("button")) return;
+      const txt = (el.textContent || "").trim();
+      if (txt.length >= 6 && isVisible(el) && !markedMessages.has(el)) {
+        markedMessages.add(el);
+        el.classList.remove("zma-msg-smooth-enter");
+        void el.offsetWidth;
+        el.classList.add("zma-msg-smooth-enter");
+      }
+    });
+  }
+
+  function applyStepRules() {
+    const allEls = Array.from(document.querySelectorAll("body *"));
+    const langMarker = allEls.find(function (el) {
+      if (el.children.length > 0 || !isVisible(el)) return false;
+      const t = (el.textContent || "").trim();
+      return /choose a language/i.test(t) || /اختر لغة/i.test(t);
+    });
+
+    const welcomeMarker = allEls.find(function (el) {
+      if (el.children.length > 0 || !isVisible(el)) return false;
+      const t = (el.textContent || "").trim();
+      return /welcome to zaki/i.test(t) || /مرحباً بك في zaki/i.test(t) || /أهلاً بك في zaki/i.test(t);
+    });
+
+    const langSwitches = findLangSwitches();
+
+    // تنظيف الحالات السابقة
+    document.querySelectorAll(".zma-hide-lang-back, .zma-lang-next-center, .zma-lang-actions-center").forEach(function (el) {
+      el.classList.remove("zma-hide-lang-back", "zma-lang-next-center", "zma-lang-actions-center");
+    });
+    langSwitches.forEach(function (sw) {
+      sw.classList.remove("zma-lang-switch-hidden", "zma-lang-switch-visible");
+    });
+
+    // 1) في واجهة اختيار اللغة: إظهار أداة اللغة + إخفاء Back + توسيط Next في الأسفل
+    if (langMarker) {
+      langSwitches.forEach(function (sw) {
+        sw.style.display = "";
+        sw.style.visibility = "";
+        sw.classList.add("zma-lang-switch-visible");
+      });
+
+      let container = langMarker.parentElement;
+      let foundButtons = [];
+      for (let i = 0; i < 6 && container; i++) {
+        const btns = Array.from(container.querySelectorAll("button"));
+        const hasNext = btns.some(function (b) {
+          return /next|continue|متابعة/i.test((b.textContent || "") + " " + (b.id || "") + " " + (b.className || ""));
+        });
+        if (hasNext && btns.length >= 1) {
+          foundButtons = btns;
+          break;
+        }
+        container = container.parentElement;
+      }
+
+      if (container && foundButtons.length > 0) {
+        foundButtons.forEach(function (btn) {
+          const meta = ((btn.textContent || "") + " " + (btn.id || "") + " " + (btn.className || "")).toLowerCase();
+          if (/back|prev|عودة|رجوع/.test(meta)) {
+            btn.classList.add("zma-hide-lang-back");
+          } else if (/next|continue|متابعة/.test(meta)) {
+            btn.classList.add("zma-lang-next-center");
+          }
+        });
+        const actionsRow = foundButtons[0].parentElement;
+        if (actionsRow && actionsRow !== container) {
+          actionsRow.classList.add("zma-lang-actions-center");
+        } else if (container) {
+          container.classList.add("zma-lang-actions-center");
+        }
+      }
+    } else if (welcomeMarker) {
+      // 2) في واجهة الترحيب: إخفاء زر تبديل اللغة
+      langSwitches.forEach(function (sw) {
+        sw.classList.add("zma-lang-switch-hidden");
+      });
+    }
+
+    animateMessages();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyStepRules);
+  } else {
+    applyStepRules();
+  }
+
+  const observer = new MutationObserver(function () {
+    applyStepRules();
+  });
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
   }
 })();
 </script>
