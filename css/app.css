@@ -6,6 +6,37 @@
 .zf-msg.is-error { color: #fca5a5; }
 .zf-msg.is-ok { color: #86efac; }
 
+/* ---------- حقل كلمة السر وزر الإظهار ---------- */
+.zf-pass-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.zf-pass-input {
+  padding-inline-end: 48px;
+}
+
+.zf-eye {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 6px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #9aa6b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.zf-eye:hover { background: rgba(255, 255, 255, 0.08); }
+.zf-eye.is-on { color: #ffffff; }
+
 /* ---------- الحاوية العامة ---------- */
 .zma-view {
   width: 100%;
@@ -542,6 +573,10 @@
 
   #zakiFlowRoot {
     padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #zakiFlowRoot .zf-topbar {
+    min-height: 70px;
   }
 
   .zf-logo-img {

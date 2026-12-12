@@ -29,7 +29,8 @@
     room: null,
     roomFriend: null,
     channel: null,
-    busy: false
+    busy: false,
+    authDraft: null
   };
 
   var el = {};
@@ -87,6 +88,7 @@
 
   function showFlow() {
     el.flowRoot.style.display = "flex";
+    el.flowRoot.scrollTop = 0;
     el.appShell.classList.remove("is-open");
   }
 
@@ -124,8 +126,40 @@
 
   /* ---------- تسجيل الدخول / إنشاء حساب ---------- */
 
+  var EYE_OPEN = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.4 17.4 0 0 1-3.3 4.1"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4.3-.9"/></svg>';
+
+  function passwordFieldHtml(id, placeholder, autocomplete) {
+    return '<div class="zf-pass-wrap">' +
+      '<input class="zf-input zf-pass-input" id="' + id + '" type="password" autocomplete="' + autocomplete + '" placeholder="' + esc(placeholder) + '" />' +
+      '<button type="button" class="zf-eye" data-eye="' + id + '" aria-label="' + esc(T("auth.showPass")) + '" aria-pressed="false">' + EYE_OPEN + '</button>' +
+      '</div>';
+  }
+
+  function bindPasswordEyes(root) {
+    root.querySelectorAll("[data-eye]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var input = $(btn.getAttribute("data-eye"));
+        if (!input) return;
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
+        btn.classList.toggle("is-on", show);
+        btn.setAttribute("aria-pressed", show ? "true" : "false");
+        btn.setAttribute("aria-label", T(show ? "auth.hidePass" : "auth.showPass"));
+      });
+    });
+  }
+
   function renderAuth(message, isError) {
     state.step = "auth";
+
+    // نحفظ ما كتبه المستخدم قبل إعادة البناء (مثلاً عند تبديل اللغة)
+    var draft = state.authDraft || { name: "", username: "" };
+    if ($("zfNameInput")) draft.name = $("zfNameInput").value;
+    if ($("zfUsernameInput")) draft.username = $("zfUsernameInput").value;
+    state.authDraft = draft;
+
     showFlow();
     el.topbar.style.display = "flex";
     el.bottom.style.display = "none";
@@ -143,9 +177,9 @@
         '</div>' +
         '<form class="zf-form" id="zfAuthForm" novalidate>' +
           (isReg ? '<input class="zf-input" id="zfNameInput" type="text" maxlength="40" autocomplete="name" placeholder="' + esc(T("auth.namePh")) + '" />' : "") +
-          (isReg ? '<input class="zf-input" id="zfUsernameInput" type="text" maxlength="20" autocomplete="username" dir="ltr" placeholder="' + esc(T("auth.usernamePh")) + '" />' : "") +
-          '<input class="zf-input" id="zfEmailInput" type="email" autocomplete="email" dir="ltr" placeholder="' + esc(T("auth.emailPh")) + '" />' +
-          '<input class="zf-input" id="zfPassInput" type="password" autocomplete="' + (isReg ? "new-password" : "current-password") + '" placeholder="' + esc(T("auth.passPh")) + '" />' +
+          '<input class="zf-input" id="zfUsernameInput" type="text" maxlength="20" autocomplete="username" dir="ltr" placeholder="' + esc(T("auth.usernamePh")) + '" />' +
+          passwordFieldHtml("zfPassInput", T("auth.passPh"), isReg ? "new-password" : "current-password") +
+          (isReg ? passwordFieldHtml("zfConfirmInput", T("auth.confirmPh"), "new-password") : "") +
           '<button type="submit" class="zf-primary-btn" id="zfSubmitBtn">' +
             esc(T(isReg ? "auth.btnRegister" : "auth.btnLogin")) +
           '</button>' +
@@ -154,6 +188,10 @@
       '</div>';
 
     bindLogo();
+    bindPasswordEyes(el.center);
+
+    if (draft.name && $("zfNameInput")) $("zfNameInput").value = draft.name;
+    if (draft.username && $("zfUsernameInput")) $("zfUsernameInput").value = draft.username;
 
     el.center.querySelectorAll("[data-auth-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -175,19 +213,22 @@
 
     var isReg = state.authMode === "register";
     var name = ($("zfNameInput") ? $("zfNameInput").value : "").trim();
-    var username = ($("zfUsernameInput") ? $("zfUsernameInput").value : "").trim().toLowerCase();
-    var email = $("zfEmailInput").value.trim();
+    var username = $("zfUsernameInput").value.trim().toLowerCase();
     var pass = $("zfPassInput").value;
+    var confirm = $("zfConfirmInput") ? $("zfConfirmInput").value : "";
+
+    // البريد الحقيقي غير مطلوب: نولّد بريدًا داخليًا مخفيًا من اسم المستخدم
+    var email = username + "@zaki.local";
 
     if (isReg) {
-      if (!name || !username || !email || !pass) return setMsg(T("auth.errEmpty"), true);
+      if (!name || !username || !pass || !confirm) return setMsg(T("auth.errEmpty"), true);
       if (name.length > 40) return setMsg(T("auth.errName"), true);
       if (!/^[a-z0-9_]{3,20}$/.test(username)) return setMsg(T("auth.errUsername"), true);
-      if (!isEmail(email)) return setMsg(T("auth.errEmail"), true);
       if (pass.length < 8) return setMsg(T("auth.errPassLen"), true);
+      if (pass !== confirm) return setMsg(T("auth.errPassMismatch"), true);
     } else {
-      if (!email || !pass) return setMsg(T("auth.errEmpty"), true);
-      if (!isEmail(email)) return setMsg(T("auth.errEmail"), true);
+      if (!username || !pass) return setMsg(T("auth.errEmpty"), true);
+      if (!/^[a-z0-9_]{3,20}$/.test(username)) return setMsg(T("auth.errUsername"), true);
     }
 
     setBusy(true);
@@ -460,15 +501,12 @@
     }
 
     if (!friends.length) {
-      el.body.innerHTML = '<div class="zma-view">' +
-        '<h2 class="zma-view-title">' + esc(T("chat.title")) + '</h2>' +
-        '<div class="zma-empty">' + esc(T("chat.empty")) + '</div>' +
-        '</div>';
+      // يبقى تبويب الشات فارغًا تمامًا حتى يوجد صديق
+      el.body.innerHTML = '<div class="zma-view"></div>';
       return;
     }
 
     el.body.innerHTML = '<div class="zma-view">' +
-      '<h2 class="zma-view-title">' + esc(T("chat.title")) + '</h2>' +
       '<div class="zma-list" id="zmaChatList">' +
         friends.map(function (friend) {
           return '<button type="button" class="zma-row" data-friend-code="' + esc(friend.user_code) + '">' +
@@ -727,14 +765,8 @@
   /* ---------- اللعب ---------- */
 
   function renderPlay() {
-    el.body.innerHTML = '<div class="zma-view zma-play-view">' +
-      '<div class="zma-play-icon">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>' +
-      '</div>' +
-      '<h2 class="zma-view-title">' + esc(T("play.title")) + '</h2>' +
-      '<p class="zma-view-sub">' + esc(T("play.soon")) + '</p>' +
-      '<p class="zma-home-hint">' + esc(T("play.soonSub")) + '</p>' +
-      '</div>';
+    // يبقى التبويب الثالث فارغًا تمامًا
+    el.body.innerHTML = '<div class="zma-view"></div>';
   }
 
   /* ---------- الملف الشخصي ---------- */
