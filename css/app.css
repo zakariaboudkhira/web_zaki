@@ -136,16 +136,6 @@
   line-height: 1.55;
   color: #ffffff;
   text-shadow: 0 0 28px rgba(255, 255, 255, 0.30), 0 0 60px rgba(255, 255, 255, 0.10);
-  animation: zmaHomeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes zmaHomeIn {
-  0% { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(7px); }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .zma-home-welcome { animation: none; }
 }
 
 /* ---------- القوائم ---------- */
@@ -1121,48 +1111,12 @@
   isolation: isolate;
 }
 
-.zma-home-only::before,
-.zma-home-only::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 210px;
-  height: 160px;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 42%, transparent 72%);
-  filter: blur(34px);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: zmaCloudDrift 17s ease-in-out infinite alternate;
-}
-
-.zma-home-only::before { top: 6%; left: -4%; }
-
-.zma-home-only::after {
-  bottom: 4%;
-  right: -6%;
-  width: 250px;
-  height: 180px;
-  opacity: 0.45;
-  animation-duration: 22s;
-  animation-delay: -9s;
-}
-
 .zma-home-welcome {
   position: relative;
   z-index: 1;
 }
 
-@keyframes zmaCloudDrift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  45% { transform: translate3d(20px, -14px, 0) scale(1.08); }
-  100% { transform: translate3d(-12px, 12px, 0) scale(0.95); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .zma-home-only::before,
-  .zma-home-only::after,
   .zma-bell,
   .zma-bell-dot,
   .zma-like-btn.is-pop svg { animation: none !important; }

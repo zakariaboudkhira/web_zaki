@@ -77,26 +77,45 @@
 
   var installPromptEvent = null;
 
-  async function requestInstall() {
-    if (installPromptEvent) {
-      try {
-        installPromptEvent.prompt();
-        await installPromptEvent.userChoice;
-      } catch (err) {}
-      installPromptEvent = null;
-      return;
+  function isStandaloneApp() {
+    try {
+      return window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true;
+    } catch (e) {
+      return false;
     }
-    toast(T("auth.installHint"));
+  }
+
+  function syncInstallBtn() {
+    var btn = $("zfInstallBtn");
+    if (!btn) return;
+    btn.hidden = isStandaloneApp();
+  }
+
+  async function requestInstall() {
+    if (!installPromptEvent) return;
+    try {
+      installPromptEvent.prompt();
+      await installPromptEvent.userChoice;
+    } catch (err) {}
+    installPromptEvent = null;
   }
 
   function watchInstallPrompt() {
     window.addEventListener("beforeinstallprompt", function (event) {
       event.preventDefault();
       installPromptEvent = event;
+      syncInstallBtn();
     });
     window.addEventListener("appinstalled", function () {
       installPromptEvent = null;
+      syncInstallBtn();
     });
+    try {
+      var mq = window.matchMedia("(display-mode: standalone)");
+      if (mq.addEventListener) mq.addEventListener("change", syncInstallBtn);
+    } catch (err) {}
   }
 
   function timeAgo(value) {
@@ -258,9 +277,9 @@
 
     var installBtn = $("zfInstallBtn");
     if (installBtn) {
-      installBtn.hidden = false;
       installBtn.setAttribute("aria-label", T("auth.installApp"));
       installBtn.querySelector("span").textContent = T("auth.installApp");
+      syncInstallBtn();
     }
 
     el.center.innerHTML = logoHtml() +
