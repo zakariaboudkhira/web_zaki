@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="ar.png?v=41" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=43" />
+  <link rel="stylesheet" href="css/app.css?v=44" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -369,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=43").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=44").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -981,7 +981,7 @@
   .zma-dock {
     position: relative;
     width: 100%;
-    padding: 26px 24px 10px;
+    padding: 18px 24px 8px;
     display: flex;
     align-items: center;
     justify-content: space-around;
@@ -993,21 +993,30 @@
     overflow: visible;
   }
 
-  /* قوس الإضاءة المتقعر الذي يرتفع تحت الخانة المختارة */
+  /* قوس الإضاءة المتقعر عند أعلى الخانة المختارة داخل الشريط */
   .zma-dock-notch {
     position: absolute;
-    top: -9px;
+    top: 0;
     left: 0;
     width: 96px;
     height: 46px;
     pointer-events: none;
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     background:
-      radial-gradient(58px 44px at 50% 100%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 58%, transparent 74%);
-    box-shadow: 0 -8px 26px rgba(255, 255, 255, 0.10);
+      radial-gradient(58px 44px at 50% 100%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 58%, transparent 74%);
     transform: translateX(0);
-    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), top 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     opacity: 0.9;
+  }
+
+  .zma-dock-notch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 -6px 18px rgba(255, 255, 255, 0.16);
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
   }
 
   .zma-dock-btn {
@@ -1136,13 +1145,12 @@
         <span class="zma-v01-pm-id" id="zmaV01ProfileId" dir="ltr">ID 0010000000</span>
         <button type="button" id="zmaV01CopyIdBtn" class="zma-v01-pm-copy" data-copy-icon aria-label="نسخ"></button>
       </div>
+      <div class="zma-likes-pill" id="zmaV01ProfileLikeBar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span class="zma-likes-pill-count" id="zmaV01ProfileLikesCount">0</span>
+        <span class="zma-likes-pill-label" id="zmaV01ProfileLikesLabel">الإعجابات</span>
+      </div>
     </div>
-  </div>
-
-  <div class="zma-v01-pm-like-bar" id="zmaV01ProfileLikeBar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-    <span class="zma-v01-pm-like-count" id="zmaV01ProfileLikesCount">0</span>
-    <span class="zma-v01-pm-like-label" id="zmaV01ProfileLikesLabel">الإعجابات</span>
   </div>
 
   <div class="zma-v01-pm-actions">
@@ -1182,14 +1190,11 @@
         <span class="zma-v01-pm-id" id="zmaUserId" dir="ltr">ID 0010000000</span>
         <button type="button" class="zma-v01-pm-copy" id="zmaUserCopyIdBtn" data-copy-icon aria-label="نسخ"></button>
       </div>
+      <button type="button" class="zma-like-btn zma-like-inline" id="zmaUserLikeBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span class="zma-like-count" id="zmaUserLikeCount">0</span>
+      </button>
     </div>
-  </div>
-
-  <div class="zma-user-like-wrap">
-    <button type="button" class="zma-like-btn" id="zmaUserLikeBtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-      <span class="zma-like-count" id="zmaUserLikeCount">0</span>
-    </button>
   </div>
 
   <div class="zma-user-actions" id="zmaUserActions"></div>
@@ -1225,8 +1230,8 @@
 <!-- ZAKI_V01_END -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
-<script src="js/i18n.js?v=43"></script>
-<script src="js/db.js?v=43"></script>
-<script src="js/app.js?v=43"></script>
+<script src="js/i18n.js?v=44"></script>
+<script src="js/db.js?v=44"></script>
+<script src="js/app.js?v=44"></script>
 </body>
 </html>

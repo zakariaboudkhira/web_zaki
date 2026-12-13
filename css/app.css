@@ -687,6 +687,11 @@
   transition: transform 0.3s ease;
 }
 
+.zma-bell.has-notif {
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
 .zma-bell:hover { background-color: rgba(255, 255, 255, 0.10); }
 .zma-bell:active { transform: scale(0.92); }
 .zma-bell.is-ringing { animation: zmaBellRing 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
@@ -757,19 +762,20 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #08090d;
   cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.28);
   transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
 }
 
 .zma-sheet-back svg { width: 20px; height: 20px; }
 
 .zma-sheet-back:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.18);
+  background: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.5);
 }
 
 .zma-sheet-back:active { transform: scale(0.94); }
@@ -1328,4 +1334,51 @@
 
 @media (prefers-reduced-motion: reduce) {
   .zma-spin { animation-duration: 1.6s; }
+}
+
+/* الإعجابات مدموجة داخل بطاقة المعلومات الشخصية */
+.zma-likes-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.055);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  direction: ltr;
+}
+
+.zma-likes-pill svg {
+  width: 15px;
+  height: 15px;
+  fill: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.45));
+}
+
+.zma-likes-pill-count {
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-weight: 700;
+}
+
+.zma-likes-pill-label {
+  color: rgba(203, 213, 225, 0.66);
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-weight: 600;
+}
+
+.zma-like-inline {
+  margin-top: 10px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+
+.zma-like-inline svg {
+  width: 16px;
+  height: 16px;
 }

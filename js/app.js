@@ -466,7 +466,7 @@
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
     document.documentElement.dir = I.getLang() === "ar" ? "rtl" : "ltr";
-    positionDockNotch();
+    syncDockNotch();
   }
 
   function leaveRoom() {
@@ -482,7 +482,7 @@
     dockButtons().forEach(function (btn) {
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
-    positionDockNotch();
+    syncDockNotch();
     leaveRoom();
 
     if (state.tab === "chat") return renderChatList();
@@ -890,7 +890,7 @@
           btn.setAttribute("aria-label", T(accepted ? "people.friendAdded" : "people.requestSent"));
           toast(T(accepted ? "toast.friendAdded" : "toast.requestSent"));
           if (accepted) await loadFriendsInto("zmaFriendsList");
-          if (state.notifCount >= 0) refreshNotifCount(false);
+          refreshNotifCount(false);
         } catch (err) {
           console.error("[ZAKI] friend request", err);
           btn.disabled = false;
@@ -1146,6 +1146,12 @@
     $("zmaUserName").textContent = "…";
     $("zmaUserHandle").textContent = "";
     $("zmaUserId").textContent = "ID " + code;
+    var userCopyBtn = $("zmaUserCopyIdBtn");
+    if (userCopyBtn) {
+      userCopyBtn.innerHTML = ICON_COPY;
+      userCopyBtn.classList.remove("is-done");
+      userCopyBtn.setAttribute("aria-label", T("common.copy"));
+    }
     $("zmaUserLikeCount").textContent = "0";
     $("zmaUserLikeBtn").classList.remove("is-liked", "is-pop");
     $("zmaUserLikeBtn").disabled = true;
@@ -1161,6 +1167,8 @@
       renderUserProfile(info);
     } catch (err) {
       console.error("[ZAKI] user profile", err);
+      $("zmaUserAv").textContent = "?";
+      $("zmaUserName").textContent = "—";
       var actions = $("zmaUserActions");
       if (actions) actions.innerHTML = '<div class="zma-user-empty">' + esc(T("user.loadError")) + '</div>';
     }
@@ -1255,6 +1263,12 @@
 
   /* ---------- شريط التبويبات: موضع التقعر ---------- */
 
+  function syncDockNotch() {
+    positionDockNotch();
+    clearTimeout(syncDockNotch._t);
+    syncDockNotch._t = setTimeout(positionDockNotch, 520);
+  }
+
   function positionDockNotch() {
     var dock = $("zmaDock");
     var notch = $("zmaDockNotch");
@@ -1269,6 +1283,8 @@
     var rect = active.getBoundingClientRect();
     var left = rect.left - dockRect.left + rect.width / 2 - 48;
     notch.style.transform = "translateX(" + left + "px)";
+    var top = rect.top - dockRect.top;
+    notch.style.top = top + "px";
   }
 
   /* ---------- الأحداث العامة ---------- */
@@ -1397,7 +1413,7 @@
       if (event.target === $("zmaLogoutConfirm")) closeConfirm();
     });
 
-    window.addEventListener("resize", positionDockNotch);
+    window.addEventListener("resize", syncDockNotch);
   }
 
   async function start() {
