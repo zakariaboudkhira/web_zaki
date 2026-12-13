@@ -343,21 +343,31 @@
     var session = await getSession();
     if (!session) throw new Error("not_authenticated");
     var uid = session.user.id;
+    var mid = Number(messageId);
 
+    var current = await client
+      .from("message_reactions")
+      .select("emoji")
+      .eq("message_id", mid)
+      .eq("user_id", uid);
+
+    if (current.error) throw current.error;
+
+    var same = (current.data || []).some(function (row) { return row.emoji === emoji; });
+
+    // تفاعل واحد فقط لكل مستخدم: نحذف القديم ثم نثبّت الجديد (أو نلغي عند نفس الإيموجي)
     var removed = await client
       .from("message_reactions")
       .delete()
-      .eq("message_id", Number(messageId))
-      .eq("user_id", uid)
-      .eq("emoji", emoji)
-      .select("id");
+      .eq("message_id", mid)
+      .eq("user_id", uid);
 
     if (removed.error) throw removed.error;
-    if (removed.data && removed.data.length) return { emoji: emoji, active: false };
+    if (same) return { emoji: emoji, active: false };
 
     var added = await client
       .from("message_reactions")
-      .insert({ message_id: Number(messageId), user_id: uid, emoji: emoji })
+      .insert({ message_id: mid, user_id: uid, emoji: emoji })
       .select("id");
 
     if (added.error) throw added.error;

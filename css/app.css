@@ -565,48 +565,55 @@ body {
   max-width: 100%;
 }
 
-/* تفاعلات الرسالة */
-.zma-bubble-reactions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 7px;
-}
-
-.zma-react-chip {
+/* تفاعل واحد: دائرة خارج حافة السحابة بدون عداد */
+.zma-react-orb {
+  position: absolute;
+  z-index: 2;
+  bottom: -7px;
+  inset-inline-end: -4px;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 11, 16, 0.68);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: inherit;
-  font: inherit;
-  font-size: 0.78rem;
-  line-height: 1.7;
+  justify-content: center;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.zma-bubble.is-mine .zma-react-chip {
-  border-color: rgba(3, 4, 6, 0.16);
-  background: rgba(3, 4, 6, 0.06);
+.zma-react-orb:hover {
+  transform: translateY(-1px) scale(1.04);
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(14, 15, 22, 0.82);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
 }
 
-.zma-react-chip.is-mine {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.2);
+.zma-react-orb:active { transform: scale(0.93); }
+
+.zma-react-orb-emoji {
+  display: block;
+  font-size: 0.76rem;
+  line-height: 1;
+  filter: saturate(0.94);
 }
 
-.zma-bubble.is-mine .zma-react-chip.is-mine {
-  border-color: rgba(3, 4, 6, 0.5);
-  background: rgba(3, 4, 6, 0.12);
+.zma-react-orb.is-swapping {
+  animation: zmaReactOrbSwap 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.zma-react-chip:active { transform: scale(0.93); }
-.zma-react-emoji { font-size: 0.82rem; line-height: 1; }
-.zma-react-count { font-size: 0.7rem; font-weight: 800; }
+@keyframes zmaReactOrbSwap {
+  0% { transform: scale(0.62); opacity: 0.2; }
+  58% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
 
 /* مؤشر الكتابة: سحابة بثلاث نقاط تنير */
 .zma-typing-bubble {
@@ -988,14 +995,15 @@ body {
   }
 }
 
-@keyframes zmaBellRing {
-  0%, 100% { transform: rotate(0); }
-  12% { transform: rotate(-12deg); }
-  24% { transform: rotate(10deg); }
-  36% { transform: rotate(-8deg); }
-  48% { transform: rotate(6deg); }
-  62% { transform: rotate(-3deg); }
-  76% { transform: rotate(2deg); }
+@keyframes zmaBellAlert {
+  0%, 100% { transform: rotate(0) scale(1); }
+  10% { transform: rotate(-13deg) scale(1.06); }
+  22% { transform: rotate(11deg) scale(1.08); }
+  34% { transform: rotate(-8deg) scale(1.05); }
+  46% { transform: rotate(6deg) scale(1.03); }
+  58% { transform: rotate(-3deg) scale(1.01); }
+  72% { transform: rotate(1deg) scale(1.09); }
+  86% { transform: scale(1.04); }
 }
 
 .zma-bell {
@@ -1030,21 +1038,43 @@ body {
 
 .zma-bell:hover { background-color: rgba(255, 255, 255, 0.10); }
 .zma-bell:active { transform: scale(0.92); }
-.zma-bell.is-ringing { animation: zmaBellRing 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+.zma-bell.is-ringing { animation: zmaBellAlert 0.95s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
 
-.zma-bell-dot {
+.zma-bell-count {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  top: -3px;
+  inset-inline-end: -3px;
+  z-index: 3;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid #07080b;
   background: #ffffff;
-  box-shadow: 0 0 8px #ffffff, 0 0 18px rgba(255, 255, 255, 0.75);
-  animation: zmaSoftPulse 1.8s ease-in-out infinite;
+  color: #050507;
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 22px rgba(255, 255, 255, 0.38);
+  pointer-events: none;
 }
 
-.zma-bell-dot[hidden] { display: none; }
+.zma-bell-count[hidden] { display: none; }
+
+.zma-bell-count.is-bumping {
+  animation: zmaBellCountPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes zmaBellCountPop {
+  0% { transform: scale(0.35); opacity: 0.2; }
+  55% { transform: scale(1.28); opacity: 1; }
+  78% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
 
 /* ---------- الشيتات (بروفايل آخر / إشعارات) ---------- */
 .zma-sheet {
@@ -1464,7 +1494,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .zma-bell,
-  .zma-bell-dot,
+  .zma-bell-count,
+  .zma-react-orb,
   .zma-like-btn.is-pop svg { animation: none !important; }
 }
 
@@ -1958,4 +1989,71 @@ body {
 
 @media (max-width: 420px) {
   .zma-notif-del { width: 30px; height: 30px; }
+}
+
+
+/* ---------- وضع الشات المكبّر (شاشة كاملة) ---------- */
+#zakiMainAppShell.is-chat-room .zma-header,
+#zakiMainAppShell.is-chat-room .zma-dock {
+  display: none;
+}
+
+#zakiMainAppShell.is-chat-room .zma-body {
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#zakiMainAppShell.is-chat-room .zma-chat-view {
+  width: 100%;
+  max-width: 760px;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  margin: 0 auto;
+  padding: 0;
+}
+
+#zakiMainAppShell.is-chat-room .zma-chat-top {
+  flex-shrink: 0;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 8px;
+  background: linear-gradient(180deg, rgba(9, 10, 14, 0.98), rgba(9, 10, 14, 0.9));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+#zakiMainAppShell.is-chat-room .zma-messages {
+  padding: 8px 12px 12px;
+  gap: 10px;
+}
+
+#zakiMainAppShell.is-chat-room .zma-bubble {
+  max-width: min(80%, 440px);
+}
+
+#zakiMainAppShell.is-chat-room .zma-composer {
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(7, 8, 11, 0.86), rgba(7, 8, 11, 0.98));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 480px) {
+  #zakiMainAppShell.is-chat-room .zma-chat-top {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 7px;
+  }
+
+  #zakiMainAppShell.is-chat-room .zma-messages {
+    padding: 6px 10px 10px;
+    gap: 9px;
+  }
+
+  #zakiMainAppShell.is-chat-room .zma-composer {
+    padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #zakiMainAppShell.is-chat-room .zma-bubble {
+    max-width: 86%;
+  }
 }

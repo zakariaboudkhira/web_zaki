@@ -92,7 +92,8 @@
     authBound: false,
     incomingChannel: null,
     incomingTimer: null,
-    incomingSignature: ""
+    incomingSignature: "",
+    reactPulse: ""
   };
 
   var el = {};
@@ -186,11 +187,27 @@
   }
 
   function setBell(count) {
-    state.notifCount = Math.max(0, Number(count) || 0);
-    var dot = $("zmaBellDot");
+    var next = Math.max(0, Number(count) || 0);
+    var grew = next > state.notifCount;
+    state.notifCount = next;
+
+    var badge = $("zmaBellCount");
     var bell = $("zmaBellBtn");
-    if (dot) dot.hidden = state.notifCount <= 0;
-    if (bell) bell.classList.toggle("has-notif", state.notifCount > 0);
+
+    if (badge) {
+      badge.textContent = next > 9 ? "9+" : String(next);
+      badge.hidden = next <= 0;
+      badge.classList.remove("is-bumping");
+      if (next > 0 && grew) {
+        void badge.offsetWidth;
+        badge.classList.add("is-bumping");
+      }
+    }
+
+    if (bell) {
+      bell.classList.toggle("has-notif", next > 0);
+      bell.setAttribute("aria-label", next > 0 ? T("notif.title") + " · " + next : T("notif.title"));
+    }
   }
 
   function ringBell() {
@@ -593,6 +610,7 @@
   }
 
   function leaveRoom() {
+    if (el.appShell) el.appShell.classList.remove("is-chat-room");
     if (state.channel) {
       try { DB.client.removeChannel(state.channel); } catch (err) {}
       state.channel = null;
@@ -768,18 +786,34 @@
         '</button>';
     }
 
-    var chips = reactionSummary(message.id).map(function (item) {
-      return '<button type="button" class="zma-react-chip ' + (item.mine ? "is-mine" : "") + '" data-react-msg="' + esc(message.id) + '" data-react-emoji="' + esc(item.emoji) + '" aria-pressed="' + (item.mine ? "true" : "false") + '">' +
-        '<span class="zma-react-emoji">' + esc(item.emoji) + '</span>' +
-        '<span class="zma-react-count">' + item.count + '</span>' +
-        '</button>';
-    }).join("");
-
     return '<div class="zma-bubble ' + (mine ? "is-mine" : "") + '" data-message-id="' + esc(message.id) + '" data-bubble-id="' + esc(message.id) + '">' +
       replyHtml +
       '<div class="zma-bubble-text">' + esc(message.body) + '</div>' +
-      (chips ? '<div class="zma-bubble-reactions">' + chips + '</div>' : "") +
+      reactionOrbHtml(message) +
       '</div>';
+  }
+
+  function reactionOrbHtml(message) {
+    var myId = state.session ? state.session.user.id : null;
+    var rows = state.reactions[String(message.id)] || [];
+    var mineRow = null;
+    var otherRow = null;
+
+    rows.forEach(function (row) {
+      if (myId && row.user_id === myId) mineRow = row;
+      else otherRow = row;
+    });
+
+    var shown = mineRow || otherRow;
+    if (!shown) return "";
+
+    var key = String(message.id);
+    var pulse = state.reactPulse === key ? " is-swapping" : "";
+    var label = T("chat.reaction") + " " + shown.emoji;
+
+    return '<button type="button" class="zma-react-orb' + pulse + '" data-react-msg="' + esc(message.id) + '" data-react-emoji="' + esc(shown.emoji) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+      '<span class="zma-react-orb-emoji">' + esc(shown.emoji) + '</span>' +
+      '</button>';
   }
 
   function typingHtml() {
@@ -988,7 +1022,12 @@
     if (!message || !emoji) return;
     try {
       await DB.toggleMessageReaction(message.id, emoji);
+      var pulseKey = String(message.id);
+      state.reactPulse = pulseKey;
       await refreshReactions();
+      setTimeout(function () {
+        if (state.reactPulse === pulseKey) state.reactPulse = "";
+      }, 560);
       if (state.channel && state.channel.send) {
         state.channel.send({ type: "broadcast", event: "reaction", payload: { message_id: message.id } }).catch(function () {});
       }
@@ -1069,6 +1108,7 @@
   /* ---------- فتح غرفة الشات ---------- */
 
   async function renderChatList() {
+    if (el.appShell) el.appShell.classList.remove("is-chat-room");
     el.body.innerHTML = loadingHtml();
 
     var friends;
@@ -1150,6 +1190,8 @@
 
   async function renderChatRoom() {
     var friend = state.roomFriend;
+
+    if (el.appShell) el.appShell.classList.add("is-chat-room");
 
     el.body.innerHTML = '<div class="zma-view zma-chat-view">' +
       '<div class="zma-chat-top">' +
