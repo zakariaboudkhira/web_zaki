@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="ar.png?v=41" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=44" />
+  <link rel="stylesheet" href="css/app.css?v=45" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -369,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=44").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=45").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -619,6 +619,36 @@
 
   .zf-anim-next { animation: zfSlideNext 0.3s ease; }
   .zf-anim-prev { animation: zfSlidePrev 0.3s ease; }
+
+  .zf-install-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: -4px auto 14px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-family: "Cairo", "Space Grotesk", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: background-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .zf-install-btn[hidden] { display: none; }
+
+  .zf-install-btn svg { width: 16px; height: 16px; }
+
+  .zf-install-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 28px rgba(255, 255, 255, 0.26);
+  }
+
+  .zf-install-btn:active { transform: scale(0.97); }
 
   .zf-title {
     margin: 0 0 10px;
@@ -993,32 +1023,6 @@
     overflow: visible;
   }
 
-  /* قوس الإضاءة المتقعر عند أعلى الخانة المختارة داخل الشريط */
-  .zma-dock-notch {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 96px;
-    height: 46px;
-    pointer-events: none;
-    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-    background:
-      radial-gradient(58px 44px at 50% 100%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 58%, transparent 74%);
-    transform: translateX(0);
-    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), top 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-    opacity: 0.9;
-  }
-
-  .zma-dock-notch::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.42);
-    box-shadow: 0 -6px 18px rgba(255, 255, 255, 0.16);
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
-  }
-
   .zma-dock-btn {
     position: relative;
     z-index: 1;
@@ -1032,7 +1036,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, box-shadow 0.4s ease, background-color 0.35s ease, border-color 0.35s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, box-shadow 0.4s ease, background-color 0.35s ease, border-color 0.35s ease;
   }
 
   .zma-dock-btn svg {
@@ -1043,11 +1047,10 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .zma-dock-btn.is-active {
-    transform: translateY(-13px) scale(1.08);
+    transform: scale(1.12);
     color: #ffffff;
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.42);
@@ -1055,14 +1058,11 @@
   }
 
   .zma-dock-btn.is-active svg {
-    transform: scale(1.06);
     filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .zma-dock-notch,
-    .zma-dock-btn,
-    .zma-dock-btn svg { transition: none; }
+    .zma-dock-btn { transition: none; }
   }
 </style>
 
@@ -1104,7 +1104,6 @@
   <main class="zma-body" id="zmaBody"></main>
 
   <nav class="zma-dock" aria-label="Navigation" id="zmaDock">
-    <span class="zma-dock-notch" id="zmaDockNotch" aria-hidden="true"></span>
     <button type="button" class="zma-dock-btn" data-tab="home" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg></button>
     <button type="button" class="zma-dock-btn is-active" data-tab="chat" aria-label="Chat">
       <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -1148,7 +1147,6 @@
       <div class="zma-likes-pill" id="zmaV01ProfileLikeBar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
         <span class="zma-likes-pill-count" id="zmaV01ProfileLikesCount">0</span>
-        <span class="zma-likes-pill-label" id="zmaV01ProfileLikesLabel">الإعجابات</span>
       </div>
     </div>
   </div>
@@ -1230,8 +1228,8 @@
 <!-- ZAKI_V01_END -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
-<script src="js/i18n.js?v=44"></script>
-<script src="js/db.js?v=44"></script>
-<script src="js/app.js?v=44"></script>
+<script src="js/i18n.js?v=45"></script>
+<script src="js/db.js?v=45"></script>
+<script src="js/app.js?v=45"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
   var ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
   var ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+  var ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
   var ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var ICON_USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
@@ -71,6 +72,64 @@
     box.classList.add("is-on");
     clearTimeout(toast._timer);
     toast._timer = setTimeout(function () { box.classList.remove("is-on"); }, 2400);
+  }
+
+  /* ---------- تثبيت التطبيق (PWA) ---------- */
+
+  var installPromptEvent = null;
+
+  function isStandaloneApp() {
+    try {
+      return window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches ||
+        window.navigator.standalone === true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isIOSDevice() {
+    var ua = navigator.userAgent || "";
+    var iOS = /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    return iOS && safari;
+  }
+
+  function installAvailable() {
+    return !isStandaloneApp() && (!!installPromptEvent || isIOSDevice());
+  }
+
+  function syncInstallBtn() {
+    var btn = $("zfInstallBtn");
+    if (!btn) return;
+    btn.hidden = !installAvailable();
+  }
+
+  async function requestInstall() {
+    if (installPromptEvent) {
+      try {
+        installPromptEvent.prompt();
+        await installPromptEvent.userChoice;
+      } catch (err) {}
+      installPromptEvent = null;
+      syncInstallBtn();
+      return;
+    }
+    if (isIOSDevice()) toast(T("auth.iosInstallHint"));
+  }
+
+  function watchInstallPrompt() {
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      installPromptEvent = event;
+      syncInstallBtn();
+    });
+    window.addEventListener("appinstalled", function () {
+      installPromptEvent = null;
+      syncInstallBtn();
+    });
+    syncInstallBtn();
   }
 
   function timeAgo(value) {
@@ -232,6 +291,10 @@
 
     el.center.innerHTML = logoHtml() +
       '<div class="zf-card">' +
+        '<button type="button" class="zf-install-btn" id="zfInstallBtn" hidden aria-label="' + esc(T("auth.installApp")) + '">' +
+          ICON_DOWNLOAD +
+          '<span>' + esc(T("auth.installApp")) + '</span>' +
+        '</button>' +
         '<h2 class="zf-title">' + esc(T("auth.title")) + '</h2>' +
         '<p class="zf-desc">' + esc(T(isReg ? "auth.descRegister" : "auth.descLogin")) + '</p>' +
         '<div class="zf-tabs">' +
@@ -267,6 +330,9 @@
       event.preventDefault();
       submitAuth();
     });
+
+    syncInstallBtn();
+    $("zfInstallBtn").addEventListener("click", requestInstall);
 
     if (message) setMsg(message, isError);
   }
@@ -466,7 +532,6 @@
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
     document.documentElement.dir = I.getLang() === "ar" ? "rtl" : "ltr";
-    syncDockNotch();
   }
 
   function leaveRoom() {
@@ -482,7 +547,6 @@
     dockButtons().forEach(function (btn) {
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
-    syncDockNotch();
     leaveRoom();
 
     if (state.tab === "chat") return renderChatList();
@@ -934,7 +998,6 @@
       copyBtn.setAttribute("aria-label", T("common.copy"));
     }
 
-    $("zmaV01ProfileLikesLabel").textContent = T("profile.likes");
     $("zmaV01ProfileLikesCount").textContent = "0";
     refreshOwnLikes();
 
@@ -1261,32 +1324,6 @@
     }
   }
 
-  /* ---------- شريط التبويبات: موضع التقعر ---------- */
-
-  function syncDockNotch() {
-    positionDockNotch();
-    clearTimeout(syncDockNotch._t);
-    syncDockNotch._t = setTimeout(positionDockNotch, 520);
-  }
-
-  function positionDockNotch() {
-    var dock = $("zmaDock");
-    var notch = $("zmaDockNotch");
-    if (!dock || !notch) return;
-    var active = dock.querySelector(".zma-dock-btn.is-active");
-    if (!active) {
-      notch.style.opacity = "0";
-      return;
-    }
-    notch.style.opacity = "0.9";
-    var dockRect = dock.getBoundingClientRect();
-    var rect = active.getBoundingClientRect();
-    var left = rect.left - dockRect.left + rect.width / 2 - 48;
-    notch.style.transform = "translateX(" + left + "px)";
-    var top = rect.top - dockRect.top;
-    notch.style.top = top + "px";
-  }
-
   /* ---------- الأحداث العامة ---------- */
 
   function bindGlobal() {
@@ -1413,13 +1450,15 @@
       if (event.target === $("zmaLogoutConfirm")) closeConfirm();
     });
 
-    window.addEventListener("resize", syncDockNotch);
+
   }
 
   async function start() {
     el.flowRoot = $("zakiFlowRoot");
     el.appShell = $("zakiMainAppShell");
     if (!el.flowRoot || !el.appShell) return;
+
+    watchInstallPrompt();
 
     el.topbar = $("zfTopbar");
     el.langBtn = $("zfLangBtn");

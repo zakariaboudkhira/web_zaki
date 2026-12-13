@@ -152,10 +152,48 @@
 
   /* ---------- اللايكات ---------- */
 
+  async function userProfileFallback(code) {
+    var res = await client
+      .from("profiles")
+      .select("id, user_code, username, display_name")
+      .eq("user_code", String(code || ""))
+      .maybeSingle();
+    if (res.error) throw res.error;
+    if (!res.data) return null;
+
+    var row = res.data;
+    var info = {
+      user_code: row.user_code,
+      username: row.username,
+      display_name: row.display_name,
+      likes_count: 0,
+      liked_by_me: false,
+      is_friend: false,
+      request_pending: false,
+      request_incoming: false
+    };
+
+    try {
+      var session = await getSession();
+      if (session && session.user) {
+        var friendRes = await client
+          .from("friends")
+          .select("friend_id")
+          .eq("user_id", session.user.id)
+          .eq("friend_id", row.id)
+          .maybeSingle();
+        info.is_friend = !friendRes.error && !!friendRes.data;
+      }
+    } catch (err) {}
+
+    return info;
+  }
+
   async function userProfile(code) {
     var res = await client.rpc("user_profile", { p_code: String(code || "") });
-    if (res.error) throw res.error;
-    return (res.data && res.data[0]) || null;
+    if (!res.error) return (res.data && res.data[0]) || null;
+    // إن لم يكن ترحيل v2 منفّذًا بعد، نقرأ البيانات الأساسية مباشرة
+    return await userProfileFallback(code);
   }
 
   async function toggleProfileLike(code) {
