@@ -9,3 +9,6 @@ window.ZAKI_SUPABASE = {
   url: "https://bdknzqjgcnvhlhlmtvsc.supabase.co",
   anonKey: "sb_publishable_ofxk3ZdTED8KRLH20whBlA_6CK360PV"
 };
+
+/* رابط تحميل تطبيق الأندرويد (يُستخدم في نسخة المتصفح فقط) */
+window.ZAKI_APK_URL = "https://github.com/zakariaboudkhira/web_zaki/releases/latest/download/app-debug.apk";

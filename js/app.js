@@ -28,6 +28,14 @@
     });
   }
 
+  /* هل نحن داخل تطبيق الأندرويد (Capacitor) أم في المتصفح؟ */
+  var IS_NATIVE = !!(
+    window.Capacitor &&
+    (typeof window.Capacitor.isNativePlatform === "function"
+      ? window.Capacitor.isNativePlatform()
+      : window.Capacitor.isNative)
+  );
+
   var state = {
     session: null,
     profile: null,
@@ -90,7 +98,7 @@
   function syncInstallBtn() {
     var btn = $("zfInstallBtn");
     if (!btn) return;
-    btn.hidden = isStandaloneApp();
+    btn.hidden = IS_NATIVE || isStandaloneApp();
   }
 
   async function requestInstall() {
@@ -257,6 +265,27 @@
         btn.setAttribute("aria-label", T(show ? "auth.hidePass" : "auth.showPass"));
       });
     });
+  }
+
+  /* ---------- نسخة المتصفح: زر تحميل التطبيق فقط ---------- */
+
+  function renderWebDownload() {
+    state.step = "download";
+    showFlow();
+    el.topbar.style.display = "none";
+    el.bottom.style.display = "none";
+
+    var url = String(window.ZAKI_APK_URL || "").trim();
+
+    el.center.innerHTML =
+      '<div class="zf-web-dl">' +
+        logoHtml() +
+        '<a class="zf-dl-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(T("web.download")) + '">' +
+          '<img src="downloadwhite.png" alt="' + esc(T("web.download")) + '" />' +
+        '</a>' +
+      '</div>';
+
+    bindLogo();
   }
 
   function renderAuth(message, isError) {
@@ -1461,6 +1490,11 @@
     el.dots = $("zfDots");
     el.avatar = $("zmaAvatar");
     el.body = $("zmaBody");
+
+    if (!IS_NATIVE) {
+      renderWebDownload();
+      return;
+    }
 
     dockButtons().forEach(function (btn) {
       var label = T("nav." + (btn.dataset.tab || "home"));

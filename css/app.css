@@ -2,6 +2,26 @@
    ZAKI · أنماط الواجهة الجديدة (بعد التطبيق)
    ============================================================ */
 
+/* منع أي تمرير جانبي على الهواتف */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.zma-view,
+.zma-sheet,
+.zma-notif-list,
+#zmaV01ProfileModal {
+  max-width: 100%;
+}
+
+.zma-view img,
+.zma-sheet img,
+#zmaV01ProfileModal img {
+  max-width: 100%;
+}
+
 /* ---------- رسائل النماذج ---------- */
 .zf-msg.is-error { color: #fca5a5; }
 .zf-msg.is-ok { color: #86efac; }
