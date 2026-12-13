@@ -89,6 +89,12 @@
     catch (err) { return "denied"; }
   }
 
+  async function ensurePermission() {
+    var state = await permission();
+    if (state === "granted" || state === "unsupported") return state;
+    return await request();
+  }
+
   async function show(title, body, tag) {
     var plugin = nativePlugin();
 
@@ -168,6 +174,7 @@
     init: init,
     permission: permission,
     request: request,
+    ensurePermission: ensurePermission,
     show: show,
     cancelAll: cancelAll
   };

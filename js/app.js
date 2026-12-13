@@ -113,13 +113,48 @@
     return (String(name || "?").trim().charAt(0) || "?").toUpperCase();
   }
 
+  function playToastSound() {
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(720, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.022, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    } catch (err) {}
+  }
+
   function toast(msg) {
     var box = $("zmaToast");
     if (!box || !msg) return;
-    box.textContent = msg;
-    box.classList.add("is-on");
+    var text = String(msg);
+
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(function () { box.classList.remove("is-on"); }, 2400);
+    clearTimeout(toast._cleanup);
+    box.classList.remove("is-leaving");
+    box.textContent = text;
+    void box.offsetWidth;
+    box.classList.add("is-on");
+    playToastSound();
+
+    var duration = Math.min(6000, 2200 + text.length * 45);
+    toast._timer = setTimeout(function () {
+      box.classList.remove("is-on");
+      box.classList.add("is-leaving");
+      toast._cleanup = setTimeout(function () {
+        box.classList.remove("is-leaving");
+        if (!box.classList.contains("is-on")) box.textContent = "";
+      }, 320);
+    }, duration);
   }
 
   /* ---------- تثبيت التطبيق (PWA) ---------- */
@@ -1724,8 +1759,8 @@
     var perm = await ZakiNotify.permission();
     var enabled = notifPrefEnabled();
 
-    if (enabled && perm === "granted") value.textContent = T("notif.phoneOn");
-    else if (enabled && perm === "denied") value.textContent = T("notif.phoneBlocked");
+    if (perm === "denied") value.textContent = T("notif.phoneBlocked");
+    else if (enabled && perm === "granted") value.textContent = T("notif.phoneOn");
     else if (enabled) value.textContent = T("notif.phonePending");
     else value.textContent = T("notif.phoneOff");
 
@@ -1737,21 +1772,27 @@
     if (button) button.disabled = true;
 
     try {
-      if (notifPrefEnabled()) {
-        var offSaved = await saveNotifPref(false);
-        if (window.ZakiNotify) await ZakiNotify.cancelAll();
-        await renderNotifSetting();
-        toast(T(offSaved ? "notif.phoneOffToast" : "notif.phoneError"));
-        return;
-      }
-
       if (!window.ZakiNotify || !ZakiNotify.supported()) {
         toast(T("notif.phoneUnsupported"));
         return;
       }
 
       var perm = await ZakiNotify.permission();
-      if (perm !== "granted") perm = await ZakiNotify.request();
+
+      // إن كان الإذن ممنوحًا والتفضيل مفعّلًا: الضغط يوقف الإشعارات
+      if (perm === "granted" && notifPrefEnabled()) {
+        var offSaved = await saveNotifPref(false);
+        await ZakiNotify.cancelAll();
+        await renderNotifSetting();
+        toast(T(offSaved ? "notif.phoneOffToast" : "notif.phoneError"));
+        return;
+      }
+
+      // غير مفعّل أو غير مسموح: نطلب الإذن من النظام أولًا
+      if (perm !== "granted") {
+        perm = await ZakiNotify.ensurePermission();
+      }
+
       if (perm !== "granted") {
         await saveNotifPref(false);
         await renderNotifSetting();
@@ -2136,6 +2177,9 @@
   /* ---------- الأحداث العامة ---------- */
 
   function bindGlobal() {
+    document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+    document.addEventListener("keydown", unlockAudio, { once: true });
+
     el.avatar.addEventListener("click", openProfile);
 
     var installBtn = $("zfInstallBtn");

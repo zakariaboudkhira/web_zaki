@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="ar.png?v=41" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=54" />
+  <link rel="stylesheet" href="css/app.css?v=55" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -369,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=54").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=55").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -1281,9 +1281,9 @@
 <!-- ZAKI_V01_END -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
-<script src="js/i18n.js?v=54"></script>
-<script src="js/db.js?v=54"></script>
-<script src="js/push.js?v=54"></script>
-<script src="js/app.js?v=54"></script>
+<script src="js/i18n.js?v=55"></script>
+<script src="js/db.js?v=55"></script>
+<script src="js/push.js?v=55"></script>
+<script src="js/app.js?v=55"></script>
 </body>
 </html>
