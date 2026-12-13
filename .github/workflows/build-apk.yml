@@ -19,6 +19,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Sync Capacitor Android (config + web assets)
+        run: npx cap sync android
+
+      - name: Verify server URL in generated config
+        run: |
+          cat android/app/src/main/assets/capacitor.config.json
+          grep -q "https://zakariaboudkhira.github.io/web_zaki/" android/app/src/main/assets/capacitor.config.json
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
