@@ -30,6 +30,32 @@
     });
   }
 
+  function fallbackCopy(text) {
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyText(value) {
+    var text = String(value == null ? "" : value);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
   /* هل نحن داخل تطبيق الأندرويد (Capacitor) أم في المتصفح؟ */
   var IS_NATIVE = !!(
     window.Capacitor &&
@@ -63,7 +89,10 @@
     typingSentAt: 0,
     preview: false,
     globalBound: false,
-    authBound: false
+    authBound: false,
+    incomingChannel: null,
+    incomingTimer: null,
+    incomingSignature: ""
   };
 
   var el = {};
@@ -904,10 +933,12 @@
       }).join("") +
       '</div>';
 
-    var actions = mine
+    var copyAction = '<button type="button" class="zma-msg-action" data-menu-action="copy">' + ICON_COPY + '<span>' + esc(T("common.copy")) + '</span></button>';
+
+    var actions = copyAction + (mine
       ? '<button type="button" class="zma-msg-action" data-menu-action="edit">' + ICON_EDIT + '<span>' + esc(T("chat.edit")) + '</span></button>' +
         '<button type="button" class="zma-msg-action is-danger" data-menu-action="delete">' + ICON_TRASH + '<span>' + esc(T("chat.delete")) + '</span></button>'
-      : '<button type="button" class="zma-msg-action" data-menu-action="reply">' + ICON_REPLY + '<span>' + esc(T("chat.reply")) + '</span></button>';
+      : '<button type="button" class="zma-msg-action" data-menu-action="reply">' + ICON_REPLY + '<span>' + esc(T("chat.reply")) + '</span></button>');
 
     overlay.innerHTML = '<div class="zma-msg-menu" role="dialog" aria-modal="true">' +
       emojis +
@@ -936,7 +967,10 @@
       var kind = action.getAttribute("data-menu-action");
       closeMessageMenu();
 
-      if (kind === "edit") {
+      if (kind === "copy") {
+        var copied = await copyText(message.body);
+        toast(T(copied ? "common.copied" : "common.copyError"));
+      } else if (kind === "edit") {
         state.replyTo = null;
         state.editing = message;
         updateComposerContext();
@@ -1111,6 +1145,7 @@
     }
 
     renderChatRoom();
+    refreshIncomingWatch(false);
   }
 
   async function renderChatRoom() {
@@ -1261,6 +1296,7 @@
 
     $("zmaComposer").addEventListener("submit", async function (event) {
       event.preventDefault();
+      unlockAudio();
       var input = $("zmaMessageInput");
       var text = input.value.trim();
       if (!text) return;
@@ -1293,6 +1329,7 @@
       try {
         var sent = await DB.sendMessage(state.room.id, text, replyTo ? replyTo.id : null);
         appendMessage(sent);
+        playPing();
       } catch (err) {
         console.error("[ZAKI] send", err);
         input.value = text;
@@ -1312,7 +1349,10 @@
         stopTypingIndicator();
         appendMessage(message);
         var mine = !!(state.session && message.sender_id === state.session.user.id);
-        if (!mine) playPing();
+        if (!mine) {
+          playPing();
+          if (document.visibilityState === "hidden") notifySystem(message);
+        }
       },
       onUpdate: function (message) {
         updateMessage(message);
@@ -1517,6 +1557,7 @@
     $("zmaV01LangLabel").textContent = T("profile.language");
     $("zmaV01LangValue").textContent = I.getLang() === "ar" ? "العربية" : "English";
     $("zmaV01LogoutLabel").textContent = T("profile.logout");
+    renderNotifSetting();
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -1558,6 +1599,7 @@
       state.notifTimer = null;
     }
     setBell(0);
+    stopIncomingWatch();
     try {
       await DB.signOut();
     } catch (err) {
@@ -1593,6 +1635,157 @@
     confirmCallback = null;
   }
 
+  /* ---------- إشعارات الجهاز ---------- */
+
+  function notifLocalKey() {
+    return "zaki_notif_" + (state.session ? state.session.user.id : "guest");
+  }
+
+  function notifPrefLocal() {
+    try { return localStorage.getItem(notifLocalKey()) === "1"; }
+    catch (err) { return false; }
+  }
+
+  function notifPrefEnabled() {
+    if (state.profile && typeof state.profile.notifications_enabled === "boolean") {
+      return state.profile.notifications_enabled;
+    }
+    return notifPrefLocal();
+  }
+
+  async function saveNotifPref(enabled) {
+    if (state.profile) state.profile.notifications_enabled = !!enabled;
+    try { localStorage.setItem(notifLocalKey(), enabled ? "1" : "0"); }
+    catch (err) {}
+    try {
+      await DB.updateMyProfile({ notifications_enabled: !!enabled });
+      return true;
+    } catch (err) {
+      console.warn("[ZAKI] save notification preference", err);
+      return false;
+    }
+  }
+
+  async function renderNotifSetting() {
+    var label = $("zmaV01NotifLabel");
+    var value = $("zmaV01NotifValue");
+    var button = $("zmaV01NotifBtn");
+    if (label) label.textContent = T("notif.phone");
+    if (!value) return;
+
+    if (!window.ZakiNotify || !ZakiNotify.supported()) {
+      value.textContent = T("notif.phoneOff");
+      if (button) button.classList.remove("is-on");
+      return;
+    }
+
+    var perm = await ZakiNotify.permission();
+    var enabled = notifPrefEnabled();
+
+    if (enabled && perm === "granted") value.textContent = T("notif.phoneOn");
+    else if (enabled && perm === "denied") value.textContent = T("notif.phoneBlocked");
+    else if (enabled) value.textContent = T("notif.phonePending");
+    else value.textContent = T("notif.phoneOff");
+
+    if (button) button.classList.toggle("is-on", enabled && perm === "granted");
+  }
+
+  async function toggleNotifPref() {
+    var button = $("zmaV01NotifBtn");
+    if (button) button.disabled = true;
+
+    try {
+      if (notifPrefEnabled()) {
+        var offSaved = await saveNotifPref(false);
+        if (window.ZakiNotify) await ZakiNotify.cancelAll();
+        await renderNotifSetting();
+        toast(T(offSaved ? "notif.phoneOffToast" : "notif.phoneError"));
+        return;
+      }
+
+      if (!window.ZakiNotify || !ZakiNotify.supported()) {
+        toast(T("notif.phoneUnsupported"));
+        return;
+      }
+
+      var perm = await ZakiNotify.permission();
+      if (perm !== "granted") perm = await ZakiNotify.request();
+      if (perm !== "granted") {
+        await saveNotifPref(false);
+        await renderNotifSetting();
+        toast(T("notif.phoneDenied"));
+        return;
+      }
+
+      await ZakiNotify.init();
+      var onSaved = await saveNotifPref(true);
+      await renderNotifSetting();
+      toast(T(onSaved ? "notif.phoneOnToast" : "notif.phoneError"));
+    } catch (err) {
+      console.warn("[ZAKI] notification toggle", err);
+      toast(T("notif.phoneError"));
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  function notifySystem(message) {
+    if (!message || !notifPrefEnabled() || !window.ZakiNotify) return;
+    var body = String(message.body || "").replace(/\s+/g, " ").trim();
+    if (body.length > 140) body = body.slice(0, 140) + "…";
+    ZakiNotify.show(T("notif.messageTitle"), body, "zaki-msg-" + message.id);
+  }
+
+  async function refreshIncomingWatch(force) {
+    if (!DB || !DB.subscribeToIncomingMessages) return;
+
+    var rooms;
+    try { rooms = await DB.myRooms(); }
+    catch (err) { return; }
+
+    var ids = (rooms || []).map(function (room) { return room.id; }).filter(function (id) { return !!id; });
+    var signature = ids.slice().sort().join("|");
+
+    if (!force && state.incomingChannel && signature === state.incomingSignature) return;
+
+    if (state.incomingChannel) {
+      try { DB.client.removeChannel(state.incomingChannel); } catch (err) {}
+      state.incomingChannel = null;
+    }
+
+    state.incomingSignature = signature;
+    if (!ids.length) return;
+
+    state.incomingChannel = DB.subscribeToIncomingMessages(ids, handleIncomingNotification);
+  }
+
+  function startIncomingWatch() {
+    if (!DB || !DB.subscribeToIncomingMessages) return;
+    refreshIncomingWatch(true);
+    if (!state.incomingTimer) {
+      state.incomingTimer = setInterval(function () { refreshIncomingWatch(false); }, 60000);
+    }
+  }
+
+  function stopIncomingWatch() {
+    if (state.incomingTimer) {
+      clearInterval(state.incomingTimer);
+      state.incomingTimer = null;
+    }
+    state.incomingSignature = "";
+    if (!state.incomingChannel) return;
+    try { DB.client.removeChannel(state.incomingChannel); } catch (err) {}
+    state.incomingChannel = null;
+  }
+
+  function handleIncomingNotification(message) {
+    if (!message || !state.session) return;
+    if (message.sender_id === state.session.user.id) return;
+    if (state.room && message.room_id === state.room.id) return;
+    if (document.visibilityState !== "hidden") return;
+    notifySystem(message);
+  }
+
   /* ---------- الإشعارات ---------- */
 
   async function refreshNotifCount(animate) {
@@ -1614,6 +1807,8 @@
 
   function startNotifWatch() {
     if (state.notifTimer) clearInterval(state.notifTimer);
+    if (window.ZakiNotify) ZakiNotify.init();
+    startIncomingWatch();
     refreshNotifCount(false);
     state.notifTimer = setInterval(function () {
       if (state.step === "app" && !state.room) refreshNotifCount(true);
@@ -1670,24 +1865,80 @@
         '<div class="zma-notif-time">' + esc(timeAgo(item.created_at)) + '</div>' +
         actions +
       '</div>' +
+      '<button type="button" class="zma-notif-del" data-notif-delete="' + esc(item.kind + ":" + item.ref_id) + '" aria-label="' + esc(T("notif.delete")) + '">' + ICON_TRASH + '</button>' +
     '</div>';
+  }
+
+  function syncNotifClear(hasItems) {
+    var btn = $("zmaNotifClearAll");
+    if (!btn) return;
+    btn.textContent = T("notif.clearAll");
+    btn.hidden = !hasItems;
+  }
+
+  function splitNotifKey(key) {
+    var value = String(key || "");
+    var index = value.indexOf(":");
+    if (index < 0) return null;
+    return { kind: value.slice(0, index), refId: value.slice(index + 1) };
+  }
+
+  async function deleteNotification(key, btn) {
+    var parts = splitNotifKey(key);
+    if (!parts) return;
+    if (btn) btn.disabled = true;
+
+    try {
+      await DB.dismissNotification(parts.kind, parts.refId);
+      var row = btn ? btn.closest(".zma-notif-row") : null;
+      if (row) row.remove();
+      var list = $("zmaNotifList");
+      if (list && !list.querySelector(".zma-notif-row")) {
+        list.innerHTML = '<div class="zma-empty">' + esc(T("notif.empty")) + '</div>';
+        syncNotifClear(false);
+      }
+      toast(T("notif.deleted"));
+      refreshNotifCount(false);
+    } catch (err) {
+      console.error("[ZAKI] delete notification", err);
+      if (btn) btn.disabled = false;
+      toast(T("notif.deleteError"));
+    }
+  }
+
+  function clearAllNotifications() {
+    openConfirm(T("notif.clearConfirm"), T("notif.clearAll"), async function () {
+      try {
+        await DB.dismissAllNotifications();
+        await renderNotifications();
+        refreshNotifCount(false);
+        toast(T("notif.cleared"));
+      } catch (err) {
+        console.error("[ZAKI] clear notifications", err);
+        toast(T("notif.deleteError"));
+      }
+    });
   }
 
   async function renderNotifications() {
     var list = $("zmaNotifList");
     if (!list) return;
+    syncNotifClear(false);
     list.innerHTML = '<div class="zma-loading">' + esc(T("common.loading")) + '</div>';
     try {
       var items = await DB.notifications();
       if (!$("zmaNotifModal").classList.contains("is-open")) return;
       if (!items.length) {
         list.innerHTML = '<div class="zma-empty">' + esc(T("notif.empty")) + '</div>';
+        syncNotifClear(false);
         return;
       }
       list.innerHTML = items.map(notifRowHtml).join("");
+      syncNotifClear(true);
     } catch (err) {
       console.error("[ZAKI] notifications", err);
       list.innerHTML = '<div class="zma-empty">' + esc(T("notif.loadError")) + '</div>';
+      syncNotifClear(false);
     }
   }
 
@@ -1851,9 +2102,19 @@
     var bell = $("zmaBellBtn");
     if (bell) bell.addEventListener("click", openNotifications);
 
+    var notifBtn = $("zmaV01NotifBtn");
+    if (notifBtn) notifBtn.addEventListener("click", toggleNotifPref);
+
     $("zmaNotifBack").addEventListener("click", closeNotifications);
 
+    $("zmaNotifClearAll").addEventListener("click", clearAllNotifications);
+
     $("zmaNotifList").addEventListener("click", function (event) {
+      var deleteBtn = event.target.closest("[data-notif-delete]");
+      if (deleteBtn) {
+        deleteNotification(deleteBtn.getAttribute("data-notif-delete"), deleteBtn);
+        return;
+      }
       var avatar = event.target.closest("[data-user-avatar]");
       if (avatar) {
         openUserProfile(avatar.getAttribute("data-user-avatar"));
@@ -2162,6 +2423,7 @@
         state.profile = null;
         state.friends = null;
         leaveRoom();
+        stopIncomingWatch();
         el.appShell.classList.remove("is-open");
         if (state.step === "app") renderAuth();
       } else if (event === "TOKEN_REFRESHED" && session) {

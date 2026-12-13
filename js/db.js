@@ -37,7 +37,7 @@
 
     var res = await client
       .from("profiles")
-      .select("id, user_code, username, display_name, onboarding_done, created_at")
+      .select("*")
       .eq("id", session.user.id)
       .maybeSingle();
 
@@ -239,6 +239,21 @@
     return true;
   }
 
+  async function dismissNotification(kind, refId) {
+    var res = await client.rpc("dismiss_notification", {
+      p_kind: String(kind || ""),
+      p_ref_id: String(refId || "")
+    });
+    if (res.error) throw res.error;
+    return true;
+  }
+
+  async function dismissAllNotifications() {
+    var res = await client.rpc("dismiss_all_notifications");
+    if (res.error) throw res.error;
+    return true;
+  }
+
   /* ---------- الغرف والرسائل ---------- */
 
   async function createRoom(name, color) {
@@ -349,6 +364,23 @@
     return { emoji: emoji, active: true };
   }
 
+  function subscribeToIncomingMessages(roomIds, onMessage) {
+    var list = (roomIds || []).filter(function (id) { return !!id; });
+    var channel = client.channel("incoming:" + Date.now() + ":" + list.length);
+
+    list.forEach(function (roomId) {
+      channel.on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
+        function (payload) {
+          if (payload.new && onMessage) onMessage(payload.new);
+        }
+      );
+    });
+
+    return channel.subscribe();
+  }
+
   function subscribeToRoom(roomId, handlers) {
     if (typeof handlers === "function") handlers = { onMessage: handlers };
     handlers = handlers || {};
@@ -412,6 +444,8 @@
     notifications: notifications,
     notificationsCount: notificationsCount,
     markNotificationsSeen: markNotificationsSeen,
+    dismissNotification: dismissNotification,
+    dismissAllNotifications: dismissAllNotifications,
     createRoom: createRoom,
     joinRoomByCode: joinRoomByCode,
     myRooms: myRooms,
@@ -422,6 +456,7 @@
     deleteMessage: deleteMessage,
     messageReactions: messageReactions,
     toggleMessageReaction: toggleMessageReaction,
-    subscribeToRoom: subscribeToRoom
+    subscribeToRoom: subscribeToRoom,
+    subscribeToIncomingMessages: subscribeToIncomingMessages
   };
 })();

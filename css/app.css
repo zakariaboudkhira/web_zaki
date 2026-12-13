@@ -1863,3 +1863,99 @@ body {
 }
 
 .zf-dev-exit[hidden] { display: none; }
+
+/* ---------- منع تحديد النص المزعج ---------- */
+.zma-chat-view,
+.zma-messages,
+.zma-bubble,
+.zma-msg-menu-backdrop,
+.zma-msg-menu,
+.zma-msg-menu-emojis,
+.zma-msg-emoji-btn,
+.zma-notif-list,
+.zma-notif-row {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.zma-chat-view input,
+.zma-chat-view textarea,
+.zma-chat-view [contenteditable="true"],
+.zma-msg-menu input,
+.zma-msg-menu textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* ---------- أدوات حذف الإشعارات ---------- */
+.zma-notif-tools {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto 2px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  direction: inherit;
+}
+
+.zma-notif-clear {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e7e9ef;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.zma-notif-clear:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.zma-notif-clear:active { transform: scale(0.96); }
+.zma-notif-clear[hidden] { display: none; }
+
+.zma-notif-row { position: relative; }
+
+.zma-notif-del {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.zma-notif-del svg { width: 15px; height: 15px; }
+
+.zma-notif-del:hover {
+  color: #ff9c9c;
+  background: rgba(255, 92, 92, 0.12);
+  border-color: rgba(255, 92, 92, 0.32);
+}
+
+.zma-notif-del:active { transform: scale(0.92); }
+.zma-notif-del:disabled { opacity: 0.5; cursor: default; }
+
+#zmaV01ProfileModal .zma-v01-pm-btn.is-on .zma-v01-pm-btn-value {
+  color: #ffffff;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 420px) {
+  .zma-notif-del { width: 30px; height: 30px; }
+}
