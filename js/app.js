@@ -78,34 +78,6 @@
 
   var installPromptEvent = null;
 
-  function isStandaloneApp() {
-    try {
-      return window.matchMedia("(display-mode: standalone)").matches ||
-        window.matchMedia("(display-mode: fullscreen)").matches ||
-        window.navigator.standalone === true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function isIOSDevice() {
-    var ua = navigator.userAgent || "";
-    var iOS = /iPad|iPhone|iPod/.test(ua) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-    return iOS && safari;
-  }
-
-  function installAvailable() {
-    return !isStandaloneApp() && (!!installPromptEvent || isIOSDevice());
-  }
-
-  function syncInstallBtn() {
-    var btn = $("zfInstallBtn");
-    if (!btn) return;
-    btn.hidden = !installAvailable();
-  }
-
   async function requestInstall() {
     if (installPromptEvent) {
       try {
@@ -113,23 +85,19 @@
         await installPromptEvent.userChoice;
       } catch (err) {}
       installPromptEvent = null;
-      syncInstallBtn();
       return;
     }
-    if (isIOSDevice()) toast(T("auth.iosInstallHint"));
+    toast(T("auth.installHint"));
   }
 
   function watchInstallPrompt() {
     window.addEventListener("beforeinstallprompt", function (event) {
       event.preventDefault();
       installPromptEvent = event;
-      syncInstallBtn();
     });
     window.addEventListener("appinstalled", function () {
       installPromptEvent = null;
-      syncInstallBtn();
     });
-    syncInstallBtn();
   }
 
   function timeAgo(value) {
@@ -289,12 +257,15 @@
 
     var isReg = state.authMode === "register";
 
-    el.center.innerHTML = logoHtml() +
-      '<div class="zf-card">' +
-        '<button type="button" class="zf-install-btn" id="zfInstallBtn" hidden aria-label="' + esc(T("auth.installApp")) + '">' +
+    el.center.innerHTML =
+      '<div class="zf-install-row">' +
+        '<button type="button" class="zf-install-btn" id="zfInstallBtn" aria-label="' + esc(T("auth.installApp")) + '">' +
           ICON_DOWNLOAD +
           '<span>' + esc(T("auth.installApp")) + '</span>' +
         '</button>' +
+      '</div>' +
+      logoHtml() +
+      '<div class="zf-card">' +
         '<h2 class="zf-title">' + esc(T("auth.title")) + '</h2>' +
         '<p class="zf-desc">' + esc(T(isReg ? "auth.descRegister" : "auth.descLogin")) + '</p>' +
         '<div class="zf-tabs">' +
@@ -331,7 +302,6 @@
       submitAuth();
     });
 
-    syncInstallBtn();
     $("zfInstallBtn").addEventListener("click", requestInstall);
 
     if (message) setMsg(message, isError);

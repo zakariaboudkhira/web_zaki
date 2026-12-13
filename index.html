@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="ar.png?v=41" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=45" />
+  <link rel="stylesheet" href="css/app.css?v=46" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -369,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=45").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=46").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -620,11 +620,20 @@
   .zf-anim-next { animation: zfSlideNext 0.3s ease; }
   .zf-anim-prev { animation: zfSlidePrev 0.3s ease; }
 
+  .zf-install-row {
+    width: 100%;
+    max-width: 450px;
+    display: flex;
+    justify-content: flex-end;
+    direction: ltr;
+    margin-bottom: 10px;
+  }
+
   .zf-install-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin: -4px auto 14px;
+    margin: 0;
     padding: 9px 16px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.32);
@@ -1228,8 +1237,8 @@
 <!-- ZAKI_V01_END -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
-<script src="js/i18n.js?v=45"></script>
-<script src="js/db.js?v=45"></script>
-<script src="js/app.js?v=45"></script>
+<script src="js/i18n.js?v=46"></script>
+<script src="js/db.js?v=46"></script>
+<script src="js/app.js?v=46"></script>
 </body>
 </html>
