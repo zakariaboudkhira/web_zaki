@@ -1,0 +1,25 @@
+{
+  "name": "web_zaki",
+  "version": "1.0.0",
+  "description": "",
+  "main": "sw.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakariaboudkhira/web_zaki.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/zakariaboudkhira/web_zaki/issues"
+  },
+  "homepage": "https://github.com/zakariaboudkhira/web_zaki#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}

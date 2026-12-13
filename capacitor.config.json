@@ -1,0 +1,9 @@
+{
+  "appId": "com.zakaria.zaki",
+  "appName": "ZAKI",
+  "webDir": "www",
+  "server": {
+    "url": "https://zakariaboudkhira.github.io/web_zaki/",
+    "cleartext": true
+  }
+}
