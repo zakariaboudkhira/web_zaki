@@ -19,6 +19,8 @@
   var ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
   var ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var ICON_USER_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>';
+  var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  var ICON_REPLY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 
@@ -52,7 +54,16 @@
     notifCount: 0,
     notifTimer: null,
     userProfileCode: null,
-    messageLikes: {}
+    messages: [],
+    reactions: {},
+    replyTo: null,
+    editing: null,
+    partnerTyping: false,
+    typingHideTimer: null,
+    typingSentAt: 0,
+    preview: false,
+    globalBound: false,
+    authBound: false
   };
 
   var el = {};
@@ -280,7 +291,7 @@
     el.center.innerHTML =
       '<div class="zf-web-dl">' +
         logoHtml() +
-        '<a class="zf-dl-btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(T("web.download")) + '">' +
+        '<a class="zf-dl-btn" href="' + esc(url) + '" download="zaki.v1.1.apk" target="_blank" rel="noopener noreferrer" aria-label="' + esc(T("web.download")) + '">' +
           '<img src="downloadwhite.png" alt="' + esc(T("web.download")) + '" />' +
         '</a>' +
       '</div>';
@@ -559,6 +570,14 @@
     }
     state.room = null;
     state.roomFriend = null;
+    state.messages = [];
+    state.reactions = {};
+    state.replyTo = null;
+    state.editing = null;
+    clearTimeout(state.typingHideTimer);
+    state.typingHideTimer = null;
+    state.partnerTyping = false;
+    closeMessageMenu();
   }
 
   function renderTab() {
@@ -620,6 +639,401 @@
 
   /* ---------- الشات ---------- */
 
+  var FIVE_MINUTES = 5 * 60 * 1000;
+  var REACTION_EMOJIS = ["❤️", "😂", "👍", "😮", "😢", "🔥"];
+
+  function formatClock(value) {
+    try {
+      return new Date(value).toLocaleTimeString(I.getLang() === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit" });
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function separatorLabel(value) {
+    var date = new Date(value);
+    var now = new Date();
+    var time = formatClock(value);
+    if (date.toDateString() === now.toDateString()) return time;
+    var day = "";
+    try {
+      day = date.toLocaleDateString(I.getLang() === "ar" ? "ar" : "en", { day: "2-digit", month: "short" });
+    } catch (err) {}
+    return day ? day + " · " + time : time;
+  }
+
+  function findMessage(id) {
+    var key = String(id);
+    for (var i = 0; i < state.messages.length; i += 1) {
+      if (String(state.messages[i].id) === key) return state.messages[i];
+    }
+    return null;
+  }
+
+  function messageName(message) {
+    if (!message) return "";
+    if (state.session && message.sender_id === state.session.user.id) return displayName();
+    var profile = message.profiles;
+    if (Array.isArray(profile)) profile = profile[0];
+    if (profile) return profile.display_name || profile.username || "";
+    return (state.roomFriend && state.roomFriend.display_name) || "";
+  }
+
+  function reactionSummary(id) {
+    var map = {};
+    var myId = state.session ? state.session.user.id : null;
+    var rows = state.reactions[String(id)] || [];
+    rows.forEach(function (row) {
+      if (!map[row.emoji]) map[row.emoji] = { emoji: row.emoji, count: 0, mine: false };
+      map[row.emoji].count += 1;
+      if (myId && row.user_id === myId) map[row.emoji].mine = true;
+    });
+    return Object.keys(map).map(function (key) { return map[key]; });
+  }
+
+  async function loadReactionsFor(messages) {
+    var list = messages || [];
+    if (!list.length) {
+      state.reactions = {};
+      return;
+    }
+    try {
+      var rows = await DB.messageReactions(list.map(function (message) { return message.id; }));
+      var next = {};
+      rows.forEach(function (row) {
+        var key = String(row.message_id);
+        if (!next[key]) next[key] = [];
+        next[key].push({ emoji: row.emoji, user_id: row.user_id });
+      });
+      state.reactions = next;
+    } catch (err) {
+      console.warn("[ZAKI] reactions", err);
+    }
+  }
+
+  async function refreshReactions() {
+    await loadReactionsFor(state.messages);
+    renderMessages(true);
+  }
+
+  var reactionRefreshTimer = null;
+  function scheduleReactionsRefresh() {
+    clearTimeout(reactionRefreshTimer);
+    reactionRefreshTimer = setTimeout(function () {
+      reactionRefreshTimer = null;
+      refreshReactions();
+    }, 120);
+  }
+
+  function messageHtml(message) {
+    var mine = !!(state.session && message.sender_id === state.session.user.id);
+    var reply = message.reply_to ? findMessage(message.reply_to) : null;
+    var replyHtml = "";
+
+    if (message.reply_to) {
+      var replyName = reply ? messageName(reply) : "";
+      var replyText = reply ? String(reply.body || "") : T("chat.replyGone");
+      replyHtml = '<button type="button" class="zma-bubble-reply" data-jump-msg="' + esc(message.reply_to) + '">' +
+        (replyName ? '<span class="zma-reply-name">' + esc(replyName) + '</span>' : "") +
+        '<span class="zma-reply-text">' + esc(replyText.length > 90 ? replyText.slice(0, 90) + "…" : replyText) + '</span>' +
+        '</button>';
+    }
+
+    var chips = reactionSummary(message.id).map(function (item) {
+      return '<button type="button" class="zma-react-chip ' + (item.mine ? "is-mine" : "") + '" data-react-msg="' + esc(message.id) + '" data-react-emoji="' + esc(item.emoji) + '" aria-pressed="' + (item.mine ? "true" : "false") + '">' +
+        '<span class="zma-react-emoji">' + esc(item.emoji) + '</span>' +
+        '<span class="zma-react-count">' + item.count + '</span>' +
+        '</button>';
+    }).join("");
+
+    return '<div class="zma-bubble ' + (mine ? "is-mine" : "") + '" data-message-id="' + esc(message.id) + '" data-bubble-id="' + esc(message.id) + '">' +
+      replyHtml +
+      '<div class="zma-bubble-text">' + esc(message.body) + '</div>' +
+      (chips ? '<div class="zma-bubble-reactions">' + chips + '</div>' : "") +
+      '</div>';
+  }
+
+  function typingHtml() {
+    return '<div class="zma-typing-bubble" aria-label="' + esc(T("chat.typing")) + '">' +
+      '<span class="zma-typing-dot"></span><span class="zma-typing-dot"></span><span class="zma-typing-dot"></span>' +
+      '</div>';
+  }
+
+  function messagesHtml() {
+    var html = "";
+    var previous = null;
+
+    state.messages.forEach(function (message) {
+      var stamp = new Date(message.created_at).getTime();
+      var previousStamp = previous ? new Date(previous.created_at).getTime() : 0;
+      if (!previous || !stamp || !previousStamp || stamp - previousStamp > FIVE_MINUTES) {
+        html += '<div class="zma-time-sep"><span>' + esc(separatorLabel(message.created_at)) + '</span></div>';
+      }
+      html += messageHtml(message);
+      previous = message;
+    });
+
+    if (state.partnerTyping) html += typingHtml();
+    return html;
+  }
+
+  function renderMessages(keepScroll) {
+    var box = $("zmaMessages");
+    if (!box) return;
+
+    if (!state.messages.length && !state.partnerTyping) {
+      box.innerHTML = '<div class="zma-empty">' + esc(T("chat.noMessages")) + '</div>';
+      return;
+    }
+
+    var atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+    var oldTop = box.scrollTop;
+
+    box.innerHTML = messagesHtml();
+
+    if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
+    else box.scrollTop = oldTop;
+  }
+
+  function appendMessage(message) {
+    if (!message || message.id == null) return;
+    if (findMessage(message.id)) return;
+    state.messages.push(message);
+    renderMessages(true);
+  }
+
+  function updateMessage(message) {
+    if (!message || message.id == null) return;
+    var index = -1;
+    for (var i = 0; i < state.messages.length; i += 1) {
+      if (String(state.messages[i].id) === String(message.id)) { index = i; break; }
+    }
+    if (index < 0) {
+      appendMessage(message);
+      return;
+    }
+    var merged = {};
+    Object.keys(state.messages[index]).forEach(function (key) { merged[key] = state.messages[index][key]; });
+    Object.keys(message).forEach(function (key) { merged[key] = message[key]; });
+    state.messages[index] = merged;
+    renderMessages(true);
+  }
+
+  function removeMessage(id) {
+    var key = String(id);
+    state.messages = state.messages.filter(function (message) { return String(message.id) !== key; });
+    delete state.reactions[key];
+    if (state.editing && String(state.editing.id) === key) {
+      state.editing = null;
+      updateComposerContext();
+    }
+    renderMessages(true);
+  }
+
+  function stopTypingIndicator() {
+    clearTimeout(state.typingHideTimer);
+    state.typingHideTimer = null;
+    state.partnerTyping = false;
+  }
+
+  function showTypingIndicator() {
+    state.partnerTyping = true;
+    clearTimeout(state.typingHideTimer);
+    state.typingHideTimer = setTimeout(function () {
+      state.partnerTyping = false;
+      state.typingHideTimer = null;
+      renderMessages(true);
+    }, 3200);
+    renderMessages(true);
+  }
+
+  /* ---------- صوت الإشعار ---------- */
+
+  var audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+    } catch (err) {}
+  }
+
+  function playPing() {
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(900, now);
+      osc.frequency.exponentialRampToValueAtTime(650, now + 0.16);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } catch (err) {}
+  }
+
+  /* ---------- قائمة الرسالة (نقر مطوّل) ---------- */
+
+  function closeMessageMenu() {
+    var menu = $("zmaMsgMenu");
+    if (menu) menu.remove();
+  }
+
+  function openMessageMenu(message) {
+    if (!message) return;
+    closeMessageMenu();
+
+    var mine = !!(state.session && message.sender_id === state.session.user.id);
+    var overlay = document.createElement("div");
+    overlay.id = "zmaMsgMenu";
+    overlay.className = "zma-msg-menu-backdrop";
+
+    var emojis = mine ? "" : '<div class="zma-msg-menu-emojis">' +
+      REACTION_EMOJIS.map(function (emoji) {
+        var active = reactionSummary(message.id).some(function (item) { return item.emoji === emoji && item.mine; });
+        return '<button type="button" class="zma-msg-emoji-btn ' + (active ? "is-mine" : "") + '" data-menu-emoji="' + esc(emoji) + '" aria-label="' + esc(emoji) + '">' + esc(emoji) + '</button>';
+      }).join("") +
+      '</div>';
+
+    var actions = mine
+      ? '<button type="button" class="zma-msg-action" data-menu-action="edit">' + ICON_EDIT + '<span>' + esc(T("chat.edit")) + '</span></button>' +
+        '<button type="button" class="zma-msg-action is-danger" data-menu-action="delete">' + ICON_TRASH + '<span>' + esc(T("chat.delete")) + '</span></button>'
+      : '<button type="button" class="zma-msg-action" data-menu-action="reply">' + ICON_REPLY + '<span>' + esc(T("chat.reply")) + '</span></button>';
+
+    overlay.innerHTML = '<div class="zma-msg-menu" role="dialog" aria-modal="true">' +
+      emojis +
+      '<div class="zma-msg-menu-actions">' + actions + '</div>' +
+      '<button type="button" class="zma-msg-menu-cancel" data-menu-cancel="1">' + esc(T("chat.cancel")) + '</button>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+    unlockAudio();
+
+    overlay.addEventListener("click", async function (event) {
+      if (event.target === overlay || event.target.closest("[data-menu-cancel]")) {
+        closeMessageMenu();
+        return;
+      }
+
+      var emojiBtn = event.target.closest("[data-menu-emoji]");
+      if (emojiBtn) {
+        closeMessageMenu();
+        await toggleReaction(message, emojiBtn.getAttribute("data-menu-emoji"));
+        return;
+      }
+
+      var action = event.target.closest("[data-menu-action]");
+      if (!action) return;
+      var kind = action.getAttribute("data-menu-action");
+      closeMessageMenu();
+
+      if (kind === "edit") {
+        state.replyTo = null;
+        state.editing = message;
+        updateComposerContext();
+      } else if (kind === "delete") {
+        await deleteMessage(message);
+      } else if (kind === "reply") {
+        state.editing = null;
+        state.replyTo = message;
+        updateComposerContext();
+      }
+    });
+  }
+
+  async function toggleReaction(message, emoji) {
+    if (!message || !emoji) return;
+    try {
+      await DB.toggleMessageReaction(message.id, emoji);
+      await refreshReactions();
+      if (state.channel && state.channel.send) {
+        state.channel.send({ type: "broadcast", event: "reaction", payload: { message_id: message.id } }).catch(function () {});
+      }
+    } catch (err) {
+      console.warn("[ZAKI] reaction", err);
+      toast(T("chat.reactionError"));
+    }
+  }
+
+  async function deleteMessage(message) {
+    if (!message) return;
+    try {
+      await DB.deleteMessage(message.id);
+      removeMessage(message.id);
+      if (state.channel && state.channel.send) {
+        state.channel.send({ type: "broadcast", event: "reaction", payload: { message_id: message.id } }).catch(function () {});
+      }
+    } catch (err) {
+      console.warn("[ZAKI] delete message", err);
+      toast(T("chat.deleteError"));
+    }
+  }
+
+  function updateComposerContext() {
+    var bar = $("zmaComposerContext");
+    var input = $("zmaMessageInput");
+    var send = $("zmaSendBtn");
+    if (!bar || !input || !send) return;
+
+    if (state.editing) {
+      bar.hidden = false;
+      bar.innerHTML = '<span class="zma-ctx-info">' +
+          '<span class="zma-ctx-label">' + esc(T("chat.editTitle")) + '</span>' +
+          '<span class="zma-ctx-text">' + esc(String(state.editing.body || "")) + '</span>' +
+        '</span>' +
+        '<button type="button" class="zma-ctx-close" data-ctx-cancel="1" aria-label="' + esc(T("chat.cancel")) + '">×</button>';
+      input.value = state.editing.body || "";
+      send.textContent = T("chat.save");
+      input.focus();
+      return;
+    }
+
+    if (state.replyTo) {
+      bar.hidden = false;
+      bar.innerHTML = '<span class="zma-ctx-info">' +
+          '<span class="zma-ctx-label">' + esc(T("chat.replyingTo")) + " " + esc(messageName(state.replyTo)) + '</span>' +
+          '<span class="zma-ctx-text">' + esc(String(state.replyTo.body || "")) + '</span>' +
+        '</span>' +
+        '<button type="button" class="zma-ctx-close" data-ctx-cancel="1" aria-label="' + esc(T("chat.cancel")) + '">×</button>';
+      send.textContent = T("chat.send");
+      return;
+    }
+
+    bar.hidden = true;
+    bar.innerHTML = "";
+    send.textContent = T("chat.send");
+  }
+
+  function clearComposerContext(clearText) {
+    state.editing = null;
+    state.replyTo = null;
+    if (clearText && $("zmaMessageInput")) $("zmaMessageInput").value = "";
+    updateComposerContext();
+  }
+
+  function scrollToMessage(id) {
+    var box = $("zmaMessages");
+    if (!box) return;
+    var target = box.querySelector('[data-message-id="' + String(id) + '"]');
+    if (!target) return;
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    target.classList.remove("is-flash");
+    void target.offsetWidth;
+    target.classList.add("is-flash");
+    setTimeout(function () { target.classList.remove("is-flash"); }, 1200);
+  }
+
+  /* ---------- فتح غرفة الشات ---------- */
+
   async function renderChatList() {
     el.body.innerHTML = loadingHtml();
 
@@ -673,6 +1087,18 @@
     state.roomFriend = friend || { user_code: friendCode, display_name: friendCode, username: "" };
 
     el.body.innerHTML = loadingHtml();
+    unlockAudio();
+
+    if (state.channel) {
+      try { DB.client.removeChannel(state.channel); } catch (err) {}
+      state.channel = null;
+    }
+
+    state.messages = [];
+    state.reactions = {};
+    state.replyTo = null;
+    state.editing = null;
+    stopTypingIndicator();
 
     try {
       state.room = await DB.openDirectRoom(friendCode);
@@ -700,13 +1126,19 @@
         '</div>' +
       '</div>' +
       '<div class="zma-messages" id="zmaMessages"><div class="zma-loading">' + esc(T("common.loading")) + '</div></div>' +
-      '<form class="zma-composer" id="zmaComposer">' +
-        '<input type="text" id="zmaMessageInput" class="zma-composer-input" maxlength="2000" autocomplete="off" placeholder="' + esc(T("chat.placeholder")) + '" />' +
-        '<button type="submit" class="zma-send-btn">' + esc(T("chat.send")) + '</button>' +
+      '<form class="zma-composer" id="zmaComposer" novalidate>' +
+        '<div class="zma-composer-context" id="zmaComposerContext" hidden></div>' +
+        '<div class="zma-composer-row">' +
+          '<input type="text" id="zmaMessageInput" class="zma-composer-input" maxlength="2000" autocomplete="off" placeholder="' + esc(T("chat.placeholder")) + '" />' +
+          '<button type="submit" class="zma-send-btn" id="zmaSendBtn">' + esc(T("chat.send")) + '</button>' +
+        '</div>' +
       '</form>' +
       '</div>';
 
-    $("zmaChatBack").addEventListener("click", function () { renderChatList(); });
+    $("zmaChatBack").addEventListener("click", function () {
+      closeMessageMenu();
+      renderChatList();
+    });
 
     var chatWho = el.body.querySelector("[data-user-avatar]");
     if (chatWho) {
@@ -715,29 +1147,115 @@
       });
     }
 
-    $("zmaMessages").addEventListener("click", async function (event) {
-      var btn = event.target.closest("[data-like-msg]");
-      if (!btn) return;
-      var id = btn.getAttribute("data-like-msg");
-      btn.disabled = true;
-      try {
-        var result = await DB.toggleMessageLike(id);
-        state.messageLikes[id] = { count: Number(result && result.likes_count) || 0, liked: !!(result && result.liked) };
-        applyMessageLike(btn, state.messageLikes[id]);
-      } catch (err) {
-        console.error("[ZAKI] message like", err);
-        toast(T("toast.likeError"));
+    var box = $("zmaMessages");
+    var pressTimer = null;
+    var pressStart = null;
+    var pressedMessage = null;
+    var suppressClick = false;
+
+    function cancelPress() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+      pressStart = null;
+      pressedMessage = null;
+    }
+
+    box.addEventListener("pointerdown", function (event) {
+      if (event.button != null && event.button !== 0) return;
+      var bubble = event.target.closest("[data-bubble-id]");
+      if (!bubble) return;
+      var message = findMessage(bubble.getAttribute("data-bubble-id"));
+      if (!message) return;
+
+      pressedMessage = message;
+      pressStart = { x: event.clientX, y: event.clientY };
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(function () {
+        pressTimer = null;
+        pressStart = null;
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 1000);
+        if (navigator.vibrate) {
+          try { navigator.vibrate(12); } catch (err) {}
+        }
+        openMessageMenu(pressedMessage);
+      }, 430);
+    });
+
+    box.addEventListener("pointermove", function (event) {
+      if (!pressTimer || !pressStart) return;
+      if (Math.abs(event.clientX - pressStart.x) > 10 || Math.abs(event.clientY - pressStart.y) > 10) {
+        cancelPress();
       }
-      btn.disabled = false;
+    });
+
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (name) {
+      box.addEventListener(name, cancelPress);
+    });
+
+    box.addEventListener("contextmenu", function (event) {
+      var bubble = event.target.closest("[data-bubble-id]");
+      if (!bubble) return;
+      event.preventDefault();
+      cancelPress();
+      openMessageMenu(findMessage(bubble.getAttribute("data-bubble-id")));
+    });
+
+    box.addEventListener("click", async function (event) {
+      if (suppressClick) {
+        suppressClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      var jump = event.target.closest("[data-jump-msg]");
+      if (jump) {
+        event.preventDefault();
+        scrollToMessage(jump.getAttribute("data-jump-msg"));
+        return;
+      }
+
+      var chip = event.target.closest("[data-react-msg]");
+      if (chip) {
+        event.preventDefault();
+        var message = findMessage(chip.getAttribute("data-react-msg"));
+        await toggleReaction(message, chip.getAttribute("data-react-emoji"));
+      }
+    });
+
+    box.addEventListener("scroll", cancelPress);
+
+    $("zmaComposer").addEventListener("click", function (event) {
+      if (event.target.closest("[data-ctx-cancel]")) {
+        event.preventDefault();
+        clearComposerContext(true);
+        var input = $("zmaMessageInput");
+        if (input) input.focus();
+      }
+    });
+
+    $("zmaMessageInput").addEventListener("input", function () {
+      if (state.editing || !state.channel || !state.channel.send || !state.session) return;
+      var now = Date.now();
+      if (now - state.typingSentAt < 1500) return;
+      state.typingSentAt = now;
+      try {
+        state.channel.send({
+          type: "broadcast",
+          event: "typing",
+          payload: { user_id: state.session.user.id }
+        }).catch(function () {});
+      } catch (err) {}
     });
 
     try {
-      var messages = await DB.roomMessages(state.room.id, 60);
-      await loadMessageLikes(messages);
-      paintMessages(messages);
+      var messages = await DB.roomMessages(state.room.id, 80);
+      state.messages = messages || [];
+      await loadReactionsFor(state.messages);
+      renderMessages(false);
     } catch (err) {
       console.error("[ZAKI] messages", err);
-      var box = $("zmaMessages");
       if (box) box.innerHTML = '<div class="zma-empty">' + esc(T("chat.loadError")) + '</div>';
     }
 
@@ -746,13 +1264,40 @@
       var input = $("zmaMessageInput");
       var text = input.value.trim();
       if (!text) return;
+
+      var editing = state.editing;
+      var replyTo = state.replyTo;
+
+      if (editing) {
+        state.editing = null;
+        state.replyTo = null;
+        input.value = "";
+        updateComposerContext();
+        try {
+          var updated = await DB.editMessage(editing.id, text);
+          updateMessage(updated);
+        } catch (err) {
+          console.error("[ZAKI] edit", err);
+          state.editing = editing;
+          updateComposerContext();
+          input.value = text;
+          toast(T("chat.editError"));
+        }
+        return;
+      }
+
+      state.replyTo = null;
       input.value = "";
+      updateComposerContext();
+
       try {
-        var sent = await DB.sendMessage(state.room.id, text);
-        appendMessage(sent, true);
+        var sent = await DB.sendMessage(state.room.id, text, replyTo ? replyTo.id : null);
+        appendMessage(sent);
       } catch (err) {
         console.error("[ZAKI] send", err);
         input.value = text;
+        state.replyTo = replyTo;
+        updateComposerContext();
       }
     });
 
@@ -760,81 +1305,31 @@
       try { DB.client.removeChannel(state.channel); } catch (err) {}
       state.channel = null;
     }
-    state.channel = DB.subscribeToRoom(state.room.id, function (message) {
-      appendMessage(message, false);
+
+    state.channel = DB.subscribeToRoom(state.room.id, {
+      onMessage: function (message) {
+        if (!message) return;
+        stopTypingIndicator();
+        appendMessage(message);
+        var mine = !!(state.session && message.sender_id === state.session.user.id);
+        if (!mine) playPing();
+      },
+      onUpdate: function (message) {
+        updateMessage(message);
+      },
+      onDelete: function (old) {
+        if (old && old.id != null) removeMessage(old.id);
+      },
+      onTyping: function (payload) {
+        if (!payload || !payload.user_id) return;
+        if (state.session && payload.user_id === state.session.user.id) return;
+        showTypingIndicator();
+      },
+      onReaction: function () {
+        scheduleReactionsRefresh();
+      }
     });
   }
-
-  function messageHtml(message) {
-    var mine = state.session && message.sender_id === state.session.user.id;
-    var time = "";
-    try {
-      time = new Date(message.created_at).toLocaleTimeString(I.getLang() === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit" });
-    } catch (err) {}
-    var like = state.messageLikes[message.id] || { count: 0, liked: false };
-    return '<div class="zma-bubble ' + (mine ? "is-mine" : "") + '" data-message-id="' + esc(message.id) + '">' +
-      '<div class="zma-bubble-text">' + esc(message.body) + '</div>' +
-      '<div class="zma-bubble-foot">' +
-        '<button type="button" class="zma-bubble-like ' + (like.liked ? "is-liked" : "") + '" data-like-msg="' + esc(message.id) + '" aria-pressed="' + (like.liked ? "true" : "false") + '" aria-label="' + esc(T("profile.like")) + '">' +
-          ICON_HEART + '<span class="zma-like-count">' + (Number(like.count) || 0) + '</span>' +
-        '</button>' +
-        '<span class="zma-bubble-time">' + esc(time) + '</span>' +
-      '</div>' +
-      '</div>';
-  }
-
-  function applyMessageLike(btn, like) {
-    if (!btn || !like) return;
-    btn.classList.toggle("is-liked", !!like.liked);
-    btn.setAttribute("aria-pressed", like.liked ? "true" : "false");
-    var count = btn.querySelector(".zma-like-count");
-    if (count) count.textContent = String(Number(like.count) || 0);
-    btn.classList.remove("is-pop");
-    void btn.offsetWidth;
-    btn.classList.add("is-pop");
-    setTimeout(function () { btn.classList.remove("is-pop"); }, 600);
-  }
-
-  async function loadMessageLikes(messages) {
-    state.messageLikes = {};
-    if (!messages.length) return;
-    try {
-      var rows = await DB.messageLikes(messages.map(function (m) { return m.id; }));
-      var me = state.session ? state.session.user.id : null;
-      rows.forEach(function (row) {
-        var entry = state.messageLikes[row.message_id] || { count: 0, liked: false };
-        entry.count += 1;
-        if (me && row.liker === me) entry.liked = true;
-        state.messageLikes[row.message_id] = entry;
-      });
-    } catch (err) {
-      console.warn("[ZAKI] message likes", err);
-    }
-  }
-
-  function paintMessages(messages) {
-    var box = $("zmaMessages");
-    if (!box) return;
-    if (!messages.length) {
-      box.innerHTML = '<div class="zma-empty">' + esc(T("chat.noMessages")) + '</div>';
-      return;
-    }
-    box.innerHTML = messages.map(messageHtml).join("");
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function appendMessage(message, fromMe) {
-    var box = $("zmaMessages");
-    if (!box) return;
-    if (box.querySelector('[data-message-id="' + message.id + '"]')) return;
-
-    var empty = box.querySelector(".zma-empty");
-    if (empty) empty.remove();
-
-    box.insertAdjacentHTML("beforeend", messageHtml(message));
-    box.scrollTop = box.scrollHeight;
-  }
-
   /* ---------- الأصدقاء ---------- */
 
   function renderPeople() {
@@ -1053,7 +1548,10 @@
     state.session = null;
     state.profile = null;
     state.friends = null;
-    state.messageLikes = {};
+    state.messages = [];
+    state.reactions = {};
+    state.replyTo = null;
+    state.editing = null;
     state.notifCount = 0;
     if (state.notifTimer) {
       clearInterval(state.notifTimer);
@@ -1474,6 +1972,118 @@
 
   }
 
+  /* ---------- وضع المعاينة السري (نسخة المتصفح فقط) ---------- */
+
+  var PREVIEW_KEY = "zaki_preview";
+  var DEV_CODE = "aaa888";
+  var KEY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m17 6 3 3"/><path d="m14 9 3 3"/></svg>';
+
+  function isPreview() {
+    try { return localStorage.getItem(PREVIEW_KEY) === "1"; }
+    catch (err) { return !!state.preview; }
+  }
+
+  function setPreview(on) {
+    state.preview = !!on;
+    try {
+      if (on) localStorage.setItem(PREVIEW_KEY, "1");
+      else localStorage.removeItem(PREVIEW_KEY);
+    } catch (err) {}
+  }
+
+  function bindDevGate() {
+    if (IS_NATIVE || isPreview() || $("zfDevBtn")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "zfDevBtn";
+    btn.className = "zf-dev-btn";
+    btn.setAttribute("aria-label", T("dev.open"));
+    btn.innerHTML = KEY_ICON;
+    btn.addEventListener("click", openDevModal);
+    document.body.appendChild(btn);
+  }
+
+  function closeDevModal() {
+    var modal = $("zfDevModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  function openDevModal() {
+    unlockAudio();
+    var modal = $("zfDevModal");
+
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "zfDevModal";
+      modal.className = "zma-confirm-backdrop zf-dev-modal";
+      modal.setAttribute("aria-hidden", "true");
+      modal.innerHTML = '<div class="zf-dev-box">' +
+          '<div class="zf-dev-ic">' + KEY_ICON + '</div>' +
+          '<h3 class="zf-dev-title" id="zfDevTitle"></h3>' +
+          '<p class="zf-dev-desc" id="zfDevDesc"></p>' +
+          '<form class="zf-dev-form" id="zfDevForm" novalidate>' +
+            '<input id="zfDevInput" class="zf-dev-input" type="text" autocomplete="off" spellcheck="false" dir="ltr" maxlength="24" />' +
+            '<div class="zf-dev-msg" id="zfDevMsg" role="status"></div>' +
+            '<div class="zf-dev-actions">' +
+              '<button type="button" class="zf-dev-cancel" id="zfDevCancel"></button>' +
+              '<button type="submit" class="zf-dev-go" id="zfDevGo"></button>' +
+            '</div>' +
+          '</form>' +
+          '<button type="button" class="zf-dev-exit" id="zfDevExit" hidden></button>' +
+        '</div>';
+
+      document.body.appendChild(modal);
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeDevModal();
+      });
+
+      $("zfDevCancel").addEventListener("click", closeDevModal);
+
+      $("zfDevExit").addEventListener("click", function () {
+        setPreview(false);
+        closeDevModal();
+        leaveRoom();
+        el.appShell.classList.remove("is-open");
+        renderWebDownload();
+      });
+
+      $("zfDevForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var value = $("zfDevInput").value.trim().toLowerCase();
+        if (value !== DEV_CODE) {
+          $("zfDevMsg").textContent = T("dev.wrong");
+          $("zfDevInput").classList.remove("is-shake");
+          void $("zfDevInput").offsetWidth;
+          $("zfDevInput").classList.add("is-shake");
+          return;
+        }
+        setPreview(true);
+        closeDevModal();
+        var gate = $("zfDevBtn");
+        if (gate) gate.remove();
+        bootApp();
+      });
+    }
+
+    var active = isPreview();
+    $("zfDevTitle").textContent = T("dev.title");
+    $("zfDevDesc").textContent = active ? T("dev.active") : T("dev.desc");
+    $("zfDevInput").placeholder = T("dev.ph");
+    $("zfDevCancel").textContent = T("dev.cancel");
+    $("zfDevGo").textContent = T("dev.activate");
+    $("zfDevExit").textContent = T("dev.exit");
+    $("zfDevForm").hidden = active;
+    $("zfDevExit").hidden = !active;
+    $("zfDevMsg").textContent = "";
+    $("zfDevInput").value = "";
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    if (!active) setTimeout(function () { $("zfDevInput").focus(); }, 140);
+  }
+
   async function start() {
     el.flowRoot = $("zakiFlowRoot");
     el.appShell = $("zakiMainAppShell");
@@ -1491,11 +2101,18 @@
     el.avatar = $("zmaAvatar");
     el.body = $("zmaBody");
 
-    if (!IS_NATIVE) {
+    if (!IS_NATIVE) bindDevGate();
+
+    if (!IS_NATIVE && !isPreview()) {
       renderWebDownload();
       return;
     }
 
+    state.preview = isPreview();
+    await bootApp();
+  }
+
+  async function bootApp() {
     dockButtons().forEach(function (btn) {
       var label = T("nav." + (btn.dataset.tab || "home"));
       btn.setAttribute("aria-label", label);
@@ -1510,7 +2127,10 @@
       return;
     }
 
-    bindGlobal();
+    if (!state.globalBound) {
+      bindGlobal();
+      state.globalBound = true;
+    }
 
     try {
       var session = await DB.getSession();
@@ -1532,6 +2152,9 @@
       console.error("[ZAKI] boot", err);
       renderAuth();
     }
+
+    if (state.authBound) return;
+    state.authBound = true;
 
     DB.onAuthChange(function (event, session) {
       if (event === "SIGNED_OUT") {

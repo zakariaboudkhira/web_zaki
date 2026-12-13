@@ -39,8 +39,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename APK for release
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk zaki.v1.1.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZAKI-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ZAKI-APK-v1.1
+          path: zaki.v1.1.apk

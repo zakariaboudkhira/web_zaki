@@ -11,4 +11,4 @@ window.ZAKI_SUPABASE = {
 };
 
 /* رابط تحميل تطبيق الأندرويد (يُستخدم في نسخة المتصفح فقط) */
-window.ZAKI_APK_URL = "https://github.com/zakariaboudkhira/web_zaki/releases/latest/download/app-debug.apk";
+window.ZAKI_APK_URL = "https://github.com/zakariaboudkhira/web_zaki/releases/latest/download/zaki.v1.1.apk";

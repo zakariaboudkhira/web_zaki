@@ -268,7 +268,7 @@
   async function roomMessages(roomId, limit) {
     var res = await client
       .from("messages")
-      .select("id, room_id, sender_id, body, created_at, profiles:profiles!messages_sender_id_fkey(username, display_name)")
+      .select("id, room_id, sender_id, body, created_at, reply_to, profiles:profiles!messages_sender_id_fkey(username, display_name)")
       .eq("room_id", roomId)
       .order("created_at", { ascending: false })
       .limit(limit || 50);
@@ -276,28 +276,115 @@
     return (res.data || []).reverse();
   }
 
-  async function sendMessage(roomId, body) {
+  async function sendMessage(roomId, body, replyTo) {
     var session = await getSession();
     if (!session) throw new Error("not_authenticated");
 
+    var payload = { room_id: roomId, sender_id: session.user.id, body: body };
+    if (replyTo) payload.reply_to = Number(replyTo);
+
     var res = await client
       .from("messages")
-      .insert({ room_id: roomId, sender_id: session.user.id, body: body })
-      .select("id, room_id, sender_id, body, created_at")
+      .insert(payload)
+      .select("id, room_id, sender_id, body, created_at, reply_to")
       .single();
 
     if (res.error) throw res.error;
     return res.data;
   }
 
-  function subscribeToRoom(roomId, onMessage) {
+  async function editMessage(messageId, body) {
+    var res = await client
+      .from("messages")
+      .update({ body: body, edited_at: new Date().toISOString() })
+      .eq("id", Number(messageId))
+      .select("id, room_id, sender_id, body, created_at, reply_to")
+      .single();
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function deleteMessage(messageId) {
+    var res = await client
+      .from("messages")
+      .delete()
+      .eq("id", Number(messageId));
+    if (res.error) throw res.error;
+    return true;
+  }
+
+  async function messageReactions(ids) {
+    var list = (ids || []).map(function (id) { return Number(id); }).filter(function (id) { return !!id; });
+    if (!list.length) return [];
+    var res = await client
+      .from("message_reactions")
+      .select("message_id, user_id, emoji")
+      .in("message_id", list);
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function toggleMessageReaction(messageId, emoji) {
+    var session = await getSession();
+    if (!session) throw new Error("not_authenticated");
+    var uid = session.user.id;
+
+    var removed = await client
+      .from("message_reactions")
+      .delete()
+      .eq("message_id", Number(messageId))
+      .eq("user_id", uid)
+      .eq("emoji", emoji)
+      .select("id");
+
+    if (removed.error) throw removed.error;
+    if (removed.data && removed.data.length) return { emoji: emoji, active: false };
+
+    var added = await client
+      .from("message_reactions")
+      .insert({ message_id: Number(messageId), user_id: uid, emoji: emoji })
+      .select("id");
+
+    if (added.error) throw added.error;
+    return { emoji: emoji, active: true };
+  }
+
+  function subscribeToRoom(roomId, handlers) {
+    if (typeof handlers === "function") handlers = { onMessage: handlers };
+    handlers = handlers || {};
+
     return client
       .channel("room:" + roomId)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
-        function (payload) { onMessage(payload.new); }
+        { event: "INSERT", schema: "public", table: "messages" },
+        function (payload) {
+          if (payload.new && payload.new.room_id === roomId && handlers.onMessage) handlers.onMessage(payload.new);
+        }
       )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "messages" },
+        function (payload) {
+          if (payload.new && payload.new.room_id === roomId && handlers.onUpdate) handlers.onUpdate(payload.new);
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "messages" },
+        function (payload) {
+          if (payload.old && payload.old.room_id === roomId && handlers.onDelete) handlers.onDelete(payload.old);
+        }
+      )
+      .on("broadcast", { event: "typing" }, function (payload) {
+        if (handlers.onTyping) handlers.onTyping(payload.payload || {});
+      })
+      .on("broadcast", { event: "reaction" }, function (payload) {
+        if (handlers.onReaction) handlers.onReaction(payload.payload || {});
+      })
+      .on("broadcast", { event: "edit" }, function (payload) {
+        if (handlers.onEditBroadcast) handlers.onEditBroadcast(payload.payload || {});
+      })
       .subscribe();
   }
 
@@ -331,6 +418,10 @@
     openDirectRoom: openDirectRoom,
     roomMessages: roomMessages,
     sendMessage: sendMessage,
+    editMessage: editMessage,
+    deleteMessage: deleteMessage,
+    messageReactions: messageReactions,
+    toggleMessageReaction: toggleMessageReaction,
     subscribeToRoom: subscribeToRoom
   };
 })();
