@@ -105,6 +105,10 @@
       "play.title": "اللعب",
       "play.soon": "قسم الشطرنج قيد التطوير.",
       "play.soonSub": "قريبًا ستستطيع اللعب مع أصدقائك مباشرة.",
+      "play.chessTitle": "الشطرنج",
+      "play.chessSub": "قريبًا ستستطيع اللعب مع أصدقائك مباشرة.",
+      "play.badge": "قريبًا",
+      "play.cardAlt": "بطاقة الشطرنج",
 
       "people.title": "الأصدقاء",
       "people.note": "ابحث عن صديق برقم الـ ID أو باسم المستخدم.",
@@ -289,6 +293,10 @@
       "play.title": "Play",
       "play.soon": "Chess is under development.",
       "play.soonSub": "Soon you will be able to play with your friends.",
+      "play.chessTitle": "Chess",
+      "play.chessSub": "Soon you will be able to play with your friends.",
+      "play.badge": "Soon",
+      "play.cardAlt": "Chess card",
 
       "people.title": "Friends",
       "people.note": "Search for a friend by ID or username.",

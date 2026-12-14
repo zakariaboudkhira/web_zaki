@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v57";
+const CACHE_NAME = "zaki-pwa-v59";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,8 @@ const CORE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./loading.png",
-  "./logo.png"
+  "./logo.png",
+  "./chess-card.png"
 ];
 
 self.addEventListener("install", (event) => {

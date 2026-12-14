@@ -890,7 +890,196 @@ body {
 }
 
 /* ---------- اللعب ---------- */
-.zma-play-view { text-align: center; align-items: center; padding-top: 18px; }
+.zma-play-view {
+  text-align: center;
+  align-items: center;
+  padding-top: 6px;
+  gap: 18px;
+}
+
+.zma-play-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.zma-play-kicker {
+  direction: ltr;
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.zma-play-heading {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.zma-play-sub {
+  margin: 0;
+  max-width: 320px;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 480px) {
+  .zma-play-view {
+    width: calc(100% + 16px);
+    max-width: none;
+    margin-inline: -8px;
+    padding-inline: 0;
+  }
+}
+
+/* بطاقة الشطرنج بطبقة زجاجية ولمعة متحركة */
+.zma-chess-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateZ(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+
+.zma-chess-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* طبقة زجاجية مقصوصة على شكل البطاقة نفسها (بنفس مقاسها) */
+.zma-chess-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 24%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(255, 255, 255, 0) 70%,
+      rgba(255, 255, 255, 0.07) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  transition: opacity 0.4s ease;
+  -webkit-mask-image: url("../chess-card.png?v=59");
+  mask-image: url("../chess-card.png?v=59");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+}
+
+.zma-chess-sheen {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 34%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.11) 35%,
+    rgba(255, 255, 255, 0.30) 50%,
+    rgba(255, 255, 255, 0.11) 65%,
+    rgba(255, 255, 255, 0) 100%);
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-140%) skewX(-18deg);
+  animation: zmaChessSweep 6.4s ease-in-out infinite;
+  animation-delay: 1.4s;
+  -webkit-mask-image: url("../chess-card.png?v=59");
+  mask-image: url("../chess-card.png?v=59");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+}
+
+@keyframes zmaChessSweep {
+  0%   { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  7%   { opacity: 0.62; }
+  34%  { opacity: 0.62; }
+  48%  { transform: translateX(360%) skewX(-18deg); opacity: 0; }
+  100% { transform: translateX(360%) skewX(-18deg); opacity: 0; }
+}
+
+.zma-chess-badge {
+  position: absolute;
+  top: 20px;
+  inset-inline-start: 20px;
+  z-index: 4;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+  background: rgba(10, 12, 20, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .zma-chess-card:hover {
+    transform: translateY(-5px) scale(1.012);
+    box-shadow:
+      0 30px 60px rgba(0, 0, 0, 0.65),
+      0 0 34px rgba(255, 255, 255, 0.12);
+  }
+
+  .zma-chess-card:hover .zma-chess-glass { opacity: 1; }
+  .zma-chess-card:hover .zma-chess-sheen { animation-duration: 3.4s; }
+}
+
+.zma-chess-card:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 4px;
+}
+
+.zma-chess-card:active { transform: translateY(-1px) scale(0.992); }
+
+@media (hover: none) {
+  .zma-chess-card:active { transform: scale(0.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-chess-card,
+  .zma-chess-glass { transition: none; }
+  .zma-chess-sheen { animation: none; opacity: 0; }
+}
 
 .zma-play-icon {
   width: 84px;
@@ -933,15 +1122,6 @@ body {
 
   .zma-body {
     padding: 16px 16px 12px;
-  }
-
-  .zma-dock {
-    padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .zma-dock-btn {
-    width: 52px;
-    height: 52px;
   }
 
   .zma-view-title { font-size: 1.25rem; }

@@ -268,6 +268,17 @@
     return res.data;
   }
 
+  async function profileBrief(userId) {
+    if (!userId) return null;
+    var res = await client
+      .from("profiles")
+      .select("display_name, username")
+      .eq("id", userId)
+      .maybeSingle();
+    if (res.error) throw res.error;
+    return res.data || null;
+  }
+
   async function myRooms() {
     var res = await client.rpc("my_rooms");
     if (res.error) throw res.error;
@@ -458,6 +469,7 @@
     dismissAllNotifications: dismissAllNotifications,
     createRoom: createRoom,
     joinRoomByCode: joinRoomByCode,
+    profileBrief: profileBrief,
     myRooms: myRooms,
     openDirectRoom: openDirectRoom,
     roomMessages: roomMessages,

@@ -64,6 +64,8 @@
       : window.Capacitor.isNative)
   );
 
+  if (IS_NATIVE) document.documentElement.classList.add("is-native-app");
+
   var state = {
     session: null,
     profile: null,
@@ -631,6 +633,9 @@
     renderTab();
     startNotifWatch();
     maybeShowAnnouncement();
+    scheduleDockNotch();
+    setTimeout(updateDockNotch, 160);
+    setTimeout(updateDockNotch, 600);
   }
 
   /* ---------- إعلان ميزة الإشعارات (لكل الحسابات، مرة واحدة) ---------- */
@@ -712,12 +717,27 @@
     return Array.prototype.slice.call(document.querySelectorAll(".zma-dock-btn"));
   }
 
+  /* يضع الانحناء فوق مركز الأيقونة النشطة */
+  function updateDockNotch() {
+    var dock = $("zmaDock");
+    if (!dock || !dock.offsetWidth) return;
+    var active = dock.querySelector(".zma-dock-btn.is-active");
+    if (!active) return;
+    var x = active.offsetLeft + active.offsetWidth / 2;
+    dock.style.setProperty("--zma-notch-x", x + "px");
+  }
+
+  function scheduleDockNotch() {
+    requestAnimationFrame(updateDockNotch);
+  }
+
   function renderHeader() {
     el.avatar.textContent = initials();
     dockButtons().forEach(function (btn) {
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
     document.documentElement.dir = I.getLang() === "ar" ? "rtl" : "ltr";
+    scheduleDockNotch();
   }
 
   function leaveRoom() {
@@ -743,6 +763,7 @@
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
     leaveRoom();
+    scheduleDockNotch();
 
     if (state.tab === "chat") return renderChatList();
     if (state.tab === "people") return renderPeople();
@@ -1679,8 +1700,20 @@
   /* ---------- اللعب ---------- */
 
   function renderPlay() {
-    // يبقى التبويب الثالث فارغًا تمامًا
-    el.body.innerHTML = '<div class="zma-view"></div>';
+    el.body.innerHTML =
+      '<div class="zma-view zma-play-view">' +
+        '<div class="zma-play-head">' +
+          '<span class="zma-play-kicker">ZAKI CHESS</span>' +
+          '<h2 class="zma-play-heading">' + esc(T("play.chessTitle")) + '</h2>' +
+          '<p class="zma-play-sub">' + esc(T("play.chessSub")) + '</p>' +
+        '</div>' +
+        '<button type="button" class="zma-chess-card" aria-label="' + esc(T("play.cardAlt")) + '">' +
+          '<img class="zma-chess-img" src="chess-card.png?v=59" alt="' + esc(T("play.cardAlt")) + '" draggable="false" />' +
+          '<span class="zma-chess-glass" aria-hidden="true"></span>' +
+          '<span class="zma-chess-sheen" aria-hidden="true"></span>' +
+          '<span class="zma-chess-badge">' + esc(T("play.badge")) + '</span>' +
+        '</button>' +
+      '</div>';
   }
 
   /* ---------- الملف الشخصي ---------- */
@@ -1903,11 +1936,66 @@
     }
   }
 
-  function notifySystem(message) {
-    if (!message || !notifPrefEnabled() || !window.ZakiNotify) return;
-    var body = String(message.body || "").replace(/\s+/g, " ").trim();
-    if (body.length > 140) body = body.slice(0, 140) + "…";
-    ZakiNotify.show(T("notif.messageTitle"), body, "zaki-msg-" + message.id);
+  function notifySystem(message, senderName) {
+    if (!message || !notifPrefEnabled() || !window.ZakiNotify) return Promise.resolve(false);
+    if (!ZakiNotify.supported()) return Promise.resolve(false);
+
+    return ZakiNotify.permission().then(function (perm) {
+      if (perm !== "granted") return false;
+      var body = String(message.body || "").replace(/\s+/g, " ").trim();
+      if (body.length > 120) body = body.slice(0, 120).trim() + "…";
+      var title = senderName ? String(senderName) : T("notif.messageTitle");
+      return ZakiNotify.show(title, body, "zaki-msg-" + message.id);
+    }).catch(function () { return false; });
+  }
+
+  /* ---------- تتبّع الرسائل المُشعَر بها (منع التكرار) ---------- */
+
+  function notifiedStoreKey() {
+    return "zaki_notified_" + (state.session ? state.session.user.id : "guest");
+  }
+
+  function wasNotified(id) {
+    if (!id) return false;
+    var key = String(id);
+    if (state.notifiedIds && state.notifiedIds[key]) return true;
+    try {
+      var list = JSON.parse(localStorage.getItem(notifiedStoreKey()) || "[]");
+      return Array.isArray(list) && list.indexOf(key) !== -1;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function markNotified(id) {
+    if (!id) return;
+    var key = String(id);
+    if (!state.notifiedIds) state.notifiedIds = {};
+    state.notifiedIds[key] = true;
+    try {
+      var list = JSON.parse(localStorage.getItem(notifiedStoreKey()) || "[]");
+      if (!Array.isArray(list)) list = [];
+      if (list.indexOf(key) !== -1) return;
+      list.push(key);
+      if (list.length > 200) list = list.slice(list.length - 200);
+      localStorage.setItem(notifiedStoreKey(), JSON.stringify(list));
+    } catch (err) {}
+  }
+
+  /* ---------- اسم المرسل (مع كاش) ---------- */
+
+  var senderNames = {};
+
+  function senderDisplayName(senderId) {
+    if (!senderId) return Promise.resolve("");
+    if (senderNames[senderId]) return Promise.resolve(senderNames[senderId]);
+    if (!DB || !DB.profileBrief) return Promise.resolve("");
+
+    return DB.profileBrief(senderId).then(function (profile) {
+      var name = profile ? String(profile.display_name || profile.username || "").trim() : "";
+      if (name) senderNames[senderId] = name;
+      return name;
+    }).catch(function () { return ""; });
   }
 
   async function refreshIncomingWatch(force) {
@@ -1920,7 +2008,11 @@
     var ids = (rooms || []).map(function (room) { return room.id; }).filter(function (id) { return !!id; });
     var signature = ids.slice().sort().join("|");
 
-    if (!force && state.incomingChannel && signature === state.incomingSignature) return;
+    // نفس الغرف والقناة ما زالت متصلة: لا حاجة لإعادة الربط
+    if (!force && signature === state.incomingSignature && state.incomingChannel) {
+      var chanState = state.incomingChannel.state;
+      if (chanState === "joined" || chanState === "joining") return;
+    }
 
     if (state.incomingChannel) {
       try { DB.client.removeChannel(state.incomingChannel); } catch (err) {}
@@ -1952,12 +2044,25 @@
     state.incomingChannel = null;
   }
 
-  function handleIncomingNotification(message) {
+  async function handleIncomingNotification(message) {
     if (!message || !state.session) return;
     if (message.sender_id === state.session.user.id) return;
     if (state.room && message.room_id === state.room.id) return;
     if (document.visibilityState !== "hidden") return;
-    notifySystem(message);
+
+    var id = message.id == null ? "" : String(message.id);
+    if (id && wasNotified(id)) return;
+    if (!notifPrefEnabled()) return;
+    if (!window.ZakiNotify || !ZakiNotify.supported()) return;
+
+    var name = await senderDisplayName(message.sender_id);
+
+    // قد تتغيّر الحالة أثناء جلب الاسم (مثلًا فتح المستخدم نفس الغرفة)
+    if (!state.session || state.room && message.room_id === state.room.id) return;
+    if (id && wasNotified(id)) return;
+
+    var shown = await notifySystem(message, name);
+    if (shown && id) markNotified(id);
   }
 
   /* ---------- الإشعارات ---------- */
@@ -1991,7 +2096,12 @@
     if (!startNotifWatch._bound) {
       startNotifWatch._bound = true;
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible" && state.step === "app") refreshNotifCount(true);
+        if (document.visibilityState !== "visible") return;
+        if (state.step === "app") refreshNotifCount(true);
+        refreshIncomingWatch(false);
+      });
+      window.addEventListener("online", function () {
+        if (state.step === "app") refreshIncomingWatch(true);
       });
     }
   }
@@ -2270,6 +2380,12 @@
   function bindGlobal() {
     document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
     document.addEventListener("keydown", unlockAudio, { once: true });
+
+    window.addEventListener("resize", scheduleDockNotch);
+    window.addEventListener("orientationchange", function () {
+      setTimeout(updateDockNotch, 120);
+    });
+
 
     var annClose = $("zmaAnnounceClose");
     if (annClose) annClose.addEventListener("click", function () { hideAnnouncement(true); });
