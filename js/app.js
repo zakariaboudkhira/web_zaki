@@ -630,6 +630,82 @@
     renderHeader();
     renderTab();
     startNotifWatch();
+    maybeShowAnnouncement();
+  }
+
+  /* ---------- إعلان ميزة الإشعارات (لكل الحسابات، مرة واحدة) ---------- */
+
+  var ANNOUNCE_KEY = "zaki_announce_notif_v1";
+
+  function announcementSeen() {
+    try { return localStorage.getItem(ANNOUNCE_KEY) === "1"; }
+    catch (err) { return false; }
+  }
+
+  function markAnnouncementSeen() {
+    try { localStorage.setItem(ANNOUNCE_KEY, "1"); } catch (err) {}
+  }
+
+  function hideAnnouncement(mark) {
+    var box = $("zmaAnnounce");
+    if (box) box.hidden = true;
+    if (mark) markAnnouncementSeen();
+  }
+
+  function maybeShowAnnouncement() {
+    var box = $("zmaAnnounce");
+    if (!box || announcementSeen()) return;
+
+    var title = $("zmaAnnounceTitle");
+    var sub = $("zmaAnnounceSub");
+    var test = $("zmaAnnounceTest");
+    var close = $("zmaAnnounceClose");
+
+    if (title) title.textContent = T("announce.notifTitle");
+    if (sub) sub.textContent = T("announce.notifBody");
+    if (test) test.textContent = T("announce.test");
+    if (close) close.setAttribute("aria-label", T("announce.close"));
+
+    box.hidden = false;
+  }
+
+  async function testAnnouncementNotification() {
+    var button = $("zmaAnnounceTest");
+    if (button) button.disabled = true;
+
+    try {
+      if (!window.ZakiNotify || !ZakiNotify.supported()) {
+        toast(T("notif.phoneUnsupported"));
+        return;
+      }
+
+      var perm = await ZakiNotify.permission();
+
+      if (perm === "denied") {
+        var opened = await ZakiNotify.openSettings();
+        toast(T(opened ? "notif.phoneOpenSettings" : "notif.phoneDenied"));
+        return;
+      }
+
+      if (perm !== "granted") perm = await ZakiNotify.ensurePermission();
+
+      if (perm !== "granted") {
+        toast(T(perm === "denied" ? "notif.phoneDenied" : "notif.phoneUnsupported"));
+        return;
+      }
+
+      await ZakiNotify.init();
+      var saved = await saveNotifPref(true);
+      await renderNotifSetting();
+      await ZakiNotify.show(T("notif.messageTitle"), T("announce.testBody"), "zaki-announce-test");
+      hideAnnouncement(true);
+      toast(T(saved ? "announce.testSent" : "notif.phoneError"));
+    } catch (err) {
+      console.warn("[ZAKI] announcement test", err);
+      toast(T("notif.phoneError"));
+    } finally {
+      if (button) button.disabled = false;
+    }
   }
 
   function dockButtons() {
@@ -2194,6 +2270,12 @@
   function bindGlobal() {
     document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
     document.addEventListener("keydown", unlockAudio, { once: true });
+
+    var annClose = $("zmaAnnounceClose");
+    if (annClose) annClose.addEventListener("click", function () { hideAnnouncement(true); });
+
+    var annTest = $("zmaAnnounceTest");
+    if (annTest) annTest.addEventListener("click", testAnnouncementNotification);
 
     el.avatar.addEventListener("click", openProfile);
 

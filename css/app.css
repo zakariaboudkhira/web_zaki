@@ -1599,6 +1599,119 @@ body {
 .zma-confirm-yes:active,
 .zma-confirm-no:active { transform: scale(0.96); }
 
+/* ---------- إعلان الإشعارات ---------- */
+.zma-announce {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 14px 6px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(13, 15, 21, 0.78);
+  color: #f4f5f9;
+  text-align: start;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  animation: zmaAnnounceIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.zma-announce[hidden] { display: none; }
+
+@keyframes zmaAnnounceIn {
+  0% { opacity: 0; transform: translateY(-9px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.zma-announce-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.16);
+}
+
+.zma-announce-icon svg { width: 16px; height: 16px; }
+
+.zma-announce-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.zma-announce-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.zma-announce-sub {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(214, 219, 231, 0.74);
+  overflow-wrap: anywhere;
+}
+
+.zma-announce-test {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: #ffffff;
+  color: #07080b;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.22);
+}
+
+.zma-announce-test:hover { box-shadow: 0 0 22px rgba(255, 255, 255, 0.36); }
+.zma-announce-test:active { transform: scale(0.94); }
+.zma-announce-test:disabled { opacity: 0.55; cursor: default; }
+
+.zma-announce-close {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.zma-announce-close svg { width: 15px; height: 15px; }
+.zma-announce-close:hover { background: rgba(255, 255, 255, 0.09); color: #ffffff; }
+
+#zakiMainAppShell.is-chat-room .zma-announce { display: none; }
+
+@media (max-width: 480px) {
+  .zma-announce { margin-inline: 10px; padding: 8px 8px 8px 10px; gap: 8px; }
+  .zma-announce-sub { font-size: 0.69rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-announce { animation: none; }
+}
+
 /* ---------- التوست ---------- */
 .zma-toast {
   position: fixed;
