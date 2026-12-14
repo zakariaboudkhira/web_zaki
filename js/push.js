@@ -8,6 +8,7 @@
 
   var CHANNEL_ID = "zaki_messages";
   var webRegistration = null;
+  var nativeRequestResolve = null;
 
   function isNative() {
     var C = window.Capacitor;
@@ -19,6 +20,24 @@
     }
   }
 
+  // جسر أصلي صغير داخل MainActivity يطلب الإذن من نظام أندرويد مباشرة
+  function nativeShell() {
+    var shell = window.ZakiNative;
+    if (!shell) return null;
+    var ok = typeof shell.requestNotificationPermission === "function" ||
+      typeof shell.getNotificationPermission === "function";
+    return ok ? shell : null;
+  }
+
+  function isAndroidWebView() {
+    var ua = (navigator && navigator.userAgent) || "";
+    return /Android/i.test(ua) && /;\s*wv\)/i.test(ua);
+  }
+
+  function nativeRuntime() {
+    return !!(nativeShell() || nativePlugin() || isNative() || isAndroidWebView());
+  }
+
   function nativePlugin() {
     if (!isNative()) return null;
     var C = window.Capacitor;
@@ -26,9 +45,41 @@
   }
 
   function supported() {
-    if (nativePlugin()) return true;
+    if (nativeShell() || nativePlugin()) return true;
+    // داخل WebView لا تعمل إشعارات الويب؛ عدم دعمها أفضل من إظهار «ممنوعة» زائفة
+    if (nativeRuntime()) return false;
     return typeof window.Notification !== "undefined";
   }
+
+  function requestViaShell(shell) {
+    return new Promise(function (resolve) {
+      var finished = false;
+      var timer = null;
+
+      function finish(state) {
+        if (finished) return;
+        finished = true;
+        if (timer) clearTimeout(timer);
+        if (nativeRequestResolve === finish) nativeRequestResolve = null;
+        resolve(String(state || "denied"));
+      }
+
+      nativeRequestResolve = finish;
+      timer = setTimeout(function () { finish("denied"); }, 120000);
+
+      try {
+        shell.requestNotificationPermission();
+      } catch (err) {
+        finish("denied");
+      }
+    });
+  }
+
+  window.__zakiNativePermission = function (state) {
+    var resolve = nativeRequestResolve;
+    nativeRequestResolve = null;
+    if (resolve) resolve(String(state || "denied"));
+  };
 
   async function ensureChannel(plugin) {
     if (!plugin) return;
@@ -64,11 +115,19 @@
     if (plugin) {
       try {
         var status = await plugin.checkPermissions();
-        return status.display || "default";
-      } catch (err) {
-        return "default";
-      }
+        if (status && status.display) return status.display;
+      } catch (err) {}
     }
+
+    var shell = nativeShell();
+    if (shell) {
+      try {
+        var state = String(shell.getNotificationPermission() || "prompt");
+        return state === "granted" ? "granted" : state === "denied" ? "denied" : "prompt";
+      } catch (err) {}
+    }
+
+    if (nativeRuntime()) return "unsupported";
     if (typeof window.Notification === "undefined") return "unsupported";
     return window.Notification.permission;
   }
@@ -78,15 +137,36 @@
     if (plugin) {
       try {
         var status = await plugin.requestPermissions();
-        if (status.display === "granted") await ensureChannel(plugin);
-        return status.display || "denied";
-      } catch (err) {
-        return "denied";
-      }
+        if (status && status.display) {
+          if (status.display === "granted") await ensureChannel(plugin);
+          return status.display;
+        }
+      } catch (err) {}
+
+      // فشل الإضافة الأصلية: نطلب الإذن من الجسر الأصلي مباشرة
+      var shellAfterPlugin = nativeShell();
+      if (shellAfterPlugin) return await requestViaShell(shellAfterPlugin);
+      return "denied";
     }
+
+    var shell = nativeShell();
+    if (shell) return await requestViaShell(shell);
+
+    if (nativeRuntime()) return "unsupported";
     if (typeof window.Notification === "undefined") return "unsupported";
     try { return await window.Notification.requestPermission(); }
     catch (err) { return "denied"; }
+  }
+
+  async function openSettings() {
+    var shell = nativeShell();
+    if (shell && typeof shell.openNotificationSettings === "function") {
+      try {
+        shell.openNotificationSettings();
+        return true;
+      } catch (err) {}
+    }
+    return false;
   }
 
   async function ensurePermission() {
@@ -120,6 +200,7 @@
       }
     }
 
+    if (nativeRuntime()) return false;
     if (typeof window.Notification === "undefined" || window.Notification.permission !== "granted") return false;
 
     var options = {
@@ -175,6 +256,7 @@
     permission: permission,
     request: request,
     ensurePermission: ensurePermission,
+    openSettings: openSettings,
     show: show,
     cancelAll: cancelAll
   };

@@ -1751,7 +1751,7 @@
     if (!value) return;
 
     if (!window.ZakiNotify || !ZakiNotify.supported()) {
-      value.textContent = T("notif.phoneOff");
+      value.textContent = T("notif.phoneUnavailable");
       if (button) button.classList.remove("is-on");
       return;
     }
@@ -1760,6 +1760,7 @@
     var enabled = notifPrefEnabled();
 
     if (perm === "denied") value.textContent = T("notif.phoneBlocked");
+    else if (perm === "unsupported") value.textContent = T("notif.phoneUnavailable");
     else if (enabled && perm === "granted") value.textContent = T("notif.phoneOn");
     else if (enabled) value.textContent = T("notif.phonePending");
     else value.textContent = T("notif.phoneOff");
@@ -1788,6 +1789,20 @@
         return;
       }
 
+      // الإذن محظور نهائيًا: نفتح إعدادات إشعارات التطبيق مباشرة
+      if (perm === "denied") {
+        var opened = await ZakiNotify.openSettings();
+        await renderNotifSetting();
+        toast(T(opened ? "notif.phoneOpenSettings" : "notif.phoneDenied"));
+        return;
+      }
+
+      if (perm === "unsupported") {
+        await renderNotifSetting();
+        toast(T("notif.phoneUnsupported"));
+        return;
+      }
+
       // غير مفعّل أو غير مسموح: نطلب الإذن من النظام أولًا
       if (perm !== "granted") {
         perm = await ZakiNotify.ensurePermission();
@@ -1796,7 +1811,7 @@
       if (perm !== "granted") {
         await saveNotifPref(false);
         await renderNotifSetting();
-        toast(T("notif.phoneDenied"));
+        toast(T(perm === "denied" ? "notif.phoneDenied" : "notif.phoneUnsupported"));
         return;
       }
 
