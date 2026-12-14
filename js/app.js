@@ -731,6 +731,22 @@
     requestAnimationFrame(updateDockNotch);
   }
 
+  /* نبضة مطاطية (جيلي) للشريط والأيقونة عند الضغط */
+  function pulseDock(btn) {
+    var dock = $("zmaDock");
+    if (!dock) return;
+    dock.classList.remove("is-jelly");
+    if (btn) btn.classList.remove("is-jelly");
+    void dock.offsetWidth;
+    dock.classList.add("is-jelly");
+    if (btn) btn.classList.add("is-jelly");
+    clearTimeout(pulseDock._timer);
+    pulseDock._timer = setTimeout(function () {
+      dock.classList.remove("is-jelly");
+      if (btn) btn.classList.remove("is-jelly");
+    }, 660);
+  }
+
   function renderHeader() {
     el.avatar.textContent = initials();
     dockButtons().forEach(function (btn) {
@@ -2485,6 +2501,7 @@
 
     dockButtons().forEach(function (btn) {
       btn.addEventListener("click", function () {
+        pulseDock(btn);
         state.tab = btn.dataset.tab || "home";
         renderTab();
       });

@@ -369,7 +369,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=59").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=60").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -1076,7 +1076,22 @@
     background: transparent;
     border: 0;
     overflow: visible;
-    transition: --zma-notch-x 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: 50% 100%;
+    transition: --zma-notch-x 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* ارتداد مطاطي (جيلي) للشريط عند الضغط */
+  .zma-dock.is-jelly {
+    animation: zmaDockJelly 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes zmaDockJelly {
+    0%   { transform: scale(1, 1); }
+    22%  { transform: scale(1.006, 0.945); }
+    46%  { transform: scale(0.997, 1.03); }
+    68%  { transform: scale(1.002, 0.986); }
+    84%  { transform: scale(0.999, 1.008); }
+    100% { transform: scale(1, 1); }
   }
 
   /* سطح الشريط مع انحناء ناعم صاعد فوق الأيقونة النشطة */
@@ -1092,7 +1107,7 @@
     /* حدّ الشريط العلوي عند y = 58px داخل العنصر */
     background:
       /* تعبئة الانحناء بلون الشريط نفسه */
-      radial-gradient(circle 53px at var(--zma-notch-x) 95px,
+      radial-gradient(circle 72px at var(--zma-notch-x) 117px,
         #090a0f calc(100% - 0.7px),
         transparent 100%),
       /* الخط الشعري العلوي */
@@ -1105,9 +1120,9 @@
         transparent 0 58px,
         #090a0f 58px 100%),
       /* حدّ الانحناء */
-      radial-gradient(circle 54px at var(--zma-notch-x) 95px,
+      radial-gradient(circle 73px at var(--zma-notch-x) 117px,
         transparent calc(100% - 1.2px),
-        rgba(255, 255, 255, 0.13) calc(100% - 0.9px),
+        rgba(255, 255, 255, 0.12) calc(100% - 0.9px),
         rgba(255, 255, 255, 0.03) calc(100% + 0.5px),
         transparent calc(100% + 0.8px));
   }
@@ -1177,11 +1192,39 @@
     filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.7));
   }
 
+  /* اهتزاز جيلي ناعم للأيقونة عند الضغط/التبديل */
+  .zma-dock-btn.is-jelly svg {
+    animation: zmaIconJelly 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .zma-dock-btn.is-active.is-jelly {
+    animation: zmaBtnJelly 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes zmaIconJelly {
+    0%   { transform: scale(1) rotate(0deg); }
+    28%  { transform: scale(1.14) rotate(-2.2deg); }
+    56%  { transform: scale(0.96) rotate(1.6deg); }
+    78%  { transform: scale(1.04) rotate(-0.6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  @keyframes zmaBtnJelly {
+    0%   { transform: scale(1.16); }
+    30%  { transform: scale(1.215); }
+    60%  { transform: scale(1.1); }
+    82%  { transform: scale(1.172); }
+    100% { transform: scale(1.16); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .zma-dock,
     .zma-dock-btn,
     .zma-dock-btn svg,
     .zma-dock-btn::before { transition: none; }
+    .zma-dock.is-jelly,
+    .zma-dock-btn.is-jelly,
+    .zma-dock-btn.is-jelly svg { animation: none; }
   }
 </style>
 
@@ -1381,6 +1424,6 @@
 <script src="js/i18n.js?v=59"></script>
 <script src="js/db.js?v=59"></script>
 <script src="js/push.js?v=59"></script>
-<script src="js/app.js?v=59"></script>
+<script src="js/app.js?v=60"></script>
 </body>
 </html>
