@@ -33,6 +33,7 @@
   var ctx = { getMe: null, isPreview: null, toast: null, notify: null };
   var G = null;
   var screen = null;
+  var screenLang = null;
   var board = null;
   var tickTimer = null;
   var tickLastSec = -1;
@@ -86,6 +87,14 @@
      ============================================================ */
 
   function ensureScreen() {
+    var lang = (root.ZakiI18n && root.ZakiI18n.getLang) ? root.ZakiI18n.getLang() : "ar";
+    if (screen && screenLang === lang) return screen;
+    // إعادة البناء عند تغيير اللغة (خارج مباراة مفتوحة) لتتبع النافذة لغة التطبيق.
+    if (screen && !screen.classList.contains("is-open")) {
+      if (screen.parentNode) screen.parentNode.removeChild(screen);
+      screen = null;
+      board = null;
+    }
     if (screen) return screen;
     screen = document.createElement("div");
     screen.className = "zc-screen";
@@ -95,14 +104,14 @@
     screen.innerHTML =
       '<div class="zc-head">' +
         '<button type="button" class="zc-icon-btn" data-act="exit" aria-label="' + esc(T("common.close")) + '">' + ICONS.exit + '</button>' +
-        '<div class="zc-title">ZAKI CHESS<span class="zc-title-sep" data-ref="modeSep"> · </span><b data-ref="modeLabel"></b></div>' +
+        '<div class="zc-title">' + esc(T("chess.title")) + '<span class="zc-title-sep" data-ref="modeSep"> · </span><b data-ref="modeLabel"></b></div>' +
         '<span class="zc-head-spacer" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="zc-players"><div class="zc-player" data-ref="topPlayer"></div></div>' +
       '<div class="zc-stage">' +
         '<div class="zcb-host"></div>' +
         '<div class="zc-waiting" data-ref="waiting" hidden>' +
-          '<div class="zc-spinner"></div>' +
+          '<div class="zc-wait-media">' + ((root.RenzerLoad && root.RenzerLoad.html("is-sm")) || '<div class="zc-spinner"></div>') + '</div>' +
           '<h3 data-ref="waitingTitle"></h3>' +
           '<p data-ref="waitingSub"></p>' +
           '<button type="button" class="zc-action is-danger" data-act="cancelWait">' + esc(T("common.cancel")) + '</button>' +
@@ -139,6 +148,7 @@
     });
 
     ZC.Pieces.ensureDefs();
+    screenLang = lang;
     return screen;
   }
 

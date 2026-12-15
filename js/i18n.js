@@ -17,6 +17,7 @@
       "common.copied": "تم النسخ",
       "common.copyError": "تعذر النسخ.",
       "common.loading": "جارٍ التحميل…",
+      "lang.toggle": "تغيير اللغة",
       "common.retry": "إعادة المحاولة",
       "common.saving": "جارٍ الحفظ…",
       "common.delete": "حذف",
@@ -25,7 +26,7 @@
       "common.no": "لا",
 
       "auth.title": "بيانات الحساب",
-      "auth.descRegister": "أنشئ حسابك للبدء في ZAKI.",
+      "auth.descRegister": "أنشئ حسابك للبدء في {app}.",
       "auth.descLogin": "سجّل الدخول للمتابعة.",
       "auth.tabRegister": "إنشاء حساب",
       "auth.tabLogin": "تسجيل الدخول",
@@ -46,7 +47,7 @@
       "dev.cancel": "إلغاء",
       "dev.exit": "إيقاف وضع المعاينة",
       "auth.installApp": "تحميل التطبيق",
-      "web.download": "تحميل تطبيق ZAKI للأندرويد",
+      "web.download": "تحميل تطبيق {app} للأندرويد",
       "auth.errPassMismatch": "كلمتا السر غير متطابقتين.",
       "auth.btnRegister": "إنشاء الحساب",
       "auth.btnLogin": "دخول",
@@ -64,7 +65,7 @@
 
       "onboarding.chooseLang": "اختر لغتك",
       "onboarding.slides": [
-        { "title": "مرحباً بك في ZAKI", "desc": "مساحة بسيطة وسريعة للتواصل ومشاركة اللحظات." },
+        { "title": "مرحباً بك في {app}", "desc": "مساحة بسيطة وسريعة للتواصل ومشاركة اللحظات." },
         { "title": "ملفك الشخصي", "desc": "رقمك الخاص (ID) جاهز لمشاركته مع أصدقائك." },
         { "title": "الشات والأصدقاء", "desc": "ابحث عن أصدقائك بالـ ID وابدأ المحادثة فورًا." }
       ],
@@ -76,7 +77,7 @@
       "nav.notifications": "الإشعارات",
 
       "home.welcome": "أهلاً {name}",
-      "home.yourId": "رقمك في ZAKI",
+      "home.yourId": "رقمك في {app}",
       "home.friendsCount": "عدد أصدقائك",
       "home.hint": "شارك رقمك مع أصدقائك ليجدوك بسهولة.",
 
@@ -110,6 +111,12 @@
       "play.badge": "جديد",
       "play.cardAlt": "ابدأ نزال شطرنج",
 
+      "chess.title": "شطرنج {app}",
+      "chess.boardGreen": "رقعة خضراء",
+      "chess.boardBlue": "رقعة زرقاء",
+      "chess.boardBrown": "رقعة بنية",
+      "chess.styleNormal": "قطع عادية",
+      "chess.styleWood": "قطع خشبية",
       "chess.setupTitle": "مباراة شطرنج",
       "chess.pickFriend": "تحدي صديق",
       "chess.timeControl": "ضبط الوقت",
@@ -158,7 +165,7 @@
       "chess.accept": "قبول",
       "chess.decline": "رفض",
       "chess.inviteNotifTitle": "تحدي شطرنج من {name}",
-      "chess.inviteNotifBody": "افتح ZAKI لقبول التحدي.",
+      "chess.inviteNotifBody": "افتح {app} لقبول التحدي.",
       "chess.declined": "اعتذر خصمك عن التحدي.",
       "chess.busyDecline": "خصمك مشغول بمباراة أخرى.",
       "chess.time10": "10 دقائق",
@@ -254,7 +261,7 @@
       "announce.notifTitle": "ميزة إشعارات الهاتف متوفرة",
       "announce.notifBody": "فعّلها من الملف الشخصي، أو اضغط «جرّب» ليصل أول إشعار حقيقي إلى هاتفك.",
       "announce.test": "جرّب",
-      "announce.testBody": "ميزة إشعارات الهاتف متوفرة الآن في ZAKI.",
+      "announce.testBody": "ميزة إشعارات الهاتف متوفرة الآن في {app}.",
       "announce.testSent": "تم إرسال إشعار تجريبي. تحقق من شريط إشعارات الهاتف.",
       "announce.close": "إغلاق",
 
@@ -276,6 +283,7 @@
       "common.copied": "Copied",
       "common.copyError": "Could not copy.",
       "common.loading": "Loading…",
+      "lang.toggle": "Change language",
       "common.retry": "Retry",
       "common.saving": "Saving…",
       "common.delete": "Delete",
@@ -284,7 +292,7 @@
       "common.no": "No",
 
       "auth.title": "Account Details",
-      "auth.descRegister": "Create your account to get started on ZAKI.",
+      "auth.descRegister": "Create your account to get started on {app}.",
       "auth.descLogin": "Sign in to continue.",
       "auth.tabRegister": "Sign Up",
       "auth.tabLogin": "Sign In",
@@ -305,7 +313,7 @@
       "dev.cancel": "Cancel",
       "dev.exit": "Exit preview mode",
       "auth.installApp": "Install app",
-      "web.download": "Download ZAKI for Android",
+      "web.download": "Download {app} for Android",
       "auth.errPassMismatch": "Passwords do not match.",
       "auth.btnRegister": "Create account",
       "auth.btnLogin": "Sign in",
@@ -323,7 +331,7 @@
 
       "onboarding.chooseLang": "Choose your language",
       "onboarding.slides": [
-        { "title": "Welcome to ZAKI", "desc": "A simple, fast space to connect and share moments." },
+        { "title": "Welcome to {app}", "desc": "A simple, fast space to connect and share moments." },
         { "title": "Your profile", "desc": "Your personal ID is ready to share with friends." },
         { "title": "Chat & friends", "desc": "Find friends by ID and start chatting right away." }
       ],
@@ -335,7 +343,7 @@
       "nav.notifications": "Notifications",
 
       "home.welcome": "Welcome, {name}",
-      "home.yourId": "Your ZAKI ID",
+      "home.yourId": "Your {app} ID",
       "home.friendsCount": "Friends",
       "home.hint": "Share your ID so friends can find you.",
 
@@ -369,6 +377,12 @@
       "play.badge": "New",
       "play.cardAlt": "Start a chess match",
 
+      "chess.title": "{app} Chess",
+      "chess.boardGreen": "Green board",
+      "chess.boardBlue": "Blue board",
+      "chess.boardBrown": "Brown board",
+      "chess.styleNormal": "Standard pieces",
+      "chess.styleWood": "Wooden pieces",
       "chess.setupTitle": "Chess match",
       "chess.pickFriend": "Challenge a friend",
       "chess.timeControl": "Time control",
@@ -417,7 +431,7 @@
       "chess.accept": "Accept",
       "chess.decline": "Decline",
       "chess.inviteNotifTitle": "Chess challenge from {name}",
-      "chess.inviteNotifBody": "Open ZAKI to accept.",
+      "chess.inviteNotifBody": "Open {app} to accept.",
       "chess.declined": "Your opponent declined.",
       "chess.busyDecline": "Your opponent is in another game.",
       "chess.time10": "10 min",
@@ -513,7 +527,7 @@
       "announce.notifTitle": "Phone notifications are available",
       "announce.notifBody": "Enable them from your profile, or tap “Try” to receive a real notification on your phone.",
       "announce.test": "Try",
-      "announce.testBody": "Phone notifications are now available in ZAKI.",
+      "announce.testBody": "Phone notifications are now available in {app}.",
       "announce.testSent": "Test notification sent. Check your phone's notification bar.",
       "announce.close": "Close",
 
@@ -552,6 +566,10 @@
       Object.keys(vars).forEach(function (name) {
         value = value.replace(new RegExp("\\{" + name + "\\}", "g"), vars[name]);
       });
+    }
+    if (typeof value === "string") {
+      var brand = (window.RENZER && window.RENZER.name) || "Renzer";
+      value = value.replace(/\{app\}/g, brand);
     }
     return value;
   }

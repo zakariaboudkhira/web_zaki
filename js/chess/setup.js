@@ -25,6 +25,8 @@
   }
 
   var sheet = null;
+  var sheetLang = null;
+  var sheetEscBound = false;
   var state = {
     friends: null,
     friend: null,
@@ -39,7 +41,10 @@
   function bridge() { return ZC.bridge || {}; }
 
   function ensureSheet() {
-    if (sheet) return sheet;
+    var lang = (root.ZakiI18n && root.ZakiI18n.getLang) ? root.ZakiI18n.getLang() : "ar";
+    // إعادة بناء النافذة عند تغيير لغة التطبيق حتى تتبع كل النصوص اللغة الحالية.
+    if (sheet && sheetLang === lang) return sheet;
+    if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
     sheet = document.createElement("div");
     sheet.className = "zcs";
     sheet.id = "zakiChessSetup";
@@ -48,7 +53,7 @@
     sheet.innerHTML =
       '<div class="zcs-top">' +
         '<div>' +
-          '<span class="zcs-kicker">ZAKI CHESS</span>' +
+          '<span class="zcs-kicker">' + esc(T("chess.title")) + '</span>' +
           '<div class="zcs-title">' + esc(T("chess.setupTitle")) + '</div>' +
         '</div>' +
         '<button type="button" class="zc-icon-btn" data-zcs="close" aria-label="' + esc(T("common.close")) + '">' + ICONS.exit + '</button>' +
@@ -56,7 +61,7 @@
       '<div class="zcs-body">' +
         '<div class="zcs-section">' +
           '<div class="zcs-label"><span>' + esc(T("chess.pickFriend")) + '</span><span data-ref="pickName"></span></div>' +
-          '<div class="zcs-friends" data-ref="friends"><div class="zcs-empty">' + esc(T("common.loading")) + '</div></div>' +
+          '<div class="zcs-friends" data-ref="friends"><div class="zcs-empty">' + ((root.RenzerLoad && root.RenzerLoad.html("is-sm")) || "") + '</div></div>' +
         '</div>' +
         '<div class="zcs-section">' +
           '<div class="zcs-label"><span>' + esc(T("chess.timeControl")) + '</span></div>' +
@@ -73,17 +78,17 @@
         '<div class="zcs-section">' +
           '<div class="zcs-label"><span>' + esc(T("chess.pickBoard")) + '</span></div>' +
           '<div class="zcs-seg zcs-seg-thumbs" data-ref="boards">' +
-            '<button type="button" data-board="green" aria-label="Green"><img src="chess-pieces/boards/green.png" alt="" draggable="false" /></button>' +
-            '<button type="button" data-board="blue" aria-label="Blue"><img src="chess-pieces/boards/blue.png" alt="" draggable="false" /></button>' +
-            '<button type="button" data-board="brown" aria-label="Brown"><img src="chess-pieces/boards/brown.png" alt="" draggable="false" /></button>' +
+            '<button type="button" data-board="green" aria-label="' + esc(T("chess.boardGreen")) + '" title="' + esc(T("chess.boardGreen")) + '"><img src="chess-pieces/boards/green.png" alt="" draggable="false" /></button>' +
+            '<button type="button" data-board="blue" aria-label="' + esc(T("chess.boardBlue")) + '" title="' + esc(T("chess.boardBlue")) + '"><img src="chess-pieces/boards/blue.png" alt="" draggable="false" /></button>' +
+            '<button type="button" data-board="brown" aria-label="' + esc(T("chess.boardBrown")) + '" title="' + esc(T("chess.boardBrown")) + '"><img src="chess-pieces/boards/brown.png" alt="" draggable="false" /></button>' +
           '</div>' +
           '<div class="zcs-preview" data-ref="boardPreview"></div>' +
         '</div>' +
         '<div class="zcs-section">' +
           '<div class="zcs-label"><span>' + esc(T("chess.pieceStyle")) + '</span></div>' +
           '<div class="zcs-seg zcs-seg-pieces" data-ref="pieceStyle">' +
-            '<button type="button" data-piece="normal" aria-label="Standard"><img src="chess-pieces/pieces/normal/wk.png" alt="" draggable="false" /></button>' +
-            '<button type="button" data-piece="wood" aria-label="Wood"><img src="chess-pieces/pieces/wood/wk.png" alt="" draggable="false" /></button>' +
+            '<button type="button" data-piece="normal" aria-label="' + esc(T("chess.styleNormal")) + '" title="' + esc(T("chess.styleNormal")) + '"><img src="chess-pieces/pieces/normal/wk.png" alt="" draggable="false" /></button>' +
+            '<button type="button" data-piece="wood" aria-label="' + esc(T("chess.styleWood")) + '" title="' + esc(T("chess.styleWood")) + '"><img src="chess-pieces/pieces/wood/wk.png" alt="" draggable="false" /></button>' +
           '</div>' +
         '</div>' +
         '<div class="zcs-summary" data-ref="summary"></div>' +
@@ -95,10 +100,14 @@
       '</div>';
 
     document.body.appendChild(sheet);
+    sheetLang = lang;
     sheet.addEventListener("click", onClick);
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && sheet.classList.contains("is-open")) close();
-    });
+    if (!sheetEscBound) {
+      sheetEscBound = true;
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && sheet && sheet.classList.contains("is-open")) close();
+      });
+    }
     return sheet;
   }
 
@@ -146,7 +155,7 @@
   function renderFriends() {
     var box = ref("friends");
     if (state.loading) {
-      box.innerHTML = '<div class="zcs-empty">' + esc(T("common.loading")) + '</div>';
+      box.innerHTML = '<div class="zcs-empty">' + ((root.RenzerLoad && root.RenzerLoad.html("is-sm")) || "") + '</div>';
       return;
     }
     var list = state.friends || [];

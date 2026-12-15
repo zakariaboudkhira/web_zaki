@@ -12,6 +12,50 @@
   var $ = function (id) { return document.getElementById(id); };
   var delay = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
+  /* ---------- أدوات عدم التعليق في وضع عدم الاتصال ---------- */
+
+  var PROFILE_CACHE_KEY = "renzer_profile_v1";
+
+  // لا ننتظر أي وعد أكثر من المهلة المحددة، ونرجع القيمة الاحتياطية بدل التعليق.
+  function withTimeout(promise, ms, fallback) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve(fallback);
+      }, ms);
+      Promise.resolve(promise).then(function (value) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(value);
+      }).catch(function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(fallback);
+      });
+    });
+  }
+
+  function cacheProfile(profile) {
+    try {
+      if (profile) localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(profile));
+    } catch (err) {}
+  }
+
+  function readCachedProfile() {
+    try {
+      var raw = localStorage.getItem(PROFILE_CACHE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) { return null; }
+  }
+
+  function clearCachedProfile() {
+    try { localStorage.removeItem(PROFILE_CACHE_KEY); } catch (err) {}
+  }
+
   var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>';
   var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>';
@@ -102,13 +146,17 @@
 
   /* ---------- أدوات ---------- */
 
+  function brandName() {
+    return (window.RENZER && window.RENZER.name) || "Renzer";
+  }
+
   function displayName() {
-    if (!state.profile) return "Z";
-    return state.profile.display_name || state.profile.username || "Z";
+    if (!state.profile) return "R";
+    return state.profile.display_name || state.profile.username || "R";
   }
 
   function initials() {
-    return (displayName().trim().charAt(0) || "Z").toUpperCase();
+    return (displayName().trim().charAt(0) || "R").toUpperCase();
   }
 
   function initialOf(name) {
@@ -283,12 +331,15 @@
 
   function setBusy(busy, label) {
     state.busy = busy;
+    if (window.RenzerLoad) {
+      if (busy) window.RenzerLoad.show();
+      else window.RenzerLoad.hide();
+    }
     var btn = $("zfSubmitBtn");
     if (!btn) return;
     btn.disabled = busy;
     if (busy) {
       btn.dataset.label = btn.textContent;
-      btn.textContent = label || T("common.loading");
     } else if (btn.dataset.label) {
       btn.textContent = btn.dataset.label;
     }
@@ -304,13 +355,18 @@
 
   function renderLangBtn() {
     if (!el.langBtn) return;
-    el.langBtn.innerHTML = '<img src="' + (I.getLang() === "ar" ? "ar.png" : "en.png") + '" alt="language" />';
+    var lang = I.getLang();
+    el.langBtn.setAttribute("aria-label", T("lang.toggle"));
+    el.langBtn.innerHTML =
+      '<span class="zf-lang-seg' + (lang === "ar" ? " is-active" : "") + '">ع</span>' +
+      '<span class="zf-lang-seg' + (lang === "en" ? " is-active" : "") + '">EN</span>';
   }
 
   function logoHtml() {
+    var logo = (window.RENZER && window.RENZER.logo) || "logo-renzer.png";
     return '<div class="zf-logo-box">' +
-      '<img src="logo.png" alt="ZAKI" class="zf-logo-img" id="zfLogoImg" />' +
-      '<span class="zf-logo-fallback" id="zfLogoFallback">ZAKI</span>' +
+      '<img src="' + logo + '?v=65" alt="' + esc(brandName()) + '" class="zf-logo-img" id="zfLogoImg" />' +
+      '<span class="zf-logo-fallback" id="zfLogoFallback">' + esc(brandName()) + '</span>' +
       '</div>';
   }
 
@@ -361,27 +417,6 @@
     });
   }
 
-  /* ---------- نسخة المتصفح: زر تحميل التطبيق فقط ---------- */
-
-  function renderWebDownload() {
-    state.step = "download";
-    showFlow();
-    el.topbar.style.display = "none";
-    el.bottom.style.display = "none";
-
-    var url = String(window.ZAKI_APK_URL || "").trim();
-
-    el.center.innerHTML =
-      '<div class="zf-web-dl">' +
-        logoHtml() +
-        '<a class="zf-dl-btn" href="' + esc(url) + '" download="zaki.v1.1.apk" target="_blank" rel="noopener noreferrer" aria-label="' + esc(T("web.download")) + '">' +
-          '<img src="downloadwhite.png" alt="' + esc(T("web.download")) + '" />' +
-        '</a>' +
-      '</div>';
-
-    bindLogo();
-  }
-
   function renderAuth(message, isError) {
     state.step = "auth";
 
@@ -393,17 +428,10 @@
 
     showFlow();
     el.topbar.style.display = "flex";
-    el.bottom.style.display = "none";
+    if (el.bottom) el.bottom.style.display = "none";
     renderLangBtn();
 
     var isReg = state.authMode === "register";
-
-    var installBtn = $("zfInstallBtn");
-    if (installBtn) {
-      installBtn.setAttribute("aria-label", T("auth.installApp"));
-      installBtn.querySelector("span").textContent = T("auth.installApp");
-      syncInstallBtn();
-    }
 
     el.center.innerHTML = logoHtml() +
       '<div class="zf-card">' +
@@ -498,18 +526,18 @@
       }
 
       var profile = await loadProfileWithRetry();
+      if (!profile) profile = readCachedProfile();
       if (!profile) {
-        await DB.signOut();
-        state.session = null;
-        setBusy(false);
-        return setMsg(T("error.generic"), true);
+        profile = {
+          display_name: name || username,
+          username: username,
+          user_code: ""
+        };
       }
 
       state.profile = profile;
       setBusy(false);
-
-      if (profile.onboarding_done) showApp();
-      else showLangStep();
+      showApp();
     } catch (err) {
       console.error("[ZAKI auth]", err);
       setBusy(false);
@@ -518,117 +546,26 @@
   }
 
   async function loadProfileWithRetry() {
-    for (var i = 0; i < 6; i++) {
-      try {
-        var profile = await DB.getMyProfile();
-        if (profile) return profile;
-      } catch (err) {
-        console.warn("[ZAKI] profile retry", err);
+    // محاولات قصيرة فقط: لا نُعلّق التطبيق عند انقطاع الشبكة.
+    for (var i = 0; i < 2; i++) {
+      var profile = await withTimeout(DB.getMyProfile(), 1400, null);
+      if (profile) {
+        cacheProfile(profile);
+        return profile;
       }
-      await delay(400);
+      if (i < 1) await delay(200);
     }
-    return null;
-  }
-
-  /* ---------- اختيار اللغة والرسائل التعريفية ---------- */
-
-  function showLangStep() {
-    state.step = "lang";
-    showFlow();
-    el.topbar.style.display = "none";
-    el.bottom.style.display = "flex";
-    el.dots.style.display = "none";
-
-    el.center.innerHTML = '<div class="zf-lang-step">' +
-      logoHtml() +
-      '<p class="zf-lang-step-msg">' + esc(T("onboarding.chooseLang")) + '</p>' +
-      '<button type="button" class="zf-lang-hero-btn" id="zfHeroLangBtn" aria-label="Language">' +
-        '<img src="' + (I.getLang() === "ar" ? "ar.png" : "en.png") + '" alt="language" />' +
-      '</button>' +
-      '</div>';
-
-    bindLogo();
-
-    $("zfHeroLangBtn").addEventListener("click", function () {
-      I.toggleLang();
-      renderLangBtn();
-      showLangStep();
-    });
-
-    el.backBtn.textContent = T("common.back");
-    el.backBtn.disabled = true;
-    el.backBtn.onclick = null;
-    el.nextBtn.textContent = T("common.next");
-    el.nextBtn.onclick = function () {
-      state.step = "slides";
-      state.slide = 0;
-      renderSlide();
-    };
-  }
-
-  function renderSlide() {
-    state.step = "slides";
-    showFlow();
-    var installBtn = $("zfInstallBtn");
-    if (installBtn) installBtn.hidden = true;
-    el.topbar.style.display = "flex";
-    el.bottom.style.display = "flex";
-    el.dots.style.display = "flex";
-    renderLangBtn();
-
-    var slides = T("onboarding.slides");
-    if (!Array.isArray(slides)) slides = [];
-    var slide = slides[state.slide] || slides[0] || { title: "", desc: "" };
-
-    el.center.innerHTML = logoHtml() +
-      '<div class="zf-card zf-anim-next">' +
-        '<h2 class="zf-title">' + esc(slide.title) + '</h2>' +
-        '<p class="zf-desc">' + esc(slide.desc) + '</p>' +
-      '</div>';
-
-    bindLogo();
-
-    el.backBtn.textContent = T("common.back");
-    el.backBtn.disabled = state.slide === 0;
-    el.backBtn.onclick = function () {
-      if (state.slide > 0) {
-        state.slide -= 1;
-        renderSlide();
-      }
-    };
-
-    var last = state.slide === slides.length - 1;
-    el.nextBtn.textContent = last ? T("common.done") : T("common.next");
-    el.nextBtn.onclick = function () {
-      if (last) finishOnboarding();
-      else {
-        state.slide += 1;
-        renderSlide();
-      }
-    };
-
-    Array.prototype.forEach.call(el.dots.children, function (dot, index) {
-      dot.classList.toggle("is-active", index === state.slide);
-    });
-  }
-
-  async function finishOnboarding() {
-    try {
-      state.profile = await DB.updateMyProfile({ onboarding_done: true });
-    } catch (err) {
-      console.warn("[ZAKI] onboarding save failed", err);
-      state.profile = state.profile || {};
-      state.profile.onboarding_done = true;
-    }
-    showApp();
+    return readCachedProfile();
   }
 
   /* ---------- التطبيق الرئيسي ---------- */
 
   function showApp() {
     state.step = "app";
+    if (state.profile) cacheProfile(state.profile);
     el.flowRoot.style.display = "none";
     el.appShell.classList.add("is-open");
+    if (window.RenzerLoad) window.RenzerLoad.hide();
     renderHeader();
     renderTab();
     startNotifWatch();
@@ -636,6 +573,9 @@
     scheduleDockNotch();
     setTimeout(updateDockNotch, 160);
     setTimeout(updateDockNotch, 600);
+    if (window.RenzerIntro) {
+      try { window.RenzerIntro.show(); } catch (err) {}
+    }
   }
 
   /* ---------- إعلان ميزة الإشعارات (لكل الحسابات، مرة واحدة) ---------- */
@@ -787,8 +727,13 @@
     return renderHome();
   }
 
+  function loadingInline() {
+    var inner = (window.RenzerLoad && window.RenzerLoad.html("is-sm")) || "";
+    return '<div class="zma-loading">' + inner + '</div>';
+  }
+
   function loadingHtml() {
-    return '<div class="zma-view"><div class="zma-loading">' + esc(T("common.loading")) + '</div></div>';
+    return '<div class="zma-view">' + loadingInline() + '</div>';
   }
 
   /* ---------- الرئيسية ---------- */
@@ -1350,7 +1295,7 @@
           '<span class="zma-row-sub">@' + esc(friend.username) + '</span></span>' +
         '</div>' +
       '</div>' +
-      '<div class="zma-messages" id="zmaMessages"><div class="zma-loading">' + esc(T("common.loading")) + '</div></div>' +
+      '<div class="zma-messages" id="zmaMessages">' + loadingInline() + '</div>' +
       '<form class="zma-composer" id="zmaComposer" novalidate>' +
         '<div class="zma-composer-context" id="zmaComposerContext" hidden></div>' +
         '<div class="zma-composer-row">' +
@@ -1575,7 +1520,7 @@
       '<div class="zma-search-status" id="zmaSearchStatus"></div>' +
       '<div class="zma-search-results" id="zmaSearchResults"></div>' +
       '<h3 class="zma-list-title zma-friends-list-title">' + esc(T("people.listTitle")) + '</h3>' +
-      '<div class="zma-list" id="zmaFriendsList"><div class="zma-loading">' + esc(T("common.loading")) + '</div></div>' +
+      '<div class="zma-list" id="zmaFriendsList">' + loadingInline() + '</div>' +
       '</div>';
 
     $("zmaSearchForm").addEventListener("submit", function (event) {
@@ -1643,7 +1588,7 @@
     var status = $("zmaSearchStatus");
     if (!resultsBox || !status) return;
 
-    status.textContent = T("common.loading");
+    status.innerHTML = (window.RenzerLoad && window.RenzerLoad.html("is-sm")) || "";
     resultsBox.innerHTML = "";
 
     try {
@@ -1719,7 +1664,7 @@
     el.body.innerHTML =
       '<div class="zma-view zma-play-view">' +
         '<div class="zma-play-head">' +
-          '<span class="zma-play-kicker">ZAKI CHESS</span>' +
+          '<span class="zma-play-kicker">' + esc(T("chess.title")) + '</span>' +
           '<h2 class="zma-play-heading">' + esc(T("play.chessTitle")) + '</h2>' +
           '<p class="zma-play-sub">' + esc(T("play.chessSub")) + '</p>' +
         '</div>' +
@@ -1780,7 +1725,7 @@
         var link = document.createElement("link");
         link.id = "zakiChessCss";
         link.rel = "stylesheet";
-        link.href = "css/chess.css?v=64";
+        link.href = "css/chess.css?v=65";
         document.head.appendChild(link);
       }
 
@@ -1798,7 +1743,7 @@
         if (existing) { next(); return; }
 
         var script = document.createElement("script");
-        script.src = "js/chess/" + name + ".js?v=64";
+        script.src = "js/chess/" + name + ".js?v=65";
         script.async = false;
         script.dataset.chess = name;
         script.onload = next;
@@ -1911,6 +1856,7 @@
     leaveRoom();
     state.tab = "home";
     state.authMode = "login";
+    clearCachedProfile();
     el.appShell.classList.remove("is-open");
     renderAuth();
   }
@@ -2325,7 +2271,7 @@
     var list = $("zmaNotifList");
     if (!list) return;
     syncNotifClear(false);
-    list.innerHTML = '<div class="zma-loading">' + esc(T("common.loading")) + '</div>';
+    list.innerHTML = loadingInline();
     try {
       var items = await DB.notifications();
       if (!$("zmaNotifModal").classList.contains("is-open")) return;
@@ -2386,7 +2332,7 @@
     $("zmaUserLikeCount").textContent = "0";
     $("zmaUserLikeBtn").classList.remove("is-liked", "is-pop");
     $("zmaUserLikeBtn").disabled = true;
-    $("zmaUserActions").innerHTML = '<div class="zma-loading">' + esc(T("common.loading")) + '</div>';
+    $("zmaUserActions").innerHTML = loadingInline();
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -2616,10 +2562,12 @@
 
     if (el.langBtn) {
       el.langBtn.addEventListener("click", function () {
+        el.langBtn.classList.remove("is-jelly");
+        void el.langBtn.offsetWidth;
+        el.langBtn.classList.add("is-jelly");
+        setTimeout(function () { if (el.langBtn) el.langBtn.classList.remove("is-jelly"); }, 580);
         I.toggleLang();
         if (state.step === "auth") renderAuth();
-        else if (state.step === "lang") showLangStep();
-        else if (state.step === "slides") renderSlide();
       });
     }
 
@@ -2731,7 +2679,7 @@
         closeDevModal();
         leaveRoom();
         el.appShell.classList.remove("is-open");
-        renderWebDownload();
+        renderAuth();
       });
 
       $("zfDevForm").addEventListener("submit", function (event) {
@@ -2778,22 +2726,17 @@
     el.topbar = $("zfTopbar");
     el.langBtn = $("zfLangBtn");
     el.center = $("zfCenter");
-    el.bottom = $("zfBottom");
-    el.backBtn = $("zfBackBtn");
-    el.nextBtn = $("zfNextBtn");
-    el.dots = $("zfDots");
     el.avatar = $("zmaAvatar");
     el.body = $("zmaBody");
 
     if (!IS_NATIVE) bindDevGate();
 
-    if (!IS_NATIVE && !isPreview()) {
-      renderWebDownload();
-      return;
-    }
-
     state.preview = isPreview();
     await bootApp();
+    // المقدمة تظهر مرة واحدة في الجلسة عند فتح التطبيق (حتى قبل تسجيل الدخول).
+    if (state.step !== "app" && window.RenzerIntro) {
+      try { window.RenzerIntro.show(); } catch (err) {}
+    }
   }
 
   async function bootApp() {
@@ -2805,8 +2748,7 @@
 
     if (!DB) {
       el.topbar.style.display = "none";
-      el.bottom.style.display = "none";
-      el.center.innerHTML = '<div class="zf-card"><h2 class="zf-title">ZAKI</h2>' +
+      el.center.innerHTML = '<div class="zf-card"><h2 class="zf-title">' + esc(brandName()) + '</h2>' +
         '<p class="zf-desc">تعذر الاتصال بقاعدة البيانات. راجع js/config.js</p></div>';
       return;
     }
@@ -2817,24 +2759,44 @@
     }
 
     try {
-      var session = await DB.getSession();
+      // قراءة الجلسة محليًا أولًا: لا تعتمد على الشبكة ولا تُعلّق الإقلاع.
+      var session = await withTimeout(DB.getSession(), 3000, null);
+
       if (session) {
         state.session = session;
-        var profile = await loadProfileWithRetry();
-        if (profile) {
-          state.profile = profile;
-          if (profile.onboarding_done) showApp();
-          else showLangStep();
+        var cached = readCachedProfile();
+
+        if (cached) {
+          // دخول فوري من النسخة المحلية، ثم تحديث الملف الشخصي في الخلفية.
+          state.profile = cached;
+          showApp();
+          loadProfileWithRetry().then(function (fresh) {
+            if (!fresh) return;
+            state.profile = fresh;
+            cacheProfile(fresh);
+            if (state.step === "app") renderHeader();
+          });
         } else {
-          await DB.signOut();
-          renderAuth();
+          var profile = await loadProfileWithRetry();
+          if (!profile) {
+            // لا نسجّل الخروج عند فشل الشبكة: نُكمل بملف شخصي مؤقت.
+            profile = { display_name: "", username: "", user_code: "" };
+          }
+          state.profile = profile;
+          showApp();
         }
       } else {
         renderAuth();
       }
     } catch (err) {
       console.error("[ZAKI] boot", err);
-      renderAuth();
+      var fallback = readCachedProfile();
+      if (fallback) {
+        state.profile = fallback;
+        showApp();
+      } else {
+        renderAuth();
+      }
     }
 
     if (state.authBound) return;
@@ -2845,6 +2807,7 @@
         state.session = null;
         state.profile = null;
         state.friends = null;
+        clearCachedProfile();
         leaveRoom();
         stopIncomingWatch();
         el.appShell.classList.remove("is-open");

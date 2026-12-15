@@ -833,6 +833,18 @@
   animation: zcSpin 0.9s linear infinite;
 }
 
+/* فيديو التحميل داخل شاشة انتظار الخصم */
+.zc-wait-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+}
+
+.zc-wait-media .rzz-load { padding: 0; gap: 0; }
+.zc-wait-media .rzz-load-video { width: 64px; border-radius: 12px; }
+.zc-wait-media .rzz-load-label { display: none; }
+
 @keyframes zcSpin { to { transform: rotate(360deg); } }
 
 /* ---------- شات المباراة ---------- */

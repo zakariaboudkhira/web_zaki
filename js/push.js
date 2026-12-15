@@ -7,6 +7,10 @@
   "use strict";
 
   var CHANNEL_ID = "zaki_messages";
+
+  function appName() {
+    return (window.RENZER && window.RENZER.name) || "Renzer";
+  }
   var webRegistration = null;
   var nativeRequestResolve = null;
 
@@ -86,8 +90,8 @@
     try {
       await plugin.createChannel({
         id: CHANNEL_ID,
-        name: "ZAKI",
-        description: "رسائل ZAKI",
+        name: appName(),
+        description: "رسائل " + appName(),
         importance: 4,
         visibility: 1,
         lights: true,
@@ -184,10 +188,10 @@
         await plugin.schedule({
           notifications: [{
             id: Math.floor(Math.random() * 2000000000),
-            title: String(title || "ZAKI"),
+            title: String(title || appName()),
             body: String(body || ""),
             channelId: CHANNEL_ID,
-            group: "zaki",
+            group: "renzer",
             autoCancel: true,
             isExactNotification: false,
             extra: { tag: tag || "" }
@@ -205,9 +209,9 @@
 
     var options = {
       body: String(body || ""),
-      tag: tag || "zaki",
+      tag: tag || "renzer",
       icon: "icon-192.png",
-      badge: "icon-192.png",
+      badge: "favicon-32.png",
       dir: "auto",
       data: { url: "./" }
     };
@@ -216,10 +220,10 @@
       var registration = webRegistration;
       if (!registration && "serviceWorker" in navigator) registration = await navigator.serviceWorker.ready;
       if (registration && registration.showNotification) {
-        await registration.showNotification(String(title || "ZAKI"), options);
+        await registration.showNotification(String(title || appName()), options);
         return true;
       }
-      new window.Notification(String(title || "ZAKI"), options);
+      new window.Notification(String(title || appName()), options);
       return true;
     } catch (err) {
       console.warn("[ZAKI] web notification", err);

@@ -1,0 +1,219 @@
+/* ============================================================
+   RENZER · أنماط فيديو التحميل وفيديو المقدمة
+   تعمل على الخلفية السوداء، ولا تغطّي الشاشة كاملة في المقدمة.
+   ============================================================ */
+
+/* ---------- شاشة الإقلاع الأولى (فيديو تحميل مصغّر) ---------- */
+.loader-video {
+  width: 96px;
+  max-width: 26vw;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  border-radius: 22px;
+  background: #000;
+  mix-blend-mode: screen;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  animation: rzzBreath 2.4s ease-in-out infinite;
+}
+
+@keyframes rzzBreath {
+  0%, 100% { opacity: 0.72; transform: scale(0.985); }
+  50% { opacity: 1; transform: scale(1.015); }
+}
+
+/* ---------- تحميل مضمّن داخل القوائم (wait…) ---------- */
+.rzz-load {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  vertical-align: middle;
+}
+
+.rzz-load-video {
+  width: 76px;
+  max-width: 32vw;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #000;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.rzz-load-label {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #b9b9c6;
+  opacity: 0.9;
+  letter-spacing: 0.01em;
+}
+
+/* في حال تعذّر تحميل الفيديو لا نترك فراغًا */
+.rzz-load.no-video .rzz-load-video,
+.rzz-load-video[style*="display: none"] + .rzz-load-label {
+  display: none;
+}
+
+.rzz-load.is-sm .rzz-load-video {
+  width: 50px;
+  border-radius: 10px;
+}
+
+/* ---------- طبقة الانتظار العامة (فيديو في الوسط) ---------- */
+.rzz-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.rzz-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.rzz-overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: min(150px, 46vw);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #000;
+  box-shadow: none;
+  transform: translateY(8px) scale(0.97);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rzz-overlay.is-open .rzz-overlay-card {
+  transform: translateY(0) scale(1);
+}
+
+.rzz-overlay-video {
+  width: 100%;
+  max-height: 38vh;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  border-radius: 18px;
+  background: #000;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.rzz-overlay-label {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #cfcfda;
+  text-align: center;
+  min-height: 1em;
+}
+
+/* ---------- فيديو المقدمة (نافذة مصغّرة) ---------- */
+.rzz-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.rzz-intro.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.rzz-intro-card {
+  position: relative;
+  width: min(340px, calc(100vw - 44px));
+  max-height: 74vh;
+  border-radius: 28px;
+  border: 0;
+  background: #000;
+  box-shadow: none;
+  overflow: hidden;
+  transform: translateY(14px) scale(0.94);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rzz-intro.is-open .rzz-intro-card {
+  transform: translateY(0) scale(1);
+}
+
+/* تلطيف حواف الفيديو الأسود ليذوب تمامًا مع خلفية التطبيق */
+.rzz-intro-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 46px 26px #000;
+  pointer-events: none;
+}
+
+.rzz-intro-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 74vh;
+  object-fit: contain;
+  background: #000;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 52%, rgba(0, 0, 0, 0.6) 72%, transparent 84%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 52%, rgba(0, 0, 0, 0.6) 72%, transparent 84%);
+}
+
+.rzz-intro-glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 62%);
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* ---------- تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .loader-video,
+  .rzz-load-video,
+  .rzz-overlay-card,
+  .rzz-intro-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .rzz-overlay-card { width: min(190px, 74vw); }
+  .rzz-intro-card { width: calc(100vw - 32px); }
+  .rzz-intro-video { max-height: 66vh; }
+}

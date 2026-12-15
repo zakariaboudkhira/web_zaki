@@ -131,14 +131,9 @@ body {
   color: #b9b9c6;
 }
 
+/* بلا شفافية متحركة: أي opacity<1 ينشئ stacking context فيكشف مربّع الفيديو الأسود */
 .zma-loading {
-  opacity: 0.8;
-  animation: zmaSoftPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes zmaSoftPulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 0.95; }
+  opacity: 1;
 }
 
 /* ---------- الرئيسية ---------- */
@@ -1116,8 +1111,8 @@ body {
   }
 
   .zma-small-logo {
-    width: 54px;
-    height: 54px;
+    width: 50px;
+    height: 50px;
   }
 
   .zma-avatar {
