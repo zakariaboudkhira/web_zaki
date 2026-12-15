@@ -16,8 +16,8 @@
   <link rel="preload" as="image" href="loading.webp?v=66" fetchpriority="high" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=66" />
-  <link rel="stylesheet" href="css/brand.css?v=66" />
+  <link rel="stylesheet" href="css/app.css?v=67" />
+  <link rel="stylesheet" href="css/brand.css?v=67" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -361,7 +361,7 @@
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=66").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=67").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -513,26 +513,40 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 22px;
     padding: 8px 6px;
   }
 
   .zf-web-dl .zf-logo-box { margin-bottom: 2px; }
 
   .zf-dl-btn {
-    display: block;
-    width: min(88vw, 350px);
-    border-radius: 20px;
-    overflow: hidden;
-    filter: drop-shadow(0 14px 34px rgba(0, 0, 0, 0.65));
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(88vw, 340px);
+    min-height: 58px;
+    padding: 12px 22px;
+    border-radius: 18px;
+    border: 1px solid #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, #e9e9f2 100%);
+    color: #05060a;
+    font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 0 26px rgba(255, 255, 255, 0.28), 0 14px 34px rgba(0, 0, 0, 0.55);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .zf-dl-btn img { display: block; width: 100%; height: auto; }
+  .zf-dl-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .zf-dl-btn-label { display: inline-block; line-height: 1.3; }
 
   .zf-dl-btn:hover {
-    transform: translateY(-2px) scale(1.015);
-    filter: drop-shadow(0 18px 40px rgba(255, 255, 255, 0.18));
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.45), 0 16px 38px rgba(0, 0, 0, 0.55);
   }
 
   .zf-dl-btn:active { transform: scale(0.97); }
@@ -1390,7 +1404,7 @@
 <script src="js/i18n.js?v=66"></script>
 <script src="js/db.js?v=59"></script>
 <script src="js/push.js?v=59"></script>
-<script src="js/brand-ui.js?v=66"></script>
-<script src="js/app.js?v=66"></script>
+<script src="js/brand-ui.js?v=67"></script>
+<script src="js/app.js?v=67"></script>
 </body>
 </html>

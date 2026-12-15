@@ -2642,16 +2642,7 @@
 
   /* ---------- واجهة التحميل الرئيسية للموقع + وضع المعاينة ---------- */
 
-  var landingActive = false;
   var siteBooted = false;
-
-  function showBootLoader() {
-    var loader = $("loader");
-    if (!loader) return;
-    loader.classList.remove("hidden");
-    loader.classList.add("is-landing");
-    loader.setAttribute("aria-hidden", "false");
-  }
 
   function hideBootLoader() {
     var loader = $("loader");
@@ -2659,7 +2650,6 @@
     loader.classList.remove("is-landing");
     loader.classList.add("hidden");
     loader.setAttribute("aria-hidden", "true");
-    loader.setAttribute("tabindex", "-1");
   }
 
   function ensurePreviewExit() {
@@ -2685,21 +2675,45 @@
     if (btn) btn.hidden = true;
   }
 
+  /* واجهة الموقع الرئيسية: شعار Renzer + زر تحميل التطبيق (APK) */
+  function renderWebDownload() {
+    state.step = "download";
+    hideBootLoader();
+    hidePreviewExit();
+    showFlow();
+    el.topbar.style.display = "none";
+    if (el.bottom) el.bottom.style.display = "none";
+
+    var url = String(window.ZAKI_APK_URL || "").trim();
+    var label = T("web.download", { app: brandName() });
+    var dlIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+
+    el.center.innerHTML =
+      '<div class="zf-web-dl">' +
+        logoHtml() +
+        '<a class="zf-dl-btn" id="zfDlBtn" href="' + esc(url) + '" download="renzer.v1.1.apk" target="_blank" rel="noopener noreferrer" aria-label="' + esc(label) + '">' +
+          dlIcon +
+          '<span class="zf-dl-btn-label">' + esc(label) + '</span>' +
+        '</a>' +
+      '</div>';
+
+    bindLogo();
+    if (!IS_NATIVE && !isPreview()) bindDevGate();
+    else removeDevGate();
+  }
+
   function exitPreviewToLanding() {
     setPreview(false);
     closeDevModal();
     leaveRoom();
-    hidePreviewExit();
     document.querySelectorAll(".zc-screen.is-open, .zcs.is-open, .zma-sheet.is-open").forEach(function (node) {
       node.classList.remove("is-open");
     });
     if (el.appShell) el.appShell.classList.remove("is-open");
-    if (el.flowRoot) el.flowRoot.style.display = "none";
-    showLanding();
+    renderWebDownload();
   }
 
   async function enterSite() {
-    landingActive = false;
     hideBootLoader();
     removeDevGate();
     if (!siteBooted) {
@@ -2715,36 +2729,6 @@
       renderAuth();
     }
     if (isPreview()) ensurePreviewExit();
-  }
-
-  function showLanding() {
-    landingActive = true;
-    if (el.flowRoot) el.flowRoot.style.display = "none";
-    if (el.appShell) el.appShell.classList.remove("is-open");
-    showBootLoader();
-    var loader = $("loader");
-    if (loader) {
-      loader.setAttribute("role", "button");
-      loader.setAttribute("tabindex", "0");
-      loader.setAttribute("aria-label", brandName());
-    }
-    if (!IS_NATIVE && !isPreview()) bindDevGate();
-    else removeDevGate();
-  }
-
-  function bindLanding() {
-    var loader = $("loader");
-    if (!loader) return;
-    loader.addEventListener("click", function () {
-      if (landingActive) enterSite();
-    });
-    loader.addEventListener("keydown", function (ev) {
-      if (!landingActive) return;
-      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
-        ev.preventDefault();
-        enterSite();
-      }
-    });
   }
 
   function closeDevModal() {
@@ -2836,7 +2820,6 @@
     el.avatar = $("zmaAvatar");
     el.body = $("zmaBody");
 
-    bindLanding();
     if (!IS_NATIVE) bindDevGate();
 
     state.preview = isPreview();
@@ -2856,7 +2839,7 @@
       ensurePreviewExit();
     } else {
       // واجهة الموقع الرئيسية: شاشة التحميل مع مفتاح المعاينة في الأعلى.
-      showLanding();
+      renderWebDownload();
     }
   }
 

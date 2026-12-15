@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v66";
+const CACHE_NAME = "zaki-pwa-v67";
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -6,8 +6,7 @@
   "use strict";
 
   var LOADING_SRC = "loading.webp?v=66";
-  var INTRO_SRC = "intro.mp4";
-  var INTRO_KEY = "renzer_intro_seen";
+  var INTRO_SRC = "intro.mp4?v=67";
 
   var overlay = null;
   var overlayCount = 0;
@@ -78,19 +77,10 @@
     }
   }
 
-  /* ---------- فيديو المقدمة ---------- */
-
-  function introSeen() {
-    try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch (e) { return true; }
-  }
-
-  function markIntroSeen() {
-    try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
-  }
+  /* ---------- فيديو المقدمة (يظهر في كل مرة يدخل المستخدم التطبيق) ---------- */
 
   function closeIntro() {
     if (!introEl) return;
-    markIntroSeen();
     clearTimeout(introTimer);
     var node = introEl;
     introEl = null;
@@ -104,7 +94,7 @@
   }
 
   function showIntro() {
-    if (introSeen() || introEl) return;
+    if (introEl) return;
     introEl = document.createElement("div");
     introEl.className = "rzz-intro";
     introEl.id = "renzerIntro";
