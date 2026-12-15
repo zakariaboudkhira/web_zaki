@@ -21,7 +21,7 @@
 
 /* ---------- شاشة الإقلاع الأولى / واجهة التحميل الرئيسية ---------- */
 .loader-media {
-  width: 84px;
+  width: clamp(64px, 22vw, 84px);
   max-width: 28vw;
   animation: rzzBreath 2.4s ease-in-out infinite;
 }
@@ -54,7 +54,7 @@
 }
 
 .rzz-load-media {
-  width: 86px;
+  width: clamp(54px, 22vw, 86px);
   max-width: 36vw;
   animation: rzzBreath 2.4s ease-in-out infinite;
 }
@@ -74,7 +74,7 @@
 }
 
 .rzz-load.is-sm .rzz-load-media {
-  width: 64px;
+  width: clamp(44px, 16vw, 64px);
 }
 
 /* ---------- طبقة الانتظار العامة (فيديو في الوسط) ---------- */
@@ -104,7 +104,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  width: min(160px, 48vw);
+  width: min(140px, 42vw);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -132,7 +132,7 @@
   min-height: 1em;
 }
 
-/* ---------- فيديو المقدمة (نافذة مصغّرة) ---------- */
+/* ---------- مقدمة التطبيق (ملء الشاشة، بدون حواف أو أزرار) ---------- */
 .rzz-intro {
   position: fixed;
   inset: 0;
@@ -140,7 +140,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 22px;
+  padding: 0;
   background: #000;
   opacity: 0;
   visibility: hidden;
@@ -156,14 +156,16 @@
 
 .rzz-intro-card {
   position: relative;
-  width: min(340px, calc(100vw - 44px));
-  max-height: 74vh;
-  border-radius: 28px;
+  width: 100%;
+  max-width: min(100vw, 960px);
+  max-height: 100vh;
+  max-height: 100dvh;
+  border-radius: 0;
   border: 0;
   background: #000;
   box-shadow: none;
   overflow: hidden;
-  transform: translateY(14px) scale(0.94);
+  transform: scale(0.98);
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -171,37 +173,29 @@
   transform: translateY(0) scale(1);
 }
 
-/* تلطيف حواف الفيديو الأسود ليذوب تمامًا مع خلفية التطبيق */
-.rzz-intro-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  box-shadow: inset 0 0 46px 26px #000;
+.rzz-intro-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100vh;
+  max-height: 100dvh;
+  object-fit: contain;
+  background: #000;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
+/* دعم بقايا الفيديو القديم إن وُجد */
 .rzz-intro-video {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 74vh;
+  max-height: 100dvh;
   object-fit: contain;
   background: #000;
-  mix-blend-mode: screen;
   pointer-events: none;
   -webkit-user-drag: none;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 52%, rgba(0, 0, 0, 0.6) 72%, transparent 84%);
-  mask-image: radial-gradient(ellipse at 50% 50%, #000 52%, rgba(0, 0, 0, 0.6) 72%, transparent 84%);
-}
-
-.rzz-intro-glow {
-  position: absolute;
-  inset: -20%;
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 62%);
-  pointer-events: none;
-  opacity: 0.8;
 }
 
 /* ---------- تقليل الحركة ---------- */
@@ -209,6 +203,7 @@
   .loader-media,
   .rzz-load-media,
   .rzz-overlay-media,
+  .loader-overlay,
   .rzz-overlay-card,
   .rzz-intro-card {
     animation: none !important;
@@ -217,7 +212,6 @@
 }
 
 @media (max-width: 360px) {
-  .rzz-overlay-card { width: min(190px, 74vw); }
-  .rzz-intro-card { width: calc(100vw - 32px); }
-  .rzz-intro-video { max-height: 66vh; }
+  .rzz-overlay-card { width: min(120px, 42vw); }
+  .rzz-intro-card { width: 100%; }
 }

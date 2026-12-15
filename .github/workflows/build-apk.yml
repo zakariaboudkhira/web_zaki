@@ -28,13 +28,34 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare bundled web assets
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp -R index.html style.css manifest.json sw.js \
+            logo-renzer.png icon-192.png icon-512.png icon-maskable-512.png \
+            apple-touch-icon.png favicon-32.png chess-card.png \
+            loading.webp intro.webp css js chess-pieces www/
+          # المقدمة ومؤشر التحميل يجب أن يكونا داخل الحزمة المحلية
+          test -s www/intro.webp
+          test -s www/loading.webp
+          test -s www/js/brand-ui.js
+          test -s www/js/app.js
+          ls -la www | head -40
+
       - name: Sync Capacitor Android (config + web assets)
         run: npx cap sync android
 
-      - name: Verify server URL in generated config
+      - name: Verify local assets in generated APK sources
         run: |
           cat android/app/src/main/assets/capacitor.config.json
-          grep -q "https://zakariaboudkhira.github.io/web_zaki/" android/app/src/main/assets/capacitor.config.json
+          if grep -q '"url"' android/app/src/main/assets/capacitor.config.json; then
+            echo "server.url must not be set: assets must load locally"
+            exit 1
+          fi
+          test -s android/app/src/main/assets/public/intro.webp
+          test -s android/app/src/main/assets/public/loading.webp
+          test -s android/app/src/main/assets/public/index.html
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4

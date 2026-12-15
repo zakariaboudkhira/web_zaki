@@ -5,12 +5,29 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* إخفاء شريط التمرير الجانبي بالكامل في كل الواجهات */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
 html,
 body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   background-color: #000000;
   overflow: hidden;
+  overscroll-behavior: none;
   touch-action: manipulation;
 }
 
@@ -18,7 +35,23 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px 18px 28px;
+  padding: 0;
+}
+
+/* تطبيق أندرويد: المقدمة أولًا بدون شاشة تحميل قبلها */
+html.is-native-app .loader-overlay {
+  display: none !important;
+}
+
+html.is-native-app .loader-overlay:not(.hidden) + .rzz-intro-boot,
+html.is-native-app .rzz-intro-boot {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+html.is-native-app .rzz-intro-boot .rzz-intro-card {
+  transform: none;
 }
 
 /* ---------- شاشة التحميل ---------- */

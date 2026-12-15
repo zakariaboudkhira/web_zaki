@@ -1,9 +1,5 @@
 {
   "appId": "com.zakaria.zaki",
   "appName": "Renzer",
-  "webDir": "www",
-  "server": {
-    "url": "https://zakariaboudkhira.github.io/web_zaki/",
-    "cleartext": true
-  }
+  "webDir": "www"
 }

@@ -108,6 +108,13 @@
       : window.Capacitor.isNative)
   );
 
+  if (!IS_NATIVE) {
+    try {
+      var _ua = navigator.userAgent || "";
+      IS_NATIVE = /Capacitor/i.test(_ua) || (location.hostname === "localhost" && !location.port);
+    } catch (err) {}
+  }
+
   if (IS_NATIVE) document.documentElement.classList.add("is-native-app");
 
   var state = {
@@ -565,7 +572,6 @@
     if (state.profile) cacheProfile(state.profile);
     el.flowRoot.style.display = "none";
     el.appShell.classList.add("is-open");
-    if (window.RenzerLoad) window.RenzerLoad.hide();
     renderHeader();
     renderTab();
     startNotifWatch();
@@ -573,9 +579,6 @@
     scheduleDockNotch();
     setTimeout(updateDockNotch, 160);
     setTimeout(updateDockNotch, 600);
-    if (window.RenzerIntro) {
-      try { window.RenzerIntro.show(); } catch (err) {}
-    }
   }
 
   /* ---------- إعلان ميزة الإشعارات (لكل الحسابات، مرة واحدة) ---------- */
@@ -2706,6 +2709,9 @@
     setPreview(false);
     closeDevModal();
     leaveRoom();
+    if (window.RenzerIntro) {
+      try { window.RenzerIntro.reset(); } catch (err) {}
+    }
     document.querySelectorAll(".zc-screen.is-open, .zcs.is-open, .zma-sheet.is-open").forEach(function (node) {
       node.classList.remove("is-open");
     });
@@ -2713,21 +2719,37 @@
     renderWebDownload();
   }
 
+  /* تسلسل الدخول: Intro ← Loading ← واجهة التطبيق/تسجيل الدخول */
+  async function runEntrySequence(work) {
+    if (window.RenzerIntro) {
+      try { await window.RenzerIntro.show(); } catch (err) {}
+    }
+    if (window.RenzerLoad) window.RenzerLoad.show();
+    var started = Date.now();
+    try {
+      if (work) await work();
+    } catch (err) {
+      console.error("[ZAKI] entry", err);
+    }
+    var remaining = 900 - (Date.now() - started);
+    if (remaining > 0) await delay(remaining);
+    if (window.RenzerLoad) window.RenzerLoad.hide();
+  }
+
   async function enterSite() {
     hideBootLoader();
     removeDevGate();
-    if (!siteBooted) {
-      siteBooted = true;
-      await bootApp();
-      if (state.step !== "app" && window.RenzerIntro) {
-        try { window.RenzerIntro.show(); } catch (err) {}
+    await runEntrySequence(async function () {
+      if (!siteBooted) {
+        siteBooted = true;
+        await bootApp();
+      } else if (state.session && (state.profile || readCachedProfile())) {
+        if (!state.profile) state.profile = readCachedProfile();
+        showApp();
+      } else {
+        renderAuth();
       }
-    } else if (state.session && (state.profile || readCachedProfile())) {
-      if (!state.profile) state.profile = readCachedProfile();
-      showApp();
-    } else {
-      renderAuth();
-    }
+    });
     if (isPreview()) ensurePreviewExit();
   }
 
@@ -2827,18 +2849,15 @@
     if (IS_NATIVE) {
       hideBootLoader();
       siteBooted = true;
-      await bootApp();
-      if (state.step !== "app" && window.RenzerIntro) {
-        try { window.RenzerIntro.show(); } catch (err) {}
-      }
+      await runEntrySequence(function () { return bootApp(); });
     } else if (state.preview) {
       removeDevGate();
       hideBootLoader();
       siteBooted = true;
-      await bootApp();
+      await runEntrySequence(function () { return bootApp(); });
       ensurePreviewExit();
     } else {
-      // واجهة الموقع الرئيسية: شاشة التحميل مع مفتاح المعاينة في الأعلى.
+      // واجهة الموقع الرئيسية: واجهة تحميل التطبيق مع مفتاح المعاينة في الأعلى.
       renderWebDownload();
     }
   }

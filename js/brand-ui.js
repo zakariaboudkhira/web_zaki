@@ -1,18 +1,22 @@
 /* ============================================================
-   RENZER · واجهة الإقلاع: فيديو التحميل + فيديو المقدمة
-   يعمل بدون إنترنت: أي فشل في الفيديو يُغلق العنصر فورًا.
+   RENZER · واجهة الإقلاع: مؤشر التحميل + مقدمة التطبيق
+   المقدمة أنيميشن WebP محلي (بدون مشغّل فيديو ولا أيقونة تشغيل).
+   يعمل بدون إنترنت: أي فشل يُغلق العنصر فورًا.
    ============================================================ */
 (function () {
   "use strict";
 
-  var LOADING_SRC = "loading.webp?v=66";
-  var INTRO_SRC = "intro.mp4?v=67";
+  var LOADING_SRC = "loading.webp?v=68";
+  var INTRO_SRC = "intro.webp?v=68";
+  var INTRO_MS = 3350; // ~83 إطارًا بمعدل 25fps
 
   var overlay = null;
   var overlayCount = 0;
 
   var introEl = null;
   var introTimer = null;
+  var introResolve = null;
+  var introPlayed = false;
 
   function brandName() {
     return (window.RENZER && window.RENZER.name) || "Renzer";
@@ -77,7 +81,19 @@
     }
   }
 
-  /* ---------- فيديو المقدمة (يظهر في كل مرة يدخل المستخدم التطبيق) ---------- */
+  /* ---------- مقدمة التطبيق (تظهر فورًا عند فتح التطبيق) ---------- */
+
+  function markBootIntro(node) {
+    node.classList.add("rzz-intro-boot");
+  }
+
+  function finishIntroWait() {
+    var resolve = introResolve;
+    introResolve = null;
+    if (resolve) {
+      try { resolve(); } catch (e) {}
+    }
+  }
 
   function closeIntro() {
     if (!introEl) return;
@@ -86,44 +102,73 @@
     introEl = null;
     node.classList.remove("is-open");
     node.setAttribute("aria-hidden", "true");
-    var v = node.querySelector("video");
-    if (v) { try { v.pause(); } catch (e) {} }
     setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
     }, 420);
+    finishIntroWait();
   }
 
   function showIntro() {
-    if (introEl) return;
-    introEl = document.createElement("div");
-    introEl.className = "rzz-intro";
-    introEl.id = "renzerIntro";
-    introEl.setAttribute("aria-hidden", "true");
-    introEl.innerHTML =
-      '<div class="rzz-intro-card" role="dialog" aria-modal="true" aria-label="' + brandName() + '">' +
-        '<video class="rzz-intro-video" src="' + INTRO_SRC + '" autoplay muted playsinline webkit-playsinline preload="auto"></video>' +
-      '</div>';
-    document.body.appendChild(introEl);
+    if (introEl) return Promise.resolve();
+    if (introPlayed) return Promise.resolve();
+    introPlayed = true;
 
-    var video = introEl.querySelector("video");
-    function fail() { closeIntro(); }
-    video.addEventListener("error", fail);
-    video.addEventListener("ended", function () {
-      // الفيديو غير مكرر: أغلقه عند الانتهاء
-      closeIntro();
-    });
-    try { video.play().catch(function () {}); } catch (e) {}
-    // احتياط: لا يبقى أكثر من 16 ثانية
-    clearTimeout(introTimer);
-    introTimer = setTimeout(closeIntro, 16000);
+    var existing = document.getElementById("renzerIntro");
+    if (existing && existing.querySelector(".rzz-intro-media")) {
+      introEl = existing;
+    } else {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      introEl = document.createElement("div");
+      introEl.className = "rzz-intro";
+      introEl.id = "renzerIntro";
+      introEl.setAttribute("aria-hidden", "true");
+      introEl.innerHTML =
+        '<div class="rzz-intro-card" role="dialog" aria-modal="true" aria-label="' + esc(brandName()) + '">' +
+          '<img class="rzz-intro-media" src="' + INTRO_SRC + '" alt="" draggable="false" />' +
+        '</div>';
+      document.body.appendChild(introEl);
+    }
 
-    // فتح بحركة دخول بعد إطار
-    requestAnimationFrame(function () {
-      if (introEl) {
-        introEl.classList.add("is-open");
-        introEl.setAttribute("aria-hidden", "false");
+    // في حال أُخفيت المقدمة احتياطيًا (فشل مبكر) نُعيد إظهارها عند التشغيل الفعلي.
+    introEl.style.display = "";
+
+    // في نسخة التطبيق الأصلية تكون المقدمة ظاهرة من أول رسمة (بدون انتظار إطار).
+    var isNativeBoot = document.documentElement.classList.contains("is-native-app");
+    if (isNativeBoot && introEl.classList.contains("rzz-intro-boot")) {
+      introEl.classList.add("is-open");
+      introEl.setAttribute("aria-hidden", "false");
+    } else {
+      requestAnimationFrame(function () {
+        if (introEl) {
+          introEl.classList.add("is-open");
+          introEl.setAttribute("aria-hidden", "false");
+        }
+      });
+    }
+
+    var img = introEl.querySelector(".rzz-intro-media");
+    if (img) {
+      img.addEventListener("error", closeIntro);
+      if (img.complete && img.naturalWidth === 0) {
+        closeIntro();
+        return Promise.resolve();
       }
+    }
+
+    clearTimeout(introTimer);
+    introTimer = setTimeout(closeIntro, INTRO_MS);
+
+    return new Promise(function (resolve) {
+      introResolve = resolve;
     });
+  }
+
+  function resetIntro() {
+    clearTimeout(introTimer);
+    if (introEl && introEl.parentNode) introEl.parentNode.removeChild(introEl);
+    introEl = null;
+    introPlayed = false;
+    finishIntroWait();
   }
 
   // أخطاء الصورة داخل عناصر التحميل لا تعطّل شيئًا
@@ -143,6 +188,7 @@
 
   window.RenzerIntro = {
     show: showIntro,
-    close: closeIntro
+    close: closeIntro,
+    reset: resetIntro
   };
 })();

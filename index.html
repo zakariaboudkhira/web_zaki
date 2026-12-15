@@ -9,15 +9,30 @@
   <meta name="apple-mobile-web-app-title" content="Renzer" />
   <meta name="application-name" content="Renzer" />
   <title>Renzer</title>
-  <link rel="manifest" href="manifest.json?v=65" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=65" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=65" />
-  <link rel="preload" as="image" href="logo-renzer.png?v=65" />
-  <link rel="preload" as="image" href="loading.webp?v=66" fetchpriority="high" />
+  <script>
+    (function () {
+      try {
+        var C = window.Capacitor;
+        var native = !!(C && (typeof C.isNativePlatform === "function" ? C.isNativePlatform() : C.isNative));
+        if (!native) {
+          // احتياط: أصول التطبيق المحلية تُقدَّم من http://localhost داخل WebView.
+          var ua = navigator.userAgent || "";
+          native = /Capacitor/i.test(ua) || (location.hostname === "localhost" && !location.port);
+        }
+        if (native) document.documentElement.classList.add("is-native-app");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="manifest" href="manifest.json?v=68" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=68" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=68" />
+  <link rel="preload" as="image" href="logo-renzer.png?v=68" />
+  <link rel="preload" as="image" href="loading.webp?v=68" fetchpriority="high" />
+  <link rel="preload" as="image" href="intro.webp?v=68" fetchpriority="high" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=67" />
-  <link rel="stylesheet" href="css/brand.css?v=67" />
+  <link rel="stylesheet" href="style.css?v=68" />
+  <link rel="stylesheet" href="css/app.css?v=68" />
+  <link rel="stylesheet" href="css/brand.css?v=68" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -345,12 +360,43 @@
     <img
       class="loader-media"
       id="loaderMedia"
-      src="loading.webp?v=66"
+      src="loading.webp?v=68"
       alt=""
       draggable="false"
       decoding="async"
     />
   </div>
+
+  <!-- مقدمة التطبيق: تظهر فورًا من أول رسمة داخل تطبيق الأندرويد -->
+  <div class="rzz-intro rzz-intro-boot" id="renzerIntro" aria-hidden="true">
+    <div class="rzz-intro-card" role="dialog" aria-modal="true" aria-label="Renzer">
+      <img class="rzz-intro-media" src="intro.webp?v=68" alt="" draggable="false" />
+    </div>
+  </div>
+
+  <script>
+    // حماية المقدمة: لا مشغّل فيديو ولا زر تشغيل ولا تعليق.
+    // إن فشلت الصورة أو لم يُحمّل JS خلال 6 ثوانٍ نُغلق المقدمة فورًا.
+    (function () {
+      var intro = document.getElementById("renzerIntro");
+      if (!intro) return;
+      var media = intro.querySelector(".rzz-intro-media");
+      function dismiss() {
+        var node = document.getElementById("renzerIntro");
+        if (!node) return;
+        node.classList.remove("is-open");
+        node.style.display = "none";
+        node.setAttribute("aria-hidden", "true");
+      }
+      if (media) {
+        media.addEventListener("error", dismiss);
+        if (media.complete && media.naturalWidth === 0) dismiss();
+      }
+      setTimeout(function () {
+        if (!window.RenzerIntro) dismiss();
+      }, 6000);
+    })();
+  </script>
 
   <script>
     // Loader bootstrap: يبقى ظاهرًا حتى يقرر التطبيق إخفاءه (شاشة التحميل الرئيسية).
@@ -358,10 +404,26 @@
       document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       document.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
-      // Service worker (PWA)
-      if ("serviceWorker" in navigator) {
+      // Service worker (PWA) — نستثني تطبيق الأندرويد لأن أصوله محلية داخل الـ APK.
+      var nativeApp = document.documentElement.classList.contains("is-native-app");
+      if (nativeApp) {
+        // تنظيف أي Service Worker/كاش قديم (نسخ سابقة كانت تحمّل الموقع عن بُعد)
+        // حتى لا يظهر فيديو المقدمة القديم أو شريط التمرير مجددًا.
+        try {
+          if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (reg) { reg.unregister(); });
+            }).catch(function () {});
+          }
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (keys) {
+              keys.forEach(function (key) { caches.delete(key); });
+            }).catch(function () {});
+          }
+        } catch (err) {}
+      } else if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=67").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=68").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -1221,6 +1283,47 @@
     .zma-dock-btn.is-jelly,
     .zma-dock-btn.is-jelly svg { animation: none; }
   }
+
+  /* ---------- تجاوب موحّد مع كل مقاسات الهواتف ---------- */
+  .zf-center { min-height: 0; }
+
+  @media (max-width: 400px) {
+    #zakiFlowRoot { padding: 14px 14px 20px; }
+    .zf-topbar { min-height: 46px; }
+    .zf-web-dl { gap: 18px; padding: 6px 4px; }
+    .zf-logo-img { width: clamp(84px, 26vw, 106px); height: auto; }
+    .zf-card { padding: 22px 16px; border-radius: 24px; }
+    .zf-dl-btn { width: min(92vw, 340px); min-height: 54px; padding: 12px 16px; font-size: 0.92rem; }
+    .zma-header { padding: 10px 14px; }
+    .zma-small-logo { width: 46px; height: 46px; }
+    .zma-avatar { width: 42px; height: 42px; font-size: 1rem; }
+    .zma-body { padding: 18px 14px; }
+    .zma-dock-btn { width: 46px; height: 46px; }
+    .zma-dock-btn svg { width: 22px; height: 22px; }
+  }
+
+  @media (max-width: 340px) {
+    #zakiFlowRoot { padding: 12px 10px 16px; }
+    .zf-dl-btn { width: 100%; font-size: 0.86rem; gap: 8px; }
+    .zf-card { padding: 18px 13px; }
+    .zma-header { padding: 8px 10px; }
+    .zma-body { padding: 14px 10px; }
+    .zma-dock-btn { width: 42px; height: 42px; }
+    .zma-dock-btn svg { width: 20px; height: 20px; }
+  }
+
+  @media (max-height: 640px) {
+    .zf-web-dl { gap: 14px; padding: 4px 4px; }
+    .zf-logo-img { width: clamp(72px, 22vh, 96px); height: auto; }
+    .zf-card { padding: 20px 16px; }
+    .zma-body { padding: 16px 16px; }
+  }
+
+  @media (min-width: 480px) {
+    .zf-logo-img { width: 112px; height: 112px; }
+    .zma-header { padding: 16px 26px; }
+    .zma-body { padding: 26px 26px; }
+  }
 </style>
 
 <section id="zakiFlowRoot" aria-label="Renzer Flow">
@@ -1233,7 +1336,7 @@
 
 <section id="zakiMainAppShell" aria-label="Renzer Main App">
   <header class="zma-header">
-    <img src="logo-renzer.png?v=65" alt="Renzer" class="zma-small-logo" id="zmaSmallLogo" />
+    <img src="logo-renzer.png?v=68" alt="Renzer" class="zma-small-logo" id="zmaSmallLogo" />
     <div class="zma-head-actions">
       <button type="button" class="zma-bell" id="zmaBellBtn" aria-label="الإشعارات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1404,7 +1507,7 @@
 <script src="js/i18n.js?v=66"></script>
 <script src="js/db.js?v=59"></script>
 <script src="js/push.js?v=59"></script>
-<script src="js/brand-ui.js?v=67"></script>
-<script src="js/app.js?v=67"></script>
+<script src="js/brand-ui.js?v=68"></script>
+<script src="js/app.js?v=68"></script>
 </body>
 </html>
