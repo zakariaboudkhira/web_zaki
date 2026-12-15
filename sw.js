@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v65";
+const CACHE_NAME = "zaki-pwa-v66";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ const CORE_ASSETS = [
   "./apple-touch-icon.png",
   "./favicon-32.png",
   "./intro.mp4",
-  "./loading.mp4",
+  "./loading.webp",
   "./chess-card.png",
   "./css/chess.css",
   "./js/chess/engine.js",

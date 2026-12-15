@@ -2044,7 +2044,7 @@ body {
   top: calc(10px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 2000;
+  z-index: 10010;
   width: 32px;
   height: 32px;
   padding: 0;
@@ -2073,7 +2073,42 @@ body {
 
 .zf-dev-btn:active { transform: translateX(-50%) scale(0.92); }
 
-.zf-dev-modal { z-index: 2100; direction: ltr; }
+.zf-dev-modal { z-index: 10050; direction: ltr; }
+
+/* زر العودة إلى واجهة التحميل أثناء وضع المعاينة */
+.zf-preview-exit {
+  position: fixed;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 13, 18, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  color: #ffffff;
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.zf-preview-exit[hidden] { display: none; }
+.zf-preview-exit svg { width: 15px; height: 15px; flex-shrink: 0; }
+.zf-preview-exit:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
+}
+.zf-preview-exit:active { transform: translateX(-50%) scale(0.94); }
 
 .zf-dev-box {
   width: 100%;

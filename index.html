@@ -13,11 +13,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=65" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=65" />
   <link rel="preload" as="image" href="logo-renzer.png?v=65" />
-  <link rel="preload" as="video" href="loading.mp4?v=65" fetchpriority="high" />
+  <link rel="preload" as="image" href="loading.webp?v=66" fetchpriority="high" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=41" />
-  <link rel="stylesheet" href="css/app.css?v=65" />
-  <link rel="stylesheet" href="css/brand.css?v=65" />
+  <link rel="stylesheet" href="css/app.css?v=66" />
+  <link rel="stylesheet" href="css/brand.css?v=66" />
 
 <style id="zma-v01-style">
   @keyframes zmaSoftIn {
@@ -342,45 +342,26 @@
 </head>
 <body>
   <div class="loader-overlay" id="loader" aria-hidden="true">
-    <video
-      class="loader-video"
-      id="loaderVideo"
-      src="loading.mp4?v=65"
-      autoplay
-      muted
-      loop
-      playsinline
-      webkit-playsinline
-      preload="auto"
-      aria-hidden="true"
-    ></video>
+    <img
+      class="loader-media"
+      id="loaderMedia"
+      src="loading.webp?v=66"
+      alt=""
+      draggable="false"
+      decoding="async"
+    />
   </div>
 
   <script>
-    // Loader bootstrap: hide the splash as soon as the page is ready (max 3s).
+    // Loader bootstrap: يبقى ظاهرًا حتى يقرر التطبيق إخفاءه (شاشة التحميل الرئيسية).
     (function () {
-      var loader = document.getElementById("loader");
-      var loaderVideo = document.getElementById("loaderVideo");
-      function hideLoader() {
-        if (!loader || loader.classList.contains("hidden")) return;
-        try { if (loaderVideo) loaderVideo.pause(); } catch (e) {}
-        loader.classList.add("hidden");
-        setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 600);
-      }
-      if (loaderVideo) {
-        loaderVideo.addEventListener("error", hideLoader);
-        try { loaderVideo.play().catch(function () {}); } catch (e) {}
-      }
-      if (document.readyState === "complete") setTimeout(hideLoader, 250);
-      else window.addEventListener("load", function () { setTimeout(hideLoader, 250); });
-      setTimeout(hideLoader, 3000);
       document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       document.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
       // Service worker (PWA)
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=65").then(function (reg) {
+          navigator.serviceWorker.register("./sw.js?v=66").then(function (reg) {
             reg.update().catch(function () {});
             reg.addEventListener("updatefound", function () {
               var worker = reg.installing;
@@ -1406,10 +1387,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=41"></script>
 <script src="js/brand.js?v=65"></script>
-<script src="js/i18n.js?v=65"></script>
+<script src="js/i18n.js?v=66"></script>
 <script src="js/db.js?v=59"></script>
 <script src="js/push.js?v=59"></script>
-<script src="js/brand-ui.js?v=65"></script>
-<script src="js/app.js?v=65"></script>
+<script src="js/brand-ui.js?v=66"></script>
+<script src="js/app.js?v=66"></script>
 </body>
 </html>

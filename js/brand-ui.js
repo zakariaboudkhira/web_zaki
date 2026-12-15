@@ -5,12 +5,11 @@
 (function () {
   "use strict";
 
-  var LOADING_SRC = "loading.mp4";
+  var LOADING_SRC = "loading.webp?v=66";
   var INTRO_SRC = "intro.mp4";
   var INTRO_KEY = "renzer_intro_seen";
 
   var overlay = null;
-  var overlayVideo = null;
   var overlayCount = 0;
 
   var introEl = null;
@@ -36,14 +35,10 @@
     });
   }
 
-  function videoAttrs() {
-    return ' autoplay muted loop playsinline webkit-playsinline preload="auto"';
-  }
-
-  /* HTML لفيديو تحميل مصغّر (يُستخدم داخل قوائم الانتظار) */
+  /* HTML لمؤشر تحميل مصغّر (WebP متحرك شفاف) */
   function loadHtml(cls) {
     return '<span class="rzz-load' + (cls ? " " + cls : "") + '" role="status" aria-live="polite" aria-label="' + esc(t("common.loading", "Loading…")) + '">' +
-      '<video class="rzz-load-video" src="' + LOADING_SRC + '"' + videoAttrs() + '></video>' +
+      '<img class="rzz-load-media" src="' + LOADING_SRC + '" alt="" draggable="false" decoding="async" />' +
       '</span>';
   }
 
@@ -55,14 +50,9 @@
     overlay.setAttribute("aria-hidden", "true");
     overlay.innerHTML =
       '<div class="rzz-overlay-card">' +
-        '<video class="rzz-overlay-video" src="' + LOADING_SRC + '"' + videoAttrs() + '></video>' +
+        '<img class="rzz-overlay-media" src="' + LOADING_SRC + '" alt="" draggable="false" decoding="async" />' +
       '</div>';
     document.body.appendChild(overlay);
-    overlayVideo = overlay.querySelector(".rzz-overlay-video");
-    // فيديو مفقود؟ لا تعطّل الواجهة
-    overlayVideo.addEventListener("error", function () {
-      overlay.classList.add("no-video");
-    });
   }
 
   function show() {
@@ -70,7 +60,6 @@
     overlayCount += 1;
     overlay.classList.add("is-open");
     overlay.setAttribute("aria-hidden", "false");
-    try { overlayVideo.play().catch(function () {}); } catch (e) {}
   }
 
   function hide() {
@@ -79,7 +68,6 @@
     if (overlayCount > 0) return;
     overlay.classList.remove("is-open");
     overlay.setAttribute("aria-hidden", "true");
-    try { overlayVideo.pause(); } catch (e) {}
   }
 
   function reset() {
@@ -87,7 +75,6 @@
     if (overlay) {
       overlay.classList.remove("is-open");
       overlay.setAttribute("aria-hidden", "true");
-      try { overlayVideo.pause(); } catch (e) {}
     }
   }
 
@@ -149,10 +136,10 @@
     });
   }
 
-  // أخطاء الفيديو داخل عناصر التحميل لا تعطّل شيئًا
+  // أخطاء الصورة داخل عناصر التحميل لا تعطّل شيئًا
   document.addEventListener("error", function (ev) {
     var t = ev.target;
-    if (t && t.tagName === "VIDEO" && t.classList.contains("rzz-load-video")) {
+    if (t && t.tagName === "IMG" && (t.classList.contains("rzz-load-media") || t.classList.contains("loader-media"))) {
       t.style.display = "none";
     }
   }, true);

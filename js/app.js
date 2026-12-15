@@ -1725,7 +1725,7 @@
         var link = document.createElement("link");
         link.id = "zakiChessCss";
         link.rel = "stylesheet";
-        link.href = "css/chess.css?v=65";
+        link.href = "css/chess.css?v=66";
         document.head.appendChild(link);
       }
 
@@ -1743,7 +1743,7 @@
         if (existing) { next(); return; }
 
         var script = document.createElement("script");
-        script.src = "js/chess/" + name + ".js?v=65";
+        script.src = "js/chess/" + name + ".js?v=66";
         script.async = false;
         script.dataset.chess = name;
         script.onload = next;
@@ -2623,6 +2623,11 @@
     } catch (err) {}
   }
 
+  function removeDevGate() {
+    var gate = $("zfDevBtn");
+    if (gate) gate.remove();
+  }
+
   function bindDevGate() {
     if (IS_NATIVE || isPreview() || $("zfDevBtn")) return;
     var btn = document.createElement("button");
@@ -2633,6 +2638,113 @@
     btn.innerHTML = KEY_ICON;
     btn.addEventListener("click", openDevModal);
     document.body.appendChild(btn);
+  }
+
+  /* ---------- واجهة التحميل الرئيسية للموقع + وضع المعاينة ---------- */
+
+  var landingActive = false;
+  var siteBooted = false;
+
+  function showBootLoader() {
+    var loader = $("loader");
+    if (!loader) return;
+    loader.classList.remove("hidden");
+    loader.classList.add("is-landing");
+    loader.setAttribute("aria-hidden", "false");
+  }
+
+  function hideBootLoader() {
+    var loader = $("loader");
+    if (!loader) return;
+    loader.classList.remove("is-landing");
+    loader.classList.add("hidden");
+    loader.setAttribute("aria-hidden", "true");
+    loader.setAttribute("tabindex", "-1");
+  }
+
+  function ensurePreviewExit() {
+    if (IS_NATIVE) return;
+    var btn = $("zfPreviewExit");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "zfPreviewExit";
+      btn.className = "zf-preview-exit";
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span></span>';
+      btn.addEventListener("click", exitPreviewToLanding);
+      document.body.appendChild(btn);
+    }
+    var label = T("preview.back");
+    btn.querySelector("span").textContent = label;
+    btn.setAttribute("aria-label", label);
+    btn.hidden = false;
+  }
+
+  function hidePreviewExit() {
+    var btn = $("zfPreviewExit");
+    if (btn) btn.hidden = true;
+  }
+
+  function exitPreviewToLanding() {
+    setPreview(false);
+    closeDevModal();
+    leaveRoom();
+    hidePreviewExit();
+    document.querySelectorAll(".zc-screen.is-open, .zcs.is-open, .zma-sheet.is-open").forEach(function (node) {
+      node.classList.remove("is-open");
+    });
+    if (el.appShell) el.appShell.classList.remove("is-open");
+    if (el.flowRoot) el.flowRoot.style.display = "none";
+    showLanding();
+  }
+
+  async function enterSite() {
+    landingActive = false;
+    hideBootLoader();
+    removeDevGate();
+    if (!siteBooted) {
+      siteBooted = true;
+      await bootApp();
+      if (state.step !== "app" && window.RenzerIntro) {
+        try { window.RenzerIntro.show(); } catch (err) {}
+      }
+    } else if (state.session && (state.profile || readCachedProfile())) {
+      if (!state.profile) state.profile = readCachedProfile();
+      showApp();
+    } else {
+      renderAuth();
+    }
+    if (isPreview()) ensurePreviewExit();
+  }
+
+  function showLanding() {
+    landingActive = true;
+    if (el.flowRoot) el.flowRoot.style.display = "none";
+    if (el.appShell) el.appShell.classList.remove("is-open");
+    showBootLoader();
+    var loader = $("loader");
+    if (loader) {
+      loader.setAttribute("role", "button");
+      loader.setAttribute("tabindex", "0");
+      loader.setAttribute("aria-label", brandName());
+    }
+    if (!IS_NATIVE && !isPreview()) bindDevGate();
+    else removeDevGate();
+  }
+
+  function bindLanding() {
+    var loader = $("loader");
+    if (!loader) return;
+    loader.addEventListener("click", function () {
+      if (landingActive) enterSite();
+    });
+    loader.addEventListener("keydown", function (ev) {
+      if (!landingActive) return;
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+        ev.preventDefault();
+        enterSite();
+      }
+    });
   }
 
   function closeDevModal() {
@@ -2675,11 +2787,7 @@
       $("zfDevCancel").addEventListener("click", closeDevModal);
 
       $("zfDevExit").addEventListener("click", function () {
-        setPreview(false);
-        closeDevModal();
-        leaveRoom();
-        el.appShell.classList.remove("is-open");
-        renderAuth();
+        exitPreviewToLanding();
       });
 
       $("zfDevForm").addEventListener("submit", function (event) {
@@ -2694,9 +2802,8 @@
         }
         setPreview(true);
         closeDevModal();
-        var gate = $("zfDevBtn");
-        if (gate) gate.remove();
-        bootApp();
+        removeDevGate();
+        enterSite();
       });
     }
 
@@ -2729,13 +2836,27 @@
     el.avatar = $("zmaAvatar");
     el.body = $("zmaBody");
 
+    bindLanding();
     if (!IS_NATIVE) bindDevGate();
 
     state.preview = isPreview();
-    await bootApp();
-    // المقدمة تظهر مرة واحدة في الجلسة عند فتح التطبيق (حتى قبل تسجيل الدخول).
-    if (state.step !== "app" && window.RenzerIntro) {
-      try { window.RenzerIntro.show(); } catch (err) {}
+
+    if (IS_NATIVE) {
+      hideBootLoader();
+      siteBooted = true;
+      await bootApp();
+      if (state.step !== "app" && window.RenzerIntro) {
+        try { window.RenzerIntro.show(); } catch (err) {}
+      }
+    } else if (state.preview) {
+      removeDevGate();
+      hideBootLoader();
+      siteBooted = true;
+      await bootApp();
+      ensurePreviewExit();
+    } else {
+      // واجهة الموقع الرئيسية: شاشة التحميل مع مفتاح المعاينة في الأعلى.
+      showLanding();
     }
   }
 

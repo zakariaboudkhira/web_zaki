@@ -814,9 +814,7 @@
   gap: 14px;
   padding: 24px;
   text-align: center;
-  background: rgba(5, 6, 9, 0.72);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(5, 6, 9, 0.82);
 }
 
 .zc-waiting[hidden] { display: none; }
@@ -842,7 +840,7 @@
 }
 
 .zc-wait-media .rzz-load { padding: 0; gap: 0; }
-.zc-wait-media .rzz-load-video { width: 64px; border-radius: 12px; }
+.zc-wait-media .rzz-load-media { width: 72px; }
 .zc-wait-media .rzz-load-label { display: none; }
 
 @keyframes zcSpin { to { transform: rotate(360deg); } }
