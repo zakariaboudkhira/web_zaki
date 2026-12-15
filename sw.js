@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v60";
+const CACHE_NAME = "zaki-pwa-v64";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -15,7 +15,42 @@ const CORE_ASSETS = [
   "./icon-512.png",
   "./loading.png",
   "./logo.png",
-  "./chess-card.png"
+  "./chess-card.png",
+  "./css/chess.css",
+  "./js/chess/engine.js",
+  "./js/chess/sound.js",
+  "./js/chess/pieces.js",
+  "./js/chess/board.js",
+  "./js/chess/online.js",
+  "./js/chess/game.js",
+  "./js/chess/setup.js",
+  "./chess-pieces/boards/green.png",
+  "./chess-pieces/boards/blue.png",
+  "./chess-pieces/boards/brown.png",
+  "./chess-pieces/pieces/normal/wk.png",
+  "./chess-pieces/pieces/normal/wq.png",
+  "./chess-pieces/pieces/normal/wb.png",
+  "./chess-pieces/pieces/normal/wn.png",
+  "./chess-pieces/pieces/normal/wr.png",
+  "./chess-pieces/pieces/normal/wp.png",
+  "./chess-pieces/pieces/normal/bk.png",
+  "./chess-pieces/pieces/normal/bq.png",
+  "./chess-pieces/pieces/normal/bb.png",
+  "./chess-pieces/pieces/normal/bn.png",
+  "./chess-pieces/pieces/normal/br.png",
+  "./chess-pieces/pieces/normal/bp.png",
+  "./chess-pieces/pieces/wood/wk.png",
+  "./chess-pieces/pieces/wood/wq.png",
+  "./chess-pieces/pieces/wood/wb.png",
+  "./chess-pieces/pieces/wood/wn.png",
+  "./chess-pieces/pieces/wood/wr.png",
+  "./chess-pieces/pieces/wood/wp.png",
+  "./chess-pieces/pieces/wood/bk.png",
+  "./chess-pieces/pieces/wood/bq.png",
+  "./chess-pieces/pieces/wood/bb.png",
+  "./chess-pieces/pieces/wood/bn.png",
+  "./chess-pieces/pieces/wood/br.png",
+  "./chess-pieces/pieces/wood/bp.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -76,13 +111,13 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       return cached || fetch(event.request).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();

@@ -960,6 +960,12 @@ body {
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
 }
 
+.zma-chess-card.is-loading {
+  cursor: progress;
+  opacity: 0.72;
+  filter: saturate(0.9);
+}
+
 .zma-chess-img {
   display: block;
   width: 100%;

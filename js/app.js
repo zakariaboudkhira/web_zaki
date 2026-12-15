@@ -1723,13 +1723,114 @@
           '<h2 class="zma-play-heading">' + esc(T("play.chessTitle")) + '</h2>' +
           '<p class="zma-play-sub">' + esc(T("play.chessSub")) + '</p>' +
         '</div>' +
-        '<button type="button" class="zma-chess-card" aria-label="' + esc(T("play.cardAlt")) + '">' +
-          '<img class="zma-chess-img" src="chess-card.png?v=59" alt="' + esc(T("play.cardAlt")) + '" draggable="false" />' +
+        '<button type="button" class="zma-chess-card" data-chess-open aria-label="' + esc(T("play.cardAlt")) + '">' +
+          '<img class="zma-chess-img" src="chess-card.png?v=64" alt="' + esc(T("play.cardAlt")) + '" draggable="false" />' +
           '<span class="zma-chess-glass" aria-hidden="true"></span>' +
           '<span class="zma-chess-sheen" aria-hidden="true"></span>' +
-          '<span class="zma-chess-badge">' + esc(T("play.badge")) + '</span>' +
         '</button>' +
       '</div>';
+
+    // حمّل وحدة الشطرنج في الخلفية لتستقبل دعوات الأصدقاء
+    setTimeout(function () { loadChess().catch(function () {}); }, 60);
+  }
+
+  /* ---------- تحميل الشطرنج عند الطلب ---------- */
+
+  var chessLoader = null;
+
+  function chessReady() {
+    return !!(window.ZakiChess && window.ZakiChess.Game && window.ZakiChess.Setup);
+  }
+
+  function initChess() {
+    var ZC = window.ZakiChess;
+    if (!ZC || !ZC.Game) return;
+    ZC.bridge = {
+      isPreview: isPreview,
+      isOfflineMode: false,
+      toast: toast
+    };
+    ZC.Game.init({
+      getMe: function () {
+        if (!state.profile) return null;
+        return {
+          id: state.profile.id,
+          code: state.profile.user_code,
+          name: displayName()
+        };
+      },
+      isPreview: isPreview,
+      toast: toast,
+      notify: function (title, body) {
+        try {
+          if (window.ZakiNotify && window.ZakiNotify.show) {
+            window.ZakiNotify.show(title, body, "zaki-chess");
+          }
+        } catch (err) {}
+      }
+    });
+  }
+
+  function loadChess() {
+    if (chessReady()) return Promise.resolve(window.ZakiChess);
+    if (chessLoader) return chessLoader;
+
+    chessLoader = new Promise(function (resolve, reject) {
+      if (!document.getElementById("zakiChessCss")) {
+        var link = document.createElement("link");
+        link.id = "zakiChessCss";
+        link.rel = "stylesheet";
+        link.href = "css/chess.css?v=64";
+        document.head.appendChild(link);
+      }
+
+      var files = ["engine", "sound", "pieces", "board", "online", "game", "setup"];
+      var index = 0;
+
+      function next() {
+        if (index >= files.length) {
+          initChess();
+          resolve(window.ZakiChess);
+          return;
+        }
+        var name = files[index++];
+        var existing = document.querySelector('script[data-chess="' + name + '"]');
+        if (existing) { next(); return; }
+
+        var script = document.createElement("script");
+        script.src = "js/chess/" + name + ".js?v=64";
+        script.async = false;
+        script.dataset.chess = name;
+        script.onload = next;
+        script.onerror = function () {
+          chessLoader = null;
+          reject(new Error("chess asset failed: " + name));
+        };
+        document.body.appendChild(script);
+      }
+
+      next();
+    });
+
+    return chessLoader;
+  }
+
+  function openChess() {
+    var card = el.body ? el.body.querySelector("[data-chess-open]") : null;
+    if (card) card.classList.add("is-loading");
+
+    loadChess().then(function () {
+      if (card) card.classList.remove("is-loading");
+      if (window.ZakiChess && window.ZakiChess.Setup) {
+        window.ZakiChess.Setup.open();
+      } else {
+        toast(T("chess.loadError"));
+      }
+    }).catch(function (err) {
+      console.error("[ZAKI] chess", err);
+      if (card) card.classList.remove("is-loading");
+      toast(T("chess.loadError"));
+    });
   }
 
   /* ---------- الملف الشخصي ---------- */
@@ -2402,6 +2503,12 @@
       setTimeout(updateDockNotch, 120);
     });
 
+    el.body.addEventListener("click", function (event) {
+      var card = event.target.closest ? event.target.closest("[data-chess-open]") : null;
+      if (!card) return;
+      event.preventDefault();
+      openChess();
+    });
 
     var annClose = $("zmaAnnounceClose");
     if (annClose) annClose.addEventListener("click", function () { hideAnnouncement(true); });
