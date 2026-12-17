@@ -219,6 +219,57 @@
     return (res.data && res.data[0]) || null;
   }
 
+  /* ---------- الإعلانات العامة (المطور فقط ينشر) ---------- */
+
+  async function listAnnouncements(limit) {
+    var res = await client
+      .from("announcements")
+      .select("id, body, created_at, updated_at")
+      .order("created_at", { ascending: false })
+      .limit(Number(limit) || 3);
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  async function createAnnouncement(body) {
+    var session = await getSession();
+    if (!session) throw new Error("not_authenticated");
+
+    var res = await client
+      .from("announcements")
+      .insert({ body: String(body || "").trim() })
+      .select("id, body, created_at, updated_at")
+      .single();
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function updateAnnouncement(id, body) {
+    var session = await getSession();
+    if (!session) throw new Error("not_authenticated");
+
+    var res = await client
+      .from("announcements")
+      .update({ body: String(body || "").trim() })
+      .eq("id", Number(id))
+      .select("id, body, created_at, updated_at")
+      .single();
+    if (res.error) throw res.error;
+    return res.data;
+  }
+
+  async function deleteAnnouncement(id) {
+    var session = await getSession();
+    if (!session) throw new Error("not_authenticated");
+
+    var res = await client
+      .from("announcements")
+      .delete()
+      .eq("id", Number(id));
+    if (res.error) throw res.error;
+    return true;
+  }
+
   /* ---------- الإشعارات ---------- */
 
   async function notifications() {
@@ -462,6 +513,10 @@
     toggleProfileLike: toggleProfileLike,
     messageLikes: messageLikes,
     toggleMessageLike: toggleMessageLike,
+    listAnnouncements: listAnnouncements,
+    createAnnouncement: createAnnouncement,
+    updateAnnouncement: updateAnnouncement,
+    deleteAnnouncement: deleteAnnouncement,
     notifications: notifications,
     notificationsCount: notificationsCount,
     markNotificationsSeen: markNotificationsSeen,

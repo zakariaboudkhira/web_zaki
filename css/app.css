@@ -2416,3 +2416,415 @@ body {
     max-width: 86%;
   }
 }
+
+/* ============================================================
+   حساب المطور (Zaki) · طابع ذهبي + شارة + إعلانات عامة
+   ============================================================ */
+
+@keyframes zmaGoldPulse {
+  0%, 100% {
+    box-shadow: 0 0 24px rgba(255, 196, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38),
+                inset 0 -8px 18px rgba(90, 55, 0, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 210, 90, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55),
+                inset 0 -8px 18px rgba(90, 55, 0, 0.18);
+  }
+}
+
+@keyframes zmaBadgeShine {
+  0%, 100% { transform: scale(0.9); opacity: 0.25; }
+  50% { transform: scale(1.35); opacity: 0.75; }
+}
+
+/* ---------- شارة المطور ---------- */
+.zma-dev-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: 7px;
+  vertical-align: -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #fffbe6 0%, #ffdd76 42%, #e6a91c 72%, #a9740c 100%);
+  box-shadow: 0 0 12px rgba(255, 205, 80, 0.75), inset 0 0 4px rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.zma-dev-badge svg {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  stroke: #3a2600;
+  stroke-width: 3;
+  fill: none;
+}
+
+.zma-dev-badge-shine {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 130, 0.65), transparent 66%);
+  animation: zmaBadgeShine 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- البطاقة الذهبية الزجاجية ---------- */
+.zma-v01-pm-card.is-developer {
+  border-color: rgba(255, 212, 94, 0.5);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 214, 102, 0.18), transparent 55%),
+    linear-gradient(155deg, rgba(255, 214, 102, 0.14), rgba(255, 255, 255, 0.03) 45%, rgba(255, 190, 60, 0.08));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 42px rgba(255, 196, 60, 0.18),
+              inset 0 1px 0 rgba(255, 240, 190, 0.32);
+}
+
+.zma-v01-pm-card.is-developer::after {
+  background: linear-gradient(120deg, transparent 40%, rgba(255, 230, 150, 0.24) 50%, transparent 60%);
+}
+
+.zma-v01-pm-card.is-developer .zma-v01-pm-av-wrap::before {
+  background: conic-gradient(from 0deg, rgba(255, 196, 60, 0.18), #ffe9a8, #b8860b, #fff3c4, rgba(255, 196, 60, 0.2));
+  opacity: 1;
+}
+
+/* صورة بروفايل ذهبية زجاجية */
+.zma-v01-pm-card.is-developer .zma-v01-pm-av {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.7), transparent 42%),
+    linear-gradient(145deg, rgba(255, 214, 102, 0.4), rgba(120, 78, 10, 0.38));
+  border: 1px solid rgba(255, 224, 130, 0.7);
+  color: #ffeab0;
+  text-shadow: 0 0 18px rgba(255, 210, 90, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: zmaGoldPulse 3.6s ease-in-out infinite;
+}
+
+.zma-v01-pm-card.is-developer .zma-v01-pm-nm {
+  background: linear-gradient(90deg, #fff6d5 0%, #ffd36a 38%, #f7b733 68%, #fff1b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.zma-v01-pm-card.is-developer .zma-v01-pm-un {
+  color: rgba(255, 232, 170, 0.85);
+}
+
+.zma-v01-pm-card.is-developer .zma-v01-pm-id {
+  color: rgba(255, 232, 170, 0.85);
+  border-color: rgba(255, 212, 94, 0.32);
+  background: rgba(255, 212, 94, 0.08);
+}
+
+/* شارة ذهبية بجانب الاسم في القوائم */
+.zma-row-name {
+  position: relative;
+}
+
+.zma-row-av.is-developer {
+  background: linear-gradient(145deg, rgba(255, 214, 102, 0.4), rgba(120, 78, 10, 0.4));
+  border: 1px solid rgba(255, 224, 130, 0.6);
+  color: #ffeab0;
+  box-shadow: 0 0 16px rgba(255, 196, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* الأفاتار في الهيدر */
+.zma-avatar.is-developer {
+  background: linear-gradient(145deg, rgba(255, 226, 138, 0.55), rgba(150, 100, 10, 0.55));
+  border-color: rgba(255, 224, 130, 0.75);
+  color: #2a1a00;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 22px rgba(255, 196, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* اللايكات المقفلة */
+.zma-likes-pill.is-locked,
+.zma-like-btn.is-locked {
+  border-color: rgba(255, 212, 94, 0.45) !important;
+  background: rgba(255, 212, 94, 0.1) !important;
+  color: #ffe6a8 !important;
+  box-shadow: 0 0 18px rgba(255, 196, 60, 0.18);
+  cursor: default;
+}
+
+.zma-like-btn.is-locked svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+/* ---------- الإعلانات في الرئيسية ---------- */
+.zma-home-broadcasts {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 4px;
+  text-align: start;
+}
+
+.zma-broadcast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  direction: inherit;
+}
+
+.zma-broadcast-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffe6a8;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 16px rgba(255, 200, 70, 0.25);
+}
+
+.zma-broadcast-head-title svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.zma-broadcast-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 212, 94, 0.45);
+  background: linear-gradient(180deg, rgba(255, 224, 130, 0.22), rgba(255, 196, 60, 0.1));
+  color: #ffe9b0;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.zma-broadcast-new svg {
+  width: 15px;
+  height: 15px;
+}
+
+.zma-broadcast-new:hover {
+  box-shadow: 0 0 22px rgba(255, 196, 60, 0.25);
+}
+
+.zma-broadcast-new:active {
+  transform: scale(0.95);
+}
+
+.zma-broadcast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zma-broadcast-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 14px 16px 13px;
+  border: 1px solid rgba(255, 212, 94, 0.34);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 214, 102, 0.12), transparent 55%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 212, 94, 0.035));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 240, 190, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.zma-broadcast-card::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(120deg, transparent 42%, rgba(255, 230, 150, 0.12) 50%, transparent 58%);
+  transform: translateX(-45%);
+  animation: zmaCardSheen 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.zma-broadcast-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zma-broadcast-author {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #ffd76a;
+}
+
+.zma-broadcast-time {
+  font-size: 0.7rem;
+  color: rgba(255, 236, 186, 0.55);
+}
+
+.zma-broadcast-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.zma-broadcast-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 212, 94, 0.3);
+  background: rgba(255, 212, 94, 0.08);
+  color: #ffe6a8;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.zma-broadcast-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.zma-broadcast-icon:hover {
+  background: rgba(255, 212, 94, 0.18);
+  border-color: rgba(255, 212, 94, 0.55);
+}
+
+.zma-broadcast-icon:active {
+  transform: scale(0.9);
+}
+
+.zma-broadcast-icon.is-danger {
+  color: #ff9d9d;
+  border-color: rgba(255, 120, 120, 0.28);
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.zma-broadcast-text {
+  position: relative;
+  z-index: 1;
+  margin-top: 9px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #f7f1e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.zma-broadcast-edited {
+  position: relative;
+  z-index: 1;
+  margin-top: 7px;
+  font-size: 0.68rem;
+  color: rgba(255, 236, 186, 0.45);
+}
+
+.zma-broadcast-empty {
+  padding: 18px 14px;
+  border-radius: 18px;
+  border: 1px dashed rgba(255, 212, 94, 0.26);
+  background: rgba(255, 212, 94, 0.04);
+  color: rgba(255, 236, 186, 0.62);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- محرر الإعلان ---------- */
+.zma-broadcast-editor {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zma-broadcast-input {
+  width: 100%;
+  min-height: 170px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 212, 94, 0.38);
+  background: linear-gradient(160deg, rgba(255, 214, 102, 0.09), rgba(255, 255, 255, 0.035));
+  color: #fff8e6;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+  caret-color: #ffd76a;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.16);
+}
+
+.zma-broadcast-input::placeholder {
+  color: rgba(255, 236, 186, 0.4);
+}
+
+.zma-broadcast-input:focus {
+  border-color: rgba(255, 212, 94, 0.7);
+  box-shadow: 0 0 24px rgba(255, 196, 60, 0.16), inset 0 1px 0 rgba(255, 240, 190, 0.2);
+}
+
+.zma-broadcast-editor-meta {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.72rem;
+  color: rgba(255, 236, 186, 0.5);
+}
+
+.zma-broadcast-save {
+  min-height: 54px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 244, 205, 0.75);
+  background: linear-gradient(180deg, #fff0b8 0%, #ffd35a 55%, #e8ad1f 100%);
+  color: #2a1a00;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 26px rgba(255, 196, 60, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.zma-broadcast-save:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 36px rgba(255, 196, 60, 0.4);
+}
+
+.zma-broadcast-save:active {
+  transform: scale(0.98);
+}
+
+.zma-broadcast-save:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-dev-badge-shine,
+  .zma-v01-pm-card.is-developer .zma-v01-pm-av,
+  .zma-broadcast-card::after {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .zma-broadcast-card { padding: 13px 13px 12px; border-radius: 18px; }
+  .zma-broadcast-text { font-size: 0.88rem; }
+  .zma-broadcast-new { padding: 6px 10px; font-size: 0.74rem; }
+  .zma-dev-badge { width: 18px; height: 18px; margin-inline-start: 5px; }
+  .zma-dev-badge svg { width: 11px; height: 11px; }
+}

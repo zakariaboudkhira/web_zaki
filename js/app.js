@@ -133,6 +133,9 @@
     notifCount: 0,
     notifTimer: null,
     userProfileCode: null,
+    userProfileIsDev: false,
+    broadcasts: [],
+    broadcastEditId: null,
     messages: [],
     reactions: {},
     replyTo: null,
@@ -168,6 +171,40 @@
 
   function initialOf(name) {
     return (String(name || "?").trim().charAt(0) || "?").toUpperCase();
+  }
+
+  /* ---------- حساب المطور الوحيد (Zaki) ---------- */
+
+  var DEV = window.ZAKI_DEVELOPER || {};
+
+  function devBadgeHtml() {
+    return '<span class="zma-dev-badge" role="img" aria-label="' + esc(T("dev.badge")) + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' +
+      '<span class="zma-dev-badge-shine" aria-hidden="true"></span></span>';
+  }
+
+  function isDeveloperEmail(email) {
+    var target = String(DEV.email || "").toLowerCase();
+    return !!target && String(email || "").toLowerCase() === target;
+  }
+
+  function isDeveloperSession() {
+    var session = state.session;
+    return !!(session && session.user && isDeveloperEmail(session.user.email));
+  }
+
+  function isDeveloperProfile(info) {
+    if (!info) return false;
+    return !!DEV.username &&
+      String(info.username || "").toLowerCase() === String(DEV.username).toLowerCase();
+  }
+
+  function developerLikes() {
+    return Number(DEV.likes) || 999999;
+  }
+
+  function nameWithBadge(name, isDev) {
+    return esc(name) + (isDev ? devBadgeHtml() : "");
   }
 
   function playToastSound() {
@@ -691,7 +728,10 @@
   }
 
   function renderHeader() {
+    var dev = isDeveloperSession();
     el.avatar.textContent = initials();
+    el.avatar.classList.toggle("is-developer", dev);
+    el.avatar.setAttribute("aria-label", dev ? T("dev.badge") : displayName());
     dockButtons().forEach(function (btn) {
       btn.classList.toggle("is-active", btn.dataset.tab === state.tab);
     });
@@ -742,9 +782,186 @@
   /* ---------- الرئيسية ---------- */
 
   function renderHome() {
+    var dev = isDeveloperSession();
     el.body.innerHTML = '<div class="zma-view zma-home-only">' +
-      '<h2 class="zma-home-welcome">' + esc(T("home.welcome", { name: displayName() })) + '</h2>' +
+      '<h2 class="zma-home-welcome">' + esc(T("home.welcome", { name: displayName() })) + (dev ? devBadgeHtml() : "") + '</h2>' +
+      '<div class="zma-home-broadcasts" id="zmaHomeBroadcasts"></div>' +
       '</div>';
+    loadHomeBroadcasts();
+  }
+
+  /* ---------- الإعلانات العامة (المطور فقط) ---------- */
+
+  function broadcastDate(value) {
+    try {
+      return new Date(value).toLocaleString(I.getLang() === "ar" ? "ar" : "en", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function broadcastCardHtml(row, dev) {
+    var edited = false;
+    try {
+      edited = !!(row.updated_at && row.created_at &&
+        new Date(row.updated_at).getTime() - new Date(row.created_at).getTime() > 2000);
+    } catch (err) {}
+
+    var actions = dev
+      ? '<div class="zma-broadcast-actions">' +
+          '<button type="button" class="zma-broadcast-icon" data-broadcast-edit="' + esc(row.id) + '" aria-label="' + esc(T("broadcast.edit")) + '">' + ICON_EDIT + '</button>' +
+          '<button type="button" class="zma-broadcast-icon is-danger" data-broadcast-delete="' + esc(row.id) + '" aria-label="' + esc(T("broadcast.delete")) + '">' + ICON_TRASH + '</button>' +
+        '</div>'
+      : '';
+
+    return '<article class="zma-broadcast-card" data-broadcast-card="' + esc(row.id) + '">' +
+      '<div class="zma-broadcast-top">' +
+        '<span class="zma-broadcast-author">' + esc(T("broadcast.by")) + '</span>' +
+        '<time class="zma-broadcast-time">' + esc(broadcastDate(row.created_at)) + '</time>' +
+        actions +
+      '</div>' +
+      '<div class="zma-broadcast-text">' + esc(row.body) + '</div>' +
+      (edited ? '<div class="zma-broadcast-edited">' + esc(T("broadcast.edited")) + '</div>' : '') +
+      '</article>';
+  }
+
+  function renderBroadcasts(rows) {
+    var box = $("zmaHomeBroadcasts");
+    if (!box) return;
+    var dev = isDeveloperSession();
+    var list = Array.isArray(rows) ? rows : [];
+
+    if (!list.length && !dev) {
+      box.innerHTML = "";
+      return;
+    }
+
+    var html = '<div class="zma-broadcast-head">' +
+      '<div class="zma-broadcast-head-title">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 8v8"/><path d="M12 5v14"/><path d="M16 8v8"/><path d="M20 10v4"/></svg>' +
+        '<span>' + esc(T("broadcast.title")) + '</span>' +
+      '</div>' +
+      (dev ? '<button type="button" class="zma-broadcast-new" data-broadcast-new>' + ICON_PLUS + '<span>' + esc(T("broadcast.new")) + '</span></button>' : '') +
+      '</div>';
+
+    if (!list.length) {
+      html += '<div class="zma-broadcast-empty">' + esc(T("broadcast.empty")) + '</div>';
+    } else {
+      html += '<div class="zma-broadcast-list">' + list.map(function (row) {
+        return broadcastCardHtml(row, dev);
+      }).join("") + '</div>';
+    }
+
+    box.innerHTML = html;
+  }
+
+  async function loadHomeBroadcasts() {
+    var box = $("zmaHomeBroadcasts");
+    if (!box) return;
+    if (!DB || typeof DB.listAnnouncements !== "function") {
+      state.broadcasts = [];
+      renderBroadcasts([]);
+      return;
+    }
+    try {
+      var rows = await DB.listAnnouncements(3);
+      if (!$("zmaHomeBroadcasts")) return;
+      state.broadcasts = rows || [];
+      renderBroadcasts(state.broadcasts);
+    } catch (err) {
+      console.warn("[ZAKI] announcements", err);
+      state.broadcasts = [];
+      renderBroadcasts([]);
+    }
+  }
+
+  function updateBroadcastCount() {
+    var input = $("zmaBroadcastInput");
+    var counter = $("zmaBroadcastCount");
+    if (input && counter) counter.textContent = String(input.value.length) + "/1000";
+  }
+
+  function openBroadcastComposer(id) {
+    if (!isDeveloperSession()) return;
+    var modal = $("zmaBroadcastModal");
+    var input = $("zmaBroadcastInput");
+    if (!modal || !input) return;
+
+    var editId = id ? String(id) : "";
+    var row = null;
+    (state.broadcasts || []).forEach(function (item) {
+      if (String(item.id) === editId) row = item;
+    });
+
+    state.broadcastEditId = editId || null;
+    $("zmaBroadcastTitleEl").textContent = editId ? T("broadcast.editTitle") : T("broadcast.newTitle");
+    $("zmaBroadcastSave").textContent = editId ? T("broadcast.save") : T("broadcast.publish");
+    $("zmaBroadcastSave").disabled = false;
+    input.value = row ? row.body : "";
+    input.setAttribute("placeholder", T("broadcast.placeholder"));
+    updateBroadcastCount();
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    setTimeout(function () { input.focus(); }, 160);
+  }
+
+  function closeBroadcastComposer() {
+    var modal = $("zmaBroadcastModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    state.broadcastEditId = null;
+  }
+
+  async function saveBroadcast() {
+    if (!isDeveloperSession()) return;
+    var input = $("zmaBroadcastInput");
+    var button = $("zmaBroadcastSave");
+    if (!input || !button) return;
+
+    var body = String(input.value || "").trim();
+    if (!body) {
+      input.focus();
+      return;
+    }
+
+    var editId = state.broadcastEditId;
+    button.disabled = true;
+    try {
+      if (editId) await DB.updateAnnouncement(editId, body);
+      else await DB.createAnnouncement(body);
+      closeBroadcastComposer();
+      toast(T(editId ? "broadcast.updated" : "broadcast.published"));
+      if (state.tab === "home") loadHomeBroadcasts();
+    } catch (err) {
+      console.error("[ZAKI] broadcast save", err);
+      button.disabled = false;
+      toast(T("broadcast.error"));
+    }
+  }
+
+  function confirmDeleteBroadcast(id) {
+    if (!isDeveloperSession()) return;
+    openConfirm(T("broadcast.deleteConfirm"), T("common.delete"), function () {
+      deleteBroadcastNow(id);
+    });
+  }
+
+  async function deleteBroadcastNow(id) {
+    try {
+      await DB.deleteAnnouncement(id);
+      toast(T("broadcast.deleted"));
+      if (state.tab === "home") loadHomeBroadcasts();
+    } catch (err) {
+      console.error("[ZAKI] broadcast delete", err);
+      toast(T("broadcast.deleteError"));
+    }
   }
 
   function copyCode(code, btn) {
@@ -1226,10 +1443,11 @@
     el.body.innerHTML = '<div class="zma-view">' +
       '<div class="zma-list" id="zmaChatList">' +
         friends.map(function (friend) {
+          var friendDev = isDeveloperProfile(friend);
           return '<button type="button" class="zma-row" data-friend-code="' + esc(friend.user_code) + '">' +
-            '<span class="zma-row-av" data-user-avatar="' + esc(friend.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name || friend.username)) + '</span>' +
+            '<span class="zma-row-av' + (friendDev ? " is-developer" : "") + '" data-user-avatar="' + esc(friend.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name || friend.username)) + '</span>' +
             '<span class="zma-row-info">' +
-              '<span class="zma-row-name">' + esc(friend.display_name) + '</span>' +
+              '<span class="zma-row-name">' + nameWithBadge(friend.display_name, friendDev) + '</span>' +
               '<span class="zma-row-sub">@' + esc(friend.username) + ' · ' + esc(friend.user_code) + '</span>' +
             '</span>' +
             '<span class="zma-row-action">' + esc(T("chat.start")) + '</span>' +
@@ -1548,9 +1766,10 @@
   }
 
   function friendRowHtml(friend) {
+    var friendDev = isDeveloperProfile(friend);
     return '<button type="button" class="zma-row" data-open-friend="' + esc(friend.user_code) + '">' +
-      '<span class="zma-row-av" data-user-avatar="' + esc(friend.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name || friend.username)) + '</span>' +
-      '<span class="zma-row-info"><span class="zma-row-name">' + esc(friend.display_name) + '</span>' +
+      '<span class="zma-row-av' + (friendDev ? " is-developer" : "") + '" data-user-avatar="' + esc(friend.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(friend.display_name || friend.username)) + '</span>' +
+      '<span class="zma-row-info"><span class="zma-row-name">' + nameWithBadge(friend.display_name, friendDev) + '</span>' +
       '<span class="zma-row-sub">@' + esc(friend.username) + ' · ' + esc(friend.user_code) + '</span></span>' +
       '</button>';
   }
@@ -1614,9 +1833,10 @@
           : isFriend
             ? T("people.added")
             : T("people.add");
+        var userDev = isDeveloperProfile(user);
         return '<div class="zma-search-row" data-user-code="' + esc(user.user_code) + '">' +
-          '<span class="zma-row-av" data-user-avatar="' + esc(user.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(user.display_name || user.username)) + '</span>' +
-          '<span class="zma-row-info"><span class="zma-row-name">' + esc(user.display_name) + '</span>' +
+          '<span class="zma-row-av' + (userDev ? " is-developer" : "") + '" data-user-avatar="' + esc(user.user_code) + '" title="' + esc(T("user.title")) + '">' + esc(initialOf(user.display_name || user.username)) + '</span>' +
+          '<span class="zma-row-info"><span class="zma-row-name">' + nameWithBadge(user.display_name, userDev) + '</span>' +
           '<span class="zma-row-sub">@' + esc(user.username) + ' · ' + esc(user.user_code) + '</span></span>' +
           (isMe || isFriend
             ? '<span class="zma-chip">' + esc(action) + '</span>'
@@ -1788,10 +2008,14 @@
     var modal = $("zmaV01ProfileModal");
     if (!modal) return;
 
+    var dev = isDeveloperSession();
+    var card = modal.querySelector(".zma-v01-pm-card");
+    if (card) card.classList.toggle("is-developer", dev);
+
     $("zmaV01ProfileTitle").textContent = T("profile.title");
     $("zmaV01ProfileBack").setAttribute("aria-label", T("common.back"));
     $("zmaV01ProfileAv").textContent = initials();
-    $("zmaV01ProfileName").textContent = displayName();
+    $("zmaV01ProfileName").innerHTML = nameWithBadge(displayName(), dev);
     $("zmaV01ProfileUser").textContent = "@" + (state.profile.username || "");
     $("zmaV01ProfileId").textContent = "ID " + (state.profile.user_code || "");
 
@@ -1802,7 +2026,13 @@
       copyBtn.setAttribute("aria-label", T("common.copy"));
     }
 
-    $("zmaV01ProfileLikesCount").textContent = "0";
+    $("zmaV01ProfileLikesCount").textContent = dev ? String(developerLikes()) : "0";
+    var likeBar = $("zmaV01ProfileLikeBar");
+    if (likeBar) {
+      likeBar.classList.toggle("is-locked", dev);
+      if (dev) likeBar.setAttribute("title", T("profile.likesLocked"));
+      else likeBar.removeAttribute("title");
+    }
     refreshOwnLikes();
 
     $("zmaV01LangLabel").textContent = T("profile.language");
@@ -1816,6 +2046,11 @@
 
   async function refreshOwnLikes() {
     if (!state.profile) return;
+    if (isDeveloperSession()) {
+      var locked = $("zmaV01ProfileLikesCount");
+      if (locked) locked.textContent = String(developerLikes());
+      return;
+    }
     try {
       var info = await DB.userProfile(state.profile.user_code);
       var count = $("zmaV01ProfileLikesCount");
@@ -1836,6 +2071,7 @@
     closeProfile();
     closeUserProfile();
     closeNotifications();
+    closeBroadcastComposer();
     closeConfirm();
     state.session = null;
     state.profile = null;
@@ -2321,6 +2557,9 @@
     if (!modal) return;
 
     state.userProfileCode = code;
+    state.userProfileIsDev = false;
+    var userCard = modal.querySelector(".zma-v01-pm-card");
+    if (userCard) userCard.classList.remove("is-developer");
     $("zmaUserTitle").textContent = T("user.title");
     $("zmaUserAv").textContent = "…";
     $("zmaUserName").textContent = "…";
@@ -2362,16 +2601,24 @@
   }
 
   function renderUserProfile(info) {
+    var isDev = isDeveloperProfile(info);
+    state.userProfileIsDev = isDev;
+    var card = $("zmaUserModal") ? $("zmaUserModal").querySelector(".zma-v01-pm-card") : null;
+    if (card) card.classList.toggle("is-developer", isDev);
+
     $("zmaUserAv").textContent = initialOf(info.display_name || info.username);
-    $("zmaUserName").textContent = info.display_name || info.username;
+    $("zmaUserName").innerHTML = nameWithBadge(info.display_name || info.username, isDev);
     $("zmaUserHandle").textContent = "@" + (info.username || "");
     $("zmaUserId").textContent = "ID " + (info.user_code || "");
 
     var likeBtn = $("zmaUserLikeBtn");
-    $("zmaUserLikeCount").textContent = String(Number(info.likes_count) || 0);
-    likeBtn.classList.toggle("is-liked", !!info.liked_by_me);
-    likeBtn.setAttribute("aria-pressed", info.liked_by_me ? "true" : "false");
-    likeBtn.disabled = false;
+    $("zmaUserLikeCount").textContent = String(isDev ? developerLikes() : (Number(info.likes_count) || 0));
+    likeBtn.classList.toggle("is-liked", !isDev && !!info.liked_by_me);
+    likeBtn.classList.toggle("is-locked", isDev);
+    likeBtn.setAttribute("aria-pressed", isDev ? "true" : (info.liked_by_me ? "true" : "false"));
+    if (isDev) likeBtn.setAttribute("aria-label", T("profile.likesLocked"));
+    else likeBtn.removeAttribute("aria-label");
+    likeBtn.disabled = isDev;
 
     var actions = "";
     if (info.is_friend) {
@@ -2396,10 +2643,11 @@
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     state.userProfileCode = null;
+    state.userProfileIsDev = false;
   }
 
   async function toggleUserLike(btn) {
-    if (!state.userProfileCode || !btn) return;
+    if (!state.userProfileCode || !btn || state.userProfileIsDev) return;
     btn.disabled = true;
     try {
       var result = await DB.toggleProfileLike(state.userProfileCode);
@@ -2453,11 +2701,44 @@
     });
 
     el.body.addEventListener("click", function (event) {
-      var card = event.target.closest ? event.target.closest("[data-chess-open]") : null;
+      var target = event.target;
+      if (!target || !target.closest) return;
+
+      var newBroadcast = target.closest("[data-broadcast-new]");
+      if (newBroadcast) {
+        event.preventDefault();
+        openBroadcastComposer();
+        return;
+      }
+
+      var editBroadcast = target.closest("[data-broadcast-edit]");
+      if (editBroadcast) {
+        event.preventDefault();
+        openBroadcastComposer(editBroadcast.getAttribute("data-broadcast-edit"));
+        return;
+      }
+
+      var deleteBroadcast = target.closest("[data-broadcast-delete]");
+      if (deleteBroadcast) {
+        event.preventDefault();
+        confirmDeleteBroadcast(deleteBroadcast.getAttribute("data-broadcast-delete"));
+        return;
+      }
+
+      var card = target.closest("[data-chess-open]");
       if (!card) return;
       event.preventDefault();
       openChess();
     });
+
+    var broadcastBack = $("zmaBroadcastBack");
+    if (broadcastBack) broadcastBack.addEventListener("click", closeBroadcastComposer);
+
+    var broadcastSave = $("zmaBroadcastSave");
+    if (broadcastSave) broadcastSave.addEventListener("click", saveBroadcast);
+
+    var broadcastInput = $("zmaBroadcastInput");
+    if (broadcastInput) broadcastInput.addEventListener("input", updateBroadcastCount);
 
     var annClose = $("zmaAnnounceClose");
     if (annClose) annClose.addEventListener("click", function () { hideAnnouncement(true); });
@@ -2708,6 +2989,7 @@
   function exitPreviewToLanding() {
     setPreview(false);
     closeDevModal();
+    closeBroadcastComposer();
     leaveRoom();
     if (window.RenzerIntro) {
       try { window.RenzerIntro.reset(); } catch (err) {}
