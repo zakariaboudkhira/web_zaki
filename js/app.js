@@ -67,6 +67,8 @@
   var ICON_REPLY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8a15.7 15.7 0 0 0 6.6 6.6l2.2-2.2a1.4 1.4 0 0 1 1.4-.34 11 11 0 0 0 3.4.55A1.4 1.4 0 0 1 21.6 16.8V20a2 2 0 0 1-2.2 2A17.6 17.6 0 0 1 2 4.6 2 2 0 0 1 4 2.4h3.2a1.4 1.4 0 0 1 1.4 1.4c0 1.2.2 2.3.55 3.4a1.4 1.4 0 0 1-.34 1.4Z"/></svg>';
+  var ICON_VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 10 6-3.5v11l-6-3.5"/></svg>';
 
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
@@ -613,6 +615,9 @@
     renderTab();
     startNotifWatch();
     maybeShowAnnouncement();
+    if (window.ZakiCall) {
+      try { ZakiCall.init({ notify: toast }).catch(function () {}); } catch (err) {}
+    }
     scheduleDockNotch();
     setTimeout(updateDockNotch, 160);
     setTimeout(updateDockNotch, 600);
@@ -1515,6 +1520,10 @@
           '<span class="zma-row-info"><span class="zma-row-name">' + esc(friend.display_name) + '</span>' +
           '<span class="zma-row-sub">@' + esc(friend.username) + '</span></span>' +
         '</div>' +
+        '<div class="zma-chat-actions">' +
+          '<button type="button" class="zma-chat-call" id="zmaCallVoiceBtn" aria-label="' + esc(T("call.voice")) + '" title="' + esc(T("call.voice")) + '">' + ICON_PHONE + '</button>' +
+          '<button type="button" class="zma-chat-call" id="zmaCallVideoBtn" aria-label="' + esc(T("call.video")) + '" title="' + esc(T("call.video")) + '">' + ICON_VIDEO + '</button>' +
+        '</div>' +
       '</div>' +
       '<div class="zma-messages" id="zmaMessages">' + loadingInline() + '</div>' +
       '<form class="zma-composer" id="zmaComposer" novalidate>' +
@@ -1537,6 +1546,20 @@
         if (friend.user_code) openUserProfile(friend.user_code);
       });
     }
+
+    function startFriendCall(video) {
+      if (!window.ZakiCall) {
+        toast(T("call.unsupported"));
+        return;
+      }
+      ZakiCall.start(friend, video);
+    }
+
+    var callVoiceBtn = $("zmaCallVoiceBtn");
+    if (callVoiceBtn) callVoiceBtn.addEventListener("click", function () { startFriendCall(false); });
+
+    var callVideoBtn = $("zmaCallVideoBtn");
+    if (callVideoBtn) callVideoBtn.addEventListener("click", function () { startFriendCall(true); });
 
     var box = $("zmaMessages");
     var pressTimer = null;
@@ -2068,6 +2091,9 @@
   }
 
   async function doLogout() {
+    if (window.ZakiCall) {
+      try { ZakiCall.dispose(); } catch (err) {}
+    }
     closeProfile();
     closeUserProfile();
     closeNotifications();
@@ -2990,6 +3016,9 @@
     setPreview(false);
     closeDevModal();
     closeBroadcastComposer();
+    if (window.ZakiCall) {
+      try { ZakiCall.dispose(); } catch (err) {}
+    }
     leaveRoom();
     if (window.RenzerIntro) {
       try { window.RenzerIntro.reset(); } catch (err) {}
@@ -3209,6 +3238,9 @@
 
     DB.onAuthChange(function (event, session) {
       if (event === "SIGNED_OUT") {
+        if (window.ZakiCall) {
+          try { ZakiCall.dispose(); } catch (err) {}
+        }
         state.session = null;
         state.profile = null;
         state.friends = null;

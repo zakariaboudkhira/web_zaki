@@ -2828,3 +2828,432 @@ body {
   .zma-dev-badge { width: 18px; height: 18px; margin-inline-start: 5px; }
   .zma-dev-badge svg { width: 11px; height: 11px; }
 }
+
+/* ============================================================
+   المكالمات الصوتية والفيديو (WebRTC)
+   ============================================================ */
+
+/* أزرار المكالمة داخل رأس المحادثة */
+.zma-chat-who { flex: 1; min-width: 0; }
+
+.zma-chat-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+.zma-chat-call {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zma-chat-call svg { width: 19px; height: 19px; }
+
+.zma-chat-call:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.zma-chat-call:active { transform: scale(0.9); }
+
+.zma-chat-call#zmaCallVideoBtn {
+  color: #d9ccff;
+  border-color: rgba(167, 139, 250, 0.42);
+  background: rgba(124, 58, 237, 0.16);
+}
+
+.zma-chat-call#zmaCallVideoBtn:hover {
+  background: rgba(124, 58, 237, 0.28);
+  border-color: rgba(196, 181, 253, 0.62);
+}
+
+/* ---------- نافذة المكالمة الواردة ---------- */
+.zma-call-incoming {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(700px 420px at 50% 0%, rgba(124, 58, 237, 0.22), transparent 65%),
+    rgba(4, 5, 8, 0.82);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+}
+
+.zma-call-incoming.is-open {
+  display: flex;
+  animation: zmaCallFade 0.24s ease both;
+}
+
+.zma-call-incoming-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 360px;
+  padding: 34px 24px 28px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 55%, rgba(124, 58, 237, 0.1));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  text-align: center;
+  color: #ffffff;
+}
+
+.zma-call-incoming-glow {
+  position: absolute;
+  inset: -120px -40px auto;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.36), transparent 68%);
+  animation: zmaCallGlow 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.zma-call-avatar {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.38), transparent 46%),
+    linear-gradient(150deg, rgba(167, 139, 250, 0.55), rgba(76, 29, 149, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 34px rgba(124, 58, 237, 0.35), inset 0 -10px 22px rgba(0, 0, 0, 0.24);
+}
+
+.zma-call-avatar.is-big {
+  width: clamp(112px, 30vw, 150px);
+  height: clamp(112px, 30vw, 150px);
+  margin: 0;
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
+  animation: zmaCallAvatarPulse 3.4s ease-in-out infinite;
+}
+
+.zma-call-in-name {
+  position: relative;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: break-word;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.2);
+}
+
+.zma-call-in-sub {
+  position: relative;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.zma-call-in-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  margin-top: 30px;
+}
+
+.zma-call-in-btn {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.zma-call-in-btn svg { width: 26px; height: 26px; }
+.zma-call-in-btn span { line-height: 1; }
+
+.zma-call-in-btn:active { transform: scale(0.92); }
+
+.zma-call-in-btn.is-accept {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  box-shadow: 0 12px 30px rgba(34, 197, 94, 0.38);
+  animation: zmaCallAcceptPulse 1.9s ease-in-out infinite;
+}
+
+.zma-call-in-btn.is-reject {
+  background: linear-gradient(180deg, #f87171, #dc2626);
+  box-shadow: 0 12px 30px rgba(220, 38, 38, 0.36);
+}
+
+/* ---------- شاشة المكالمة ---------- */
+.zma-call-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3100;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  background: #05060a;
+  color: #ffffff;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  direction: inherit;
+}
+
+.zma-call-screen.is-open {
+  display: flex;
+  animation: zmaCallFade 0.26s ease both;
+}
+
+.zma-call-remote {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #05060a;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.zma-call-screen.has-remote-video .zma-call-remote { opacity: 1; }
+
+.zma-call-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 12%, rgba(124, 58, 237, 0.16), transparent 62%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent 26%, transparent 62%, rgba(0, 0, 0, 0.78));
+}
+
+.zma-call-screen.has-remote-video .zma-call-shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.42), transparent 24%, transparent 68%, rgba(0, 0, 0, 0.7));
+}
+
+.zma-call-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 96px 24px 150px;
+  text-align: center;
+  transition: opacity 0.25s ease;
+}
+
+.zma-call-screen.has-remote-video .zma-call-fallback {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zma-call-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: break-word;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+}
+
+.zma-call-status {
+  min-height: 1.5em;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.68);
+  letter-spacing: 0.01em;
+}
+
+.zma-call-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 0;
+  pointer-events: none;
+}
+
+.zma-call-pip {
+  width: clamp(92px, 24vw, 132px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: #0a0b10;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.zma-call-pip.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.zma-call-pip video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.zma-call-timer {
+  margin-inline-start: auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  direction: ltr;
+}
+
+.zma-call-controls {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.7), transparent);
+}
+
+.zma-call-btn {
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.zma-call-btn svg { width: 25px; height: 25px; }
+.zma-call-btn:active { transform: scale(0.9); }
+
+.zma-call-btn.is-off {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 255, 255, 0.94);
+  color: #101014;
+}
+
+.zma-call-btn.is-end {
+  width: 66px;
+  height: 66px;
+  border-color: rgba(255, 150, 150, 0.5);
+  background: linear-gradient(180deg, #f87171, #dc2626);
+  box-shadow: 0 12px 32px rgba(220, 38, 38, 0.42);
+}
+
+@keyframes zmaCallFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes zmaCallGlow {
+  0%, 100% { opacity: 0.6; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes zmaCallAcceptPulse {
+  0%, 100% { box-shadow: 0 12px 30px rgba(34, 197, 94, 0.34), 0 0 0 0 rgba(74, 222, 128, 0.34); }
+  50% { box-shadow: 0 12px 34px rgba(34, 197, 94, 0.44), 0 0 0 12px rgba(74, 222, 128, 0); }
+}
+
+@keyframes zmaCallAvatarPulse {
+  0%, 100% { box-shadow: 0 0 34px rgba(124, 58, 237, 0.32), inset 0 -10px 22px rgba(0, 0, 0, 0.24); }
+  50% { box-shadow: 0 0 52px rgba(167, 139, 250, 0.46), inset 0 -10px 22px rgba(0, 0, 0, 0.2); }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .zma-call-top { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .zma-call-pip { width: 84px; }
+  .zma-call-fallback {
+    flex-direction: row;
+    gap: 16px;
+    padding: 70px 110px;
+  }
+  .zma-call-avatar.is-big {
+    width: 82px;
+    height: 82px;
+    font-size: 2rem;
+  }
+  .zma-call-controls { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .zma-call-btn { width: 52px; height: 52px; }
+  .zma-call-btn svg { width: 22px; height: 22px; }
+  .zma-call-btn.is-end { width: 58px; height: 58px; }
+}
+
+@media (max-width: 360px) {
+  .zma-call-in-actions { gap: 24px; }
+  .zma-call-in-btn { width: 64px; height: 64px; }
+  .zma-call-controls { gap: 12px; }
+  .zma-call-btn { width: 54px; height: 54px; }
+  .zma-call-btn.is-end { width: 60px; height: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-call-incoming-glow,
+  .zma-call-avatar.is-big,
+  .zma-call-in-btn.is-accept {
+    animation: none !important;
+  }
+}
+
+/* منع تمدد اسم الصديق في رأس المحادثة عند وجود أزرار المكالمة */
+.zma-chat-who .zma-row-info { min-width: 0; overflow: hidden; }
+.zma-chat-who .zma-row-name,
+.zma-chat-who .zma-row-sub {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v70";
+const CACHE_NAME = "zaki-pwa-v71";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   "./js/brand.js",
   "./js/i18n.js",
   "./js/db.js",
+  "./js/call.js",
   "./js/push.js",
   "./js/brand-ui.js",
   "./js/app.js",
