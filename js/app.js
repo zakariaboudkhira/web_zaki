@@ -66,6 +66,7 @@
   var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var ICON_REPLY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17 4 12l5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+  var ICON_SEEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 12.5 4.5 4.5L16 7.5"/><path d="m11.5 14 2.5 3 8-10"/></svg>';
   var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.8a15.7 15.7 0 0 0 6.6 6.6l2.2-2.2a1.4 1.4 0 0 1 1.4-.34 11 11 0 0 0 3.4.55A1.4 1.4 0 0 1 21.6 16.8V20a2 2 0 0 1-2.2 2A17.6 17.6 0 0 1 2 4.6 2 2 0 0 1 4 2.4h3.2a1.4 1.4 0 0 1 1.4 1.4c0 1.2.2 2.3.55 3.4a1.4 1.4 0 0 1-.34 1.4Z"/></svg>';
   var ICON_VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 10 6-3.5v11l-6-3.5"/></svg>';
@@ -144,6 +145,7 @@
     editing: null,
     partnerTyping: false,
     typingHideTimer: null,
+    seenTimer: null,
     typingSentAt: 0,
     preview: false,
     globalBound: false,
@@ -303,15 +305,14 @@
     if (isNaN(date.getTime())) return "";
     var diff = Math.max(0, Date.now() - date.getTime());
     var mins = Math.floor(diff / 60000);
-    var lang = I.getLang();
-    if (mins < 1) return lang === "ar" ? "الآن" : "now";
-    if (mins < 60) return lang === "ar" ? "قبل " + mins + " د" : mins + "m ago";
+    if (mins < 1) return T("time.now");
+    if (mins < 60) return T("time.minutesAgo", { count: mins });
     var hours = Math.floor(mins / 60);
-    if (hours < 24) return lang === "ar" ? "قبل " + hours + " س" : hours + "h ago";
+    if (hours < 24) return T("time.hoursAgo", { count: hours });
     var days = Math.floor(hours / 24);
-    if (days < 7) return lang === "ar" ? "قبل " + days + " ي" : days + "d ago";
+    if (days < 7) return T("time.daysAgo", { count: days });
     try {
-      return date.toLocaleDateString(lang === "ar" ? "ar" : "en", { day: "2-digit", month: "short" });
+      return date.toLocaleDateString(I.getLang() === "ar" ? "ar" : "en", { day: "2-digit", month: "short" });
     } catch (err) {
       return "";
     }
@@ -758,6 +759,8 @@
     state.editing = null;
     clearTimeout(state.typingHideTimer);
     state.typingHideTimer = null;
+    clearInterval(state.seenTimer);
+    state.seenTimer = null;
     state.partnerTyping = false;
     closeMessageMenu();
   }
@@ -1107,8 +1110,67 @@
     return '<div class="zma-bubble ' + (mine ? "is-mine" : "") + '" data-message-id="' + esc(message.id) + '" data-bubble-id="' + esc(message.id) + '">' +
       replyHtml +
       '<div class="zma-bubble-text">' + esc(message.body) + '</div>' +
+      seenHtml(message, mine) +
       reactionOrbHtml(message) +
       '</div>';
+  }
+
+  function seenHtml(message, mine) {
+    if (!mine || !message.seen_at) return "";
+    var stamp = esc(message.seen_at);
+    var label = T("chat.seen") + " " + timeAgo(message.seen_at);
+    return '<div class="zma-bubble-seen" aria-label="' + esc(label) + '">' +
+      ICON_SEEN +
+      '<span>' + esc(T("chat.seen")) + '</span>' +
+      '<span class="zma-seen-dot" aria-hidden="true">·</span>' +
+      '<span class="zma-seen-age" data-seen-age="1" data-seen-at="' + stamp + '">' + esc(timeAgo(message.seen_at)) + '</span>' +
+      '</div>';
+  }
+
+  function refreshSeenTimes() {
+    var nodes = document.querySelectorAll("[data-seen-age]");
+    for (var i = 0; i < nodes.length; i += 1) {
+      var node = nodes[i];
+      var stamp = node.getAttribute("data-seen-at");
+      if (stamp) node.textContent = timeAgo(stamp);
+    }
+  }
+
+  var seenMarkBusy = false;
+
+  async function markRoomSeen() {
+    if (seenMarkBusy) return;
+    if (!state.room || !state.session || !state.session.user) return;
+    if (!document.getElementById("zmaMessages")) return;
+    if (document.visibilityState === "hidden") return;
+
+    var uid = state.session.user.id;
+    var pending = [];
+    (state.messages || []).forEach(function (message) {
+      if (message && message.sender_id !== uid && !message.seen_at) pending.push(String(message.id));
+    });
+    if (!pending.length) return;
+
+    var roomId = state.room.id;
+    seenMarkBusy = true;
+    var ok = false;
+    try {
+      var stamp = await DB.markMessagesSeen(roomId);
+      ok = true;
+      if (!state.room || state.room.id !== roomId) return;
+      stamp = stamp || new Date().toISOString();
+      (state.messages || []).forEach(function (message) {
+        if (!message || message.sender_id === uid || message.seen_at) return;
+        if (pending.indexOf(String(message.id)) !== -1) message.seen_at = stamp;
+      });
+    } catch (err) {
+      console.warn("[ZAKI] mark messages seen", err);
+    } finally {
+      seenMarkBusy = false;
+    }
+
+    // قد تصل رسالة جديدة أثناء انتظار الطلب؛ نعيد المحاولة لها.
+    if (ok && state.room && state.room.id === roomId) markRoomSeen();
   }
 
   function reactionOrbHtml(message) {
@@ -1567,6 +1629,9 @@
     var pressedMessage = null;
     var suppressClick = false;
 
+    if (state.seenTimer) clearInterval(state.seenTimer);
+    state.seenTimer = setInterval(refreshSeenTimes, 30000);
+
     function cancelPress() {
       clearTimeout(pressTimer);
       pressTimer = null;
@@ -1668,6 +1733,7 @@
       state.messages = messages || [];
       await loadReactionsFor(state.messages);
       renderMessages(false);
+      markRoomSeen();
     } catch (err) {
       console.error("[ZAKI] messages", err);
       if (box) box.innerHTML = '<div class="zma-empty">' + esc(T("chat.loadError")) + '</div>';
@@ -1731,6 +1797,7 @@
         if (!mine) {
           playPing();
           if (document.visibilityState === "hidden") notifySystem(message);
+          else markRoomSeen();
         }
       },
       onUpdate: function (message) {
@@ -2427,6 +2494,10 @@
         if (document.visibilityState !== "visible") return;
         if (state.step === "app") refreshNotifCount(true);
         refreshIncomingWatch(false);
+        if (state.room) {
+          markRoomSeen();
+          refreshSeenTimes();
+        }
       });
       window.addEventListener("online", function () {
         if (state.step === "app") refreshIncomingWatch(true);

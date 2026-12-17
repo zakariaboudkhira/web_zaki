@@ -122,6 +122,11 @@
       "chat.send": "إرسال",
       "chat.noMessages": "ابدأ المحادثة بأول رسالة.",
       "chat.loadError": "تعذر تحميل الرسائل.",
+      "chat.seen": "تمت القراءة",
+      "time.now": "الآن",
+      "time.minutesAgo": "قبل {count} د",
+      "time.hoursAgo": "قبل {count} س",
+      "time.daysAgo": "قبل {count} ي",
 
       "call.voice": "مكالمة صوتية",
       "call.video": "مكالمة فيديو",
@@ -433,6 +438,11 @@
       "chat.send": "Send",
       "chat.noMessages": "Say hello to start the conversation.",
       "chat.loadError": "Could not load messages.",
+      "chat.seen": "Seen",
+      "time.now": "now",
+      "time.minutesAgo": "{count}m ago",
+      "time.hoursAgo": "{count}h ago",
+      "time.daysAgo": "{count}d ago",
 
       "call.voice": "Voice call",
       "call.video": "Video call",

@@ -345,7 +345,7 @@
   async function roomMessages(roomId, limit) {
     var res = await client
       .from("messages")
-      .select("id, room_id, sender_id, body, created_at, reply_to, profiles:profiles!messages_sender_id_fkey(username, display_name)")
+      .select("id, room_id, sender_id, body, created_at, reply_to, seen_at, profiles:profiles!messages_sender_id_fkey(username, display_name)")
       .eq("room_id", roomId)
       .order("created_at", { ascending: false })
       .limit(limit || 50);
@@ -363,11 +363,17 @@
     var res = await client
       .from("messages")
       .insert(payload)
-      .select("id, room_id, sender_id, body, created_at, reply_to")
+      .select("id, room_id, sender_id, body, created_at, reply_to, seen_at")
       .single();
 
     if (res.error) throw res.error;
     return res.data;
+  }
+
+  async function markMessagesSeen(roomId) {
+    var res = await client.rpc("mark_messages_seen", { p_room_id: roomId });
+    if (res.error) throw res.error;
+    return res.data || new Date().toISOString();
   }
 
   async function editMessage(messageId, body) {
@@ -375,7 +381,7 @@
       .from("messages")
       .update({ body: body, edited_at: new Date().toISOString() })
       .eq("id", Number(messageId))
-      .select("id, room_id, sender_id, body, created_at, reply_to")
+      .select("id, room_id, sender_id, body, created_at, reply_to, seen_at")
       .single();
     if (res.error) throw res.error;
     return res.data;
@@ -529,6 +535,7 @@
     openDirectRoom: openDirectRoom,
     roomMessages: roomMessages,
     sendMessage: sendMessage,
+    markMessagesSeen: markMessagesSeen,
     editMessage: editMessage,
     deleteMessage: deleteMessage,
     messageReactions: messageReactions,

@@ -521,6 +521,33 @@ body {
   white-space: pre-wrap;
 }
 
+/* حالة القراءة (Seen) أسفل الرسائل المرسلة */
+.zma-bubble-seen {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgba(3, 4, 6, 0.56);
+  white-space: nowrap;
+}
+
+.zma-bubble-seen svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.zma-seen-dot { opacity: 0.55; }
+
+.zma-seen-age {
+  font-weight: 600;
+  font-family: "Space Grotesk", "Cairo", sans-serif;
+}
+
 /* اقتباس الرد داخل السحابة */
 .zma-bubble-reply {
   width: 100%;
