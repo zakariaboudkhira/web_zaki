@@ -1133,7 +1133,6 @@
       '</header>' +
       '<div class="loup-reveal-scroll">' +
         '<h1 class="loup-reveal-title">' + esc(t("loup.roleReveal")) + '</h1>' +
-        '<p class="loup-reveal-sub">' + esc(t("loup.roleRevealSub")) + '</p>' +
         '<div class="loup-role-card">' +
           roleImgHtml(role, me.gender, "loup-role-art") +
           '<span class="loup-role-vignette" aria-hidden="true"></span>' +
@@ -1179,8 +1178,7 @@
     var secs = hasTimer ? secondsLeft(room.phase_ends_at) : null;
     var danger = hasTimer && secs != null && secs <= 10;
     var phaseLabel = phase === "reveal" ? t("loup.hint.revealWait") : t("loup.phase." + phase);
-    var sub = phaseSubText();
-
+    var ring = [6, 8, 10].indexOf(players.length) !== -1;
     var cards = players.map(function (p) { return gameCardHtml(p); }).join("");
 
     var ended = "";
@@ -1207,14 +1205,12 @@
             '<span class="loup-phase-name">' + esc(phaseLabel) + '</span>' +
           '</div>' +
           '<div class="loup-phase-timer' + (danger ? ' is-danger' : '') + (hasTimer ? '' : ' is-idle') + '" id="loupTimer" dir="ltr">' + esc(hasTimer ? fmtClock(secs) : "--") + '</div>' +
-          (sub ? '<div class="loup-phase-sub">' + esc(sub) + '</div>' : '') +
-          (phase === "voting" ? '<div class="loup-vote-note">' + esc(t("loup.votingClarify")) + '</div>' : '') +
         '</div>' +
         '<div class="loup-count" aria-label="' + esc(t("loup.playersJoined", { n: players.length, max: room.max_players })) + '">' + esc(String(room.total_count || players.length) + "/" + room.max_players) + '</div>' +
       '</header>' +
       ended +
       '<div class="loup-hint-wrap" id="loupHintWrap">' + hintHtml() + '</div>' +
-      '<div class="loup-grid-scroll" id="loupGridScroll"><div class="loup-grid" id="loupGrid">' + cards + '</div></div>' +
+      '<div class="loup-grid-scroll" id="loupGridScroll"><div class="loup-grid" id="loupGrid" data-count="' + players.length + '" data-layout="' + (ring ? "ring" : "grid") + '">' + cards + '</div></div>' +
       '<footer class="loup-bar" dir="ltr">' +
         '<button type="button" class="loup-bar-btn" data-loup-act="toggle-chat" aria-label="' + esc(t("loup.chat")) + '">' + ICON.chat + '</button>' +
         '<div class="loup-bar-center">' +
@@ -1377,15 +1373,12 @@
     var me = state.me;
     var phase = room.phase;
     var main = "";
-    var sub = "";
     var extra = "";
     var nightAction = phase === "night" ? selectedNightAction() : null;
     var pickedName = nightAction && nightAction.target_id ? playerName(nightAction.target_id) : "";
 
     if (phase === "reveal") {
       main = t("loup.hint.revealWait");
-      var confirmed = (state.players || []).filter(function (p) { return p.confirmed; }).length;
-      sub = t("loup.confirmedCount", { done: confirmed, total: (state.players || []).length });
     } else if (phase === "mayor") {
       var mayorVote = findAction("mayor_vote");
       main = mayorVote ? t("loup.hint.mayorVoted", { name: playerName(mayorVote.target_id) }) : t("loup.hint.mayor");
@@ -1404,11 +1397,6 @@
           ? t("loup.hint.nightWolfVoted", { name: pickedName })
           : t("loup.hint.wolfLeaderChoose");
         else main = t("loup.hint.wolfLeaderWait", { name: leaderName || "?" });
-        var mates = (me.wolf_teammates || []).map(function (id) { return playerName(id); }).filter(Boolean);
-        var subParts = [];
-        if (leaderName) subParts.push(t("loup.hint.wolfLeader", { name: leaderName }));
-        subParts.push(mates.length ? t("loup.hint.wolfmates", { names: mates.join("، ") }) : t("loup.hint.noWolfmates"));
-        sub = subParts.join(" · ");
       } else if (me.role === "salva") {
         main = nightAction && nightAction.type === "protect" && pickedName
           ? t("loup.hint.picked", { name: pickedName })
@@ -1453,7 +1441,6 @@
 
     return '<div class="loup-hint">' +
       '<p class="loup-hint-main">' + esc(main) + '</p>' +
-      (sub ? '<p class="loup-hint-sub">' + esc(sub) + '</p>' : '') +
       (extra || '') +
     '</div>';
   }
