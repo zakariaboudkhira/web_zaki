@@ -31,7 +31,7 @@
   <link rel="preload" as="image" href="intro.webp?v=68" fetchpriority="high" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="style.css?v=68" />
-  <link rel="stylesheet" href="css/app.css?v=72" />
+  <link rel="stylesheet" href="css/app.css?v=82" />
   <link rel="stylesheet" href="css/brand.css?v=68" />
 
 <style id="zma-v01-style">
@@ -1338,6 +1338,7 @@
   <header class="zma-header">
     <img src="logo-renzer.png?v=68" alt="Renzer" class="zma-small-logo" id="zmaSmallLogo" />
     <div class="zma-head-actions">
+      <button type="button" class="zma-loup-return-btn" id="zmaLoupReturn" hidden></button>
       <button type="button" class="zma-bell" id="zmaBellBtn" aria-label="الإشعارات">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -1488,6 +1489,85 @@
   </div>
 </section>
 
+<!-- لوب غارو -->
+<section id="zmaLoup" class="zma-loup" aria-hidden="true" role="dialog" aria-modal="true" aria-label="لوب غارو">
+  <header class="zma-loup-top">
+    <button type="button" class="zma-loup-back" data-loup-back aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="zma-loup-title" id="zmaLoupTitle">لوب غارو</span>
+  </header>
+
+  <div class="zma-loup-scroll">
+    <div class="zma-loup-stage">
+      <article class="zma-loup-paper">
+        <div class="zma-loup-profile">
+          <div class="zma-loup-portrait">
+            <img id="zmaLoupPortrait" src="loupgarou/avatars/01.png" alt="" draggable="false" />
+          </div>
+          <div class="zma-loup-meta">
+            <span class="zma-loup-eyebrow" id="zmaLoupEyebrow">ملف اللاعب</span>
+            <h2 class="zma-loup-name" id="zmaLoupName">—</h2>
+            <span class="zma-loup-gender" id="zmaLoupGender" data-gender="male" role="img" aria-label="ذكر" title="ذكر">
+              <span class="zma-loup-gender-ic" id="zmaLoupGenderIcon" aria-hidden="true">♂</span>
+            </span>
+          </div>
+          <button type="button" class="zma-loup-edit-btn" id="zmaLoupEditBtn" data-loup-edit-open aria-label="تعديل">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <p class="zma-loup-hint" id="zmaLoupHint">هذا ملفك داخل اللعبة. عدّله قبل بدء الغرفة.</p>
+    </div>
+  </div>
+
+  <div class="zma-loup-actions">
+    <button type="button" class="zma-loup-action is-primary" data-loup-create>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+      <span id="zmaLoupCreateLabel">إنشاء غرفة</span>
+    </button>
+    <button type="button" class="zma-loup-action is-ghost" data-loup-join>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="m16 3-2 18"/></svg>
+      <span id="zmaLoupJoinLabel">الانضمام عبر الرمز</span>
+    </button>
+  </div>
+
+  <div class="zma-loup-edit" id="zmaLoupEdit" aria-hidden="true">
+    <div class="zma-loup-edit-card" role="dialog" aria-modal="true" aria-labelledby="zmaLoupEditTitle">
+      <div class="zma-loup-edit-head">
+        <h3 id="zmaLoupEditTitle">تعديل الملف</h3>
+        <button type="button" class="zma-loup-edit-close" data-loup-edit-close aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="zma-loup-edit-body">
+        <label class="zma-loup-field" for="zmaLoupNameInput">
+          <span id="zmaLoupNameLabel">الاسم</span>
+          <input type="text" id="zmaLoupNameInput" maxlength="20" autocomplete="off" spellcheck="false" placeholder="اكتب اسمك" />
+        </label>
+
+        <div class="zma-loup-field">
+          <span id="zmaLoupGenderLabel">الجنس</span>
+          <div class="zma-loup-seg" role="group" aria-labelledby="zmaLoupGenderLabel">
+            <button type="button" data-loup-gender="male" aria-pressed="true">ذكر</button>
+            <button type="button" data-loup-gender="female" aria-pressed="false">أنثى</button>
+          </div>
+        </div>
+
+        <div class="zma-loup-field">
+          <span id="zmaLoupImageLabel">الصورة</span>
+          <div class="zma-loup-images" id="zmaLoupImages"></div>
+        </div>
+      </div>
+
+      <div class="zma-loup-edit-actions">
+        <button type="button" data-loup-edit-cancel>إلغاء</button>
+        <button type="button" data-loup-edit-save>حفظ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- الإشعارات -->
 <section id="zmaNotifModal" class="zma-sheet" aria-hidden="true">
   <div class="zma-sheet-top">
@@ -1522,11 +1602,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=71"></script>
 <script src="js/brand.js?v=65"></script>
-<script src="js/i18n.js?v=72"></script>
+<script src="js/i18n.js?v=76"></script>
 <script src="js/db.js?v=72"></script>
 <script src="js/call.js?v=71"></script>
 <script src="js/push.js?v=59"></script>
 <script src="js/brand-ui.js?v=68"></script>
-<script src="js/app.js?v=72"></script>
+<script src="js/loup-garou.js?v=6"></script>
+<script src="js/app.js?v=79"></script>
 </body>
 </html>

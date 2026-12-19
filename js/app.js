@@ -477,6 +477,8 @@
     el.topbar.style.display = "flex";
     if (el.bottom) el.bottom.style.display = "none";
     renderLangBtn();
+    if (isPreview()) ensurePreviewExit();
+    else hidePreviewExit();
 
     var isReg = state.authMode === "register";
 
@@ -609,6 +611,7 @@
 
   function showApp() {
     state.step = "app";
+    hidePreviewExit();
     if (state.profile) cacheProfile(state.profile);
     el.flowRoot.style.display = "none";
     el.appShell.classList.add("is-open");
@@ -1977,15 +1980,25 @@
     el.body.innerHTML =
       '<div class="zma-view zma-play-view">' +
         '<div class="zma-play-head">' +
-          '<span class="zma-play-kicker">' + esc(T("chess.title")) + '</span>' +
-          '<h2 class="zma-play-heading">' + esc(T("play.chessTitle")) + '</h2>' +
-          '<p class="zma-play-sub">' + esc(T("play.chessSub")) + '</p>' +
+          '<span class="zma-play-kicker">RENZER</span>' +
+          '<h2 class="zma-play-heading">' + esc(T("play.gamesTitle")) + '</h2>' +
+          '<p class="zma-play-sub">' + esc(T("play.gamesSub")) + '</p>' +
         '</div>' +
-        '<button type="button" class="zma-chess-card" data-chess-open aria-label="' + esc(T("play.cardAlt")) + '">' +
-          '<img class="zma-chess-img" src="chess-card.png?v=64" alt="' + esc(T("play.cardAlt")) + '" draggable="false" />' +
-          '<span class="zma-chess-glass" aria-hidden="true"></span>' +
-          '<span class="zma-chess-sheen" aria-hidden="true"></span>' +
-        '</button>' +
+        '<div class="zma-games-grid">' +
+          '<button type="button" class="zma-chess-card" data-chess-open aria-label="' + esc(T("play.cardAlt")) + '">' +
+            '<img class="zma-chess-img" src="chess-card.png?v=64" alt="' + esc(T("play.cardAlt")) + '" draggable="false" />' +
+            '<span class="zma-chess-glass" aria-hidden="true"></span>' +
+            '<span class="zma-chess-sheen" aria-hidden="true"></span>' +
+          '</button>' +
+          '<button type="button" class="zma-chess-card zma-loup-card" data-loup-open aria-label="' + esc(T("play.loupAlt")) + '">' +
+            '<img class="zma-chess-img" data-img-base="loupgarou/loupgarou" src="loupgarou/loupgarou.jpg" alt="' + esc(T("play.loupAlt")) + '" draggable="false" />' +
+            '<span class="zma-loup-card-glass" aria-hidden="true"></span>' +
+            '<span class="zma-loup-card-sheen" aria-hidden="true"></span>' +
+            '<span class="zma-loup-card-shade" aria-hidden="true"></span>' +
+            '<span class="zma-loup-card-title">' + esc(T("play.loupTitle")) + '</span>' +
+            '<span class="zma-chess-badge zma-loup-card-badge">' + esc(T("play.loupBadge")) + '</span>' +
+          '</button>' +
+        '</div>' +
       '</div>';
 
     // حمّل وحدة الشطرنج في الخلفية لتستقبل دعوات الأصدقاء
@@ -2091,6 +2104,365 @@
     });
   }
 
+  /* ---------- لوب غارو ---------- */
+
+  var LOUP_KEY = "renzer_loup_profile_v1";
+  var LOUP_DEFAULT_IMAGE = "loupgarou/avatars/01.png";
+  var LOUP_IMAGES = [
+    "loupgarou/avatars/01.png",
+    "loupgarou/avatars/02.png",
+    "loupgarou/avatars/03.png",
+    "loupgarou/avatars/04.png",
+    "loupgarou/avatars/05.png",
+    "loupgarou/avatars/06.png",
+    "loupgarou/avatars/07.png",
+    "loupgarou/avatars/08.png",
+    "loupgarou/avatars/09.png",
+    "loupgarou/avatars/10.png",
+    "loupgarou/avatars/11.png",
+    "loupgarou/avatars/12.png",
+    "loupgarou/avatars/13.png",
+    "loupgarou/avatars/14.png",
+    "loupgarou/avatars/15.png",
+    "loupgarou/avatars/16.png",
+    "loupgarou/avatars/17.png",
+    "loupgarou/avatars/18.png"
+  ];
+  var LOUP_IMG_EXTS = [".jpg", ".png", ".webp", ".jpeg"];
+
+  var loupState = null;
+  var loupDraft = null;
+
+  function defaultLoupName() {
+    var name = state.profile ? String(displayName() || "").trim() : "";
+    if (!name || name === "R") return T("loup.defaultName");
+    return name;
+  }
+
+  function normalizeLoupProfile(raw) {
+    var name = raw && typeof raw.name === "string" ? raw.name.trim().slice(0, 20) : "";
+    var gender = raw && raw.gender === "female" ? "female" : "male";
+    var image = raw && LOUP_IMAGES.indexOf(raw.image) !== -1 ? raw.image : LOUP_DEFAULT_IMAGE;
+    return {
+      name: name || defaultLoupName(),
+      gender: gender,
+      image: image
+    };
+  }
+
+  function readLoupProfile() {
+    try {
+      var raw = localStorage.getItem(LOUP_KEY);
+      if (raw) return normalizeLoupProfile(JSON.parse(raw));
+    } catch (err) {}
+    return normalizeLoupProfile(null);
+  }
+
+  function writeLoupProfile(profile) {
+    try { localStorage.setItem(LOUP_KEY, JSON.stringify(profile)); } catch (err) {}
+  }
+
+  function loupIsOpen() {
+    var root = $("zmaLoup");
+    return !!(root && root.classList.contains("is-open"));
+  }
+
+  function renderLoupImageOptions() {
+    var wrap = $("zmaLoupImages");
+    if (!wrap || wrap.children.length) return;
+
+    var html = "";
+    LOUP_IMAGES.forEach(function (src, i) {
+      html += '<button type="button" class="zma-loup-image" data-loup-image="' + esc(src) + '" aria-pressed="false">' +
+        '<img src="' + esc(src) + '" alt="" draggable="false" />' +
+        '</button>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  function renderLoupTexts() {
+    var root = $("zmaLoup");
+    if (!root) return;
+
+    renderLoupImageOptions();
+
+    var title = $("zmaLoupTitle");
+    if (title) title.textContent = T("loup.title");
+
+    var back = root.querySelector("[data-loup-back]");
+    if (back) back.setAttribute("aria-label", T("common.back"));
+
+    var eyebrow = $("zmaLoupEyebrow");
+    if (eyebrow) eyebrow.textContent = T("loup.eyebrow");
+
+    var editBtn = $("zmaLoupEditBtn");
+    if (editBtn) editBtn.setAttribute("aria-label", T("loup.edit"));
+
+    var hint = $("zmaLoupHint");
+    if (hint) hint.textContent = T("loup.hint");
+
+    var createLabel = $("zmaLoupCreateLabel");
+    if (createLabel) createLabel.textContent = T("loup.create");
+
+    var joinLabel = $("zmaLoupJoinLabel");
+    if (joinLabel) joinLabel.textContent = T("loup.join");
+
+    var editTitle = $("zmaLoupEditTitle");
+    if (editTitle) editTitle.textContent = T("loup.editTitle");
+
+    var nameLabel = $("zmaLoupNameLabel");
+    if (nameLabel) nameLabel.textContent = T("loup.name");
+
+    var nameInput = $("zmaLoupNameInput");
+    if (nameInput) {
+      nameInput.maxLength = 20;
+      nameInput.placeholder = T("loup.namePh");
+    }
+
+    var genderLabel = $("zmaLoupGenderLabel");
+    if (genderLabel) genderLabel.textContent = T("loup.gender");
+
+    var maleBtn = root.querySelector('[data-loup-gender="male"]');
+    if (maleBtn) maleBtn.textContent = T("loup.male");
+
+    var femaleBtn = root.querySelector('[data-loup-gender="female"]');
+    if (femaleBtn) femaleBtn.textContent = T("loup.female");
+
+    var imageLabel = $("zmaLoupImageLabel");
+    if (imageLabel) imageLabel.textContent = T("loup.image");
+
+    root.querySelectorAll("[data-loup-image]").forEach(function (btn) {
+      var index = LOUP_IMAGES.indexOf(btn.getAttribute("data-loup-image")) + 1;
+      btn.setAttribute("aria-label", T("loup.imageOption", { n: index }));
+    });
+
+    var cancelBtn = root.querySelector("[data-loup-edit-cancel]");
+    if (cancelBtn) cancelBtn.textContent = T("common.cancel");
+
+    var saveBtn = root.querySelector("[data-loup-edit-save]");
+    if (saveBtn) saveBtn.textContent = T("loup.save");
+
+    var closeBtn = root.querySelector("[data-loup-edit-close]");
+    if (closeBtn) closeBtn.setAttribute("aria-label", T("common.close"));
+  }
+
+  function renderLoup() {
+    var root = $("zmaLoup");
+    if (!root) return;
+    if (!loupState) loupState = readLoupProfile();
+
+    renderLoupTexts();
+
+    var nameEl = $("zmaLoupName");
+    if (nameEl) nameEl.textContent = loupState.name;
+
+    var female = loupState.gender === "female";
+    var genderLabel = T(female ? "loup.female" : "loup.male");
+    var genderIcon = $("zmaLoupGenderIcon");
+    if (genderIcon) genderIcon.textContent = female ? "♀" : "♂";
+    var genderEl = $("zmaLoupGender");
+    if (genderEl) {
+      genderEl.setAttribute("data-gender", loupState.gender);
+      genderEl.setAttribute("aria-label", genderLabel);
+      genderEl.setAttribute("title", genderLabel);
+    }
+
+    var portrait = $("zmaLoupPortrait");
+    if (portrait) {
+      portrait.src = loupState.image;
+      portrait.alt = loupState.name;
+    }
+  }
+
+  function syncLoupEditUI() {
+    var root = $("zmaLoup");
+    if (!root || !loupDraft) return;
+
+    root.querySelectorAll("[data-loup-gender]").forEach(function (btn) {
+      var on = btn.getAttribute("data-loup-gender") === loupDraft.gender;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    root.querySelectorAll("[data-loup-image]").forEach(function (btn) {
+      var on = btn.getAttribute("data-loup-image") === loupDraft.image;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function openLoupEdit() {
+    var panel = $("zmaLoupEdit");
+    if (!panel || !loupState) return;
+
+    loupDraft = {
+      name: loupState.name,
+      gender: loupState.gender,
+      image: loupState.image
+    };
+
+    var input = $("zmaLoupNameInput");
+    if (input) input.value = loupDraft.name;
+
+    renderLoupTexts();
+    syncLoupEditUI();
+
+    panel.classList.add("is-open");
+    panel.setAttribute("aria-hidden", "false");
+
+    setTimeout(function () {
+      if (input && document.activeElement !== input) {
+        try { input.focus(); input.select(); } catch (err) {}
+      }
+      var body = panel.querySelector(".zma-loup-edit-body");
+      var activeImage = panel.querySelector("[data-loup-image].is-active");
+      if (!body || !activeImage) return;
+      try {
+        var bodyRect = body.getBoundingClientRect();
+        var imgRect = activeImage.getBoundingClientRect();
+        if (imgRect.top < bodyRect.top) {
+          body.scrollTop -= (bodyRect.top - imgRect.top) + 8;
+        } else if (imgRect.bottom > bodyRect.bottom) {
+          body.scrollTop += (imgRect.bottom - bodyRect.bottom) + 8;
+        }
+      } catch (err) {}
+    }, 180);
+  }
+
+  function closeLoupEdit() {
+    var panel = $("zmaLoupEdit");
+    if (!panel) return;
+    panel.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+  }
+
+  function saveLoupEdit() {
+    if (!loupDraft) return;
+
+    var input = $("zmaLoupNameInput");
+    var name = input ? String(input.value || "").replace(/\s+/g, " ").trim() : "";
+
+    if (!name) {
+      toast(T("loup.nameError"));
+      if (input) { try { input.focus(); } catch (err) {} }
+      return;
+    }
+
+    loupState = {
+      name: name.slice(0, 20),
+      gender: loupDraft.gender,
+      image: loupDraft.image
+    };
+    writeLoupProfile(loupState);
+    renderLoup();
+    closeLoupEdit();
+    toast(T("loup.saved"));
+  }
+
+  function openLoup() {
+    var root = $("zmaLoup");
+    if (!root) return;
+
+    loupState = readLoupProfile();
+    renderLoup();
+
+    root.classList.add("is-open");
+    root.setAttribute("aria-hidden", "false");
+    document.body.classList.add("is-loup-open");
+  }
+
+  function closeLoup() {
+    var root = $("zmaLoup");
+    if (!root) return;
+
+    closeLoupEdit();
+    root.classList.remove("is-open");
+    root.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-loup-open");
+  }
+
+  function bindLoup() {
+    var root = $("zmaLoup");
+    if (!root) return;
+
+    root.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+
+      if (target.closest("[data-loup-back]")) {
+        event.preventDefault();
+        closeLoup();
+        return;
+      }
+
+      var genderBtn = target.closest("[data-loup-gender]");
+      if (genderBtn && loupDraft) {
+        event.preventDefault();
+        loupDraft.gender = genderBtn.getAttribute("data-loup-gender") === "female" ? "female" : "male";
+        syncLoupEditUI();
+        return;
+      }
+
+      var imageBtn = target.closest("[data-loup-image]");
+      if (imageBtn && loupDraft) {
+        event.preventDefault();
+        var image = imageBtn.getAttribute("data-loup-image");
+        if (LOUP_IMAGES.indexOf(image) !== -1) {
+          loupDraft.image = image;
+          syncLoupEditUI();
+        }
+        return;
+      }
+
+      if (target.closest("[data-loup-edit-close]") || target.closest("[data-loup-edit-cancel]")) {
+        event.preventDefault();
+        closeLoupEdit();
+        return;
+      }
+
+      if (target.closest("[data-loup-edit-save]")) {
+        event.preventDefault();
+        saveLoupEdit();
+        return;
+      }
+
+      if (target.closest("[data-loup-edit-open]")) {
+        event.preventDefault();
+        openLoupEdit();
+        return;
+      }
+
+      if (target.closest("[data-loup-create]")) {
+        event.preventDefault();
+        if (window.ZakiLoup) window.ZakiLoup.openCreate();
+        return;
+      }
+
+      if (target.closest("[data-loup-join]")) {
+        event.preventDefault();
+        if (window.ZakiLoup) window.ZakiLoup.openJoin();
+        return;
+      }
+
+      if (target === $("zmaLoupEdit")) closeLoupEdit();
+    });
+
+    // احتياط: الصور المحلية قد تكون بأي امتداد من png/jpg/webp.
+    document.addEventListener("error", function (event) {
+      var img = event.target;
+      if (!img || img.tagName !== "IMG") return;
+
+      var base = img.getAttribute("data-img-base");
+      if (!base) return;
+
+      var next = Number(img.getAttribute("data-img-next") || 1);
+      if (!next || next >= LOUP_IMG_EXTS.length) return;
+
+      img.setAttribute("data-img-next", String(next + 1));
+      img.src = base + LOUP_IMG_EXTS[next];
+    }, true);
+  }
+
   /* ---------- الملف الشخصي ---------- */
 
   function openProfile() {
@@ -2160,6 +2532,9 @@
   async function doLogout() {
     if (window.ZakiCall) {
       try { ZakiCall.dispose(); } catch (err) {}
+    }
+    if (window.ZakiLoup) {
+      try { ZakiLoup.dispose(); } catch (err) {}
     }
     closeProfile();
     closeUserProfile();
@@ -2797,6 +3172,18 @@
       setTimeout(updateDockNotch, 120);
     });
 
+    bindLoup();
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !loupIsOpen()) return;
+      var panel = $("zmaLoupEdit");
+      if (panel && panel.classList.contains("is-open")) {
+        closeLoupEdit();
+        return;
+      }
+      closeLoup();
+    });
+
     el.body.addEventListener("click", function (event) {
       var target = event.target;
       if (!target || !target.closest) return;
@@ -2819,6 +3206,13 @@
       if (deleteBroadcast) {
         event.preventDefault();
         confirmDeleteBroadcast(deleteBroadcast.getAttribute("data-broadcast-delete"));
+        return;
+      }
+
+      var loupCard = target.closest("[data-loup-open]");
+      if (loupCard) {
+        event.preventDefault();
+        openLoup();
         return;
       }
 
@@ -2948,6 +3342,9 @@
         el.langBtn.classList.add("is-jelly");
         setTimeout(function () { if (el.langBtn) el.langBtn.classList.remove("is-jelly"); }, 580);
         I.toggleLang();
+        if (window.ZakiLoup) {
+          try { ZakiLoup.refresh(); } catch (err) {}
+        }
         if (state.step === "auth") renderAuth();
       });
     }
@@ -2961,6 +3358,9 @@
 
     $("zmaV01LangBtn").addEventListener("click", function () {
       I.toggleLang();
+      if (window.ZakiLoup) {
+        try { ZakiLoup.refresh(); } catch (err) {}
+      }
       openProfile();
       renderHeader();
       if (state.step === "app" && !state.room) renderTab();
@@ -3132,7 +3532,6 @@
         renderAuth();
       }
     });
-    if (isPreview()) ensurePreviewExit();
   }
 
   function closeDevModal() {
@@ -3237,7 +3636,6 @@
       hideBootLoader();
       siteBooted = true;
       await runEntrySequence(function () { return bootApp(); });
-      ensurePreviewExit();
     } else {
       // واجهة الموقع الرئيسية: واجهة تحميل التطبيق مع مفتاح المعاينة في الأعلى.
       renderWebDownload();

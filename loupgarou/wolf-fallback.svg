@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="Wolf">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#27335c"/>
+      <stop offset="52%" stop-color="#111832"/>
+      <stop offset="100%" stop-color="#05070f"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="38%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#fffdf2"/>
+      <stop offset="70%" stop-color="#e9e2c8"/>
+      <stop offset="100%" stop-color="#bdb391"/>
+    </radialGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#39415c"/>
+      <stop offset="55%" stop-color="#1b2033"/>
+      <stop offset="100%" stop-color="#0b0e19"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1222"/>
+      <stop offset="100%" stop-color="#04060c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#dbe5ff" opacity="0.7">
+    <circle cx="78" cy="120" r="2.2"/><circle cx="148" cy="70" r="1.6"/>
+    <circle cx="520" cy="108" r="2.4"/><circle cx="472" cy="196" r="1.5"/>
+    <circle cx="92" cy="262" r="1.7"/><circle cx="546" cy="330" r="1.8"/>
+    <circle cx="206" cy="150" r="1.4"/><circle cx="388" cy="64" r="1.8"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="300" cy="222" r="124" fill="url(#moon)" opacity="0.95"/>
+  <circle cx="346" cy="196" r="106" fill="#0d1327"/>
+
+  <!-- distant ridge -->
+  <path d="M0 520 C95 470 170 500 240 468 C320 432 390 486 470 458 C525 440 570 458 600 446 L600 800 L0 800 Z" fill="url(#ground)"/>
+  <g fill="#070a14" opacity="0.9">
+    <path d="M30 512 l22 -46 18 44 14 -30 20 40 z"/>
+    <path d="M452 486 l20 -42 18 42 16 -34 20 40 z"/>
+  </g>
+
+  <!-- wolf head -->
+  <g transform="translate(300 560)">
+    <!-- ears -->
+    <path d="M-142 -72 L-160 -222 L-52 -148 Z" fill="url(#fur)"/>
+    <path d="M142 -72 L160 -222 L52 -148 Z" fill="url(#fur)"/>
+    <path d="M-134 -96 L-146 -190 L-76 -144 Z" fill="#4c5678" opacity="0.55"/>
+    <path d="M134 -96 L146 -190 L76 -144 Z" fill="#4c5678" opacity="0.55"/>
+    <!-- head -->
+    <path d="M-136 -92 C-176 -20 -168 74 -112 128 C-74 164 -34 196 0 214 C34 196 74 164 112 128 C168 74 176 -20 136 -92 C86 -134 -86 -134 -136 -92 Z" fill="url(#fur)"/>
+    <!-- cheek ruff -->
+    <path d="M-118 42 C-146 78 -136 122 -112 128 C-108 96 -92 72 -68 60 Z" fill="#262d45"/>
+    <path d="M118 42 C146 78 136 122 112 128 C108 96 92 72 68 60 Z" fill="#262d45"/>
+    <!-- muzzle -->
+    <path d="M-62 48 C-46 18 46 18 62 48 C70 94 38 150 0 190 C-38 150 -70 94 -62 48 Z" fill="#2d3550"/>
+    <path d="M-44 88 C-30 70 30 70 44 88 C38 122 20 148 0 168 C-20 148 -38 122 -44 88 Z" fill="#151a2b"/>
+    <!-- eyes -->
+    <path d="M-96 -28 C-72 -46 -44 -40 -32 -24 C-54 -14 -78 -14 -96 -28 Z" fill="#f3b53c"/>
+    <path d="M96 -28 C72 -46 44 -40 32 -24 C54 -14 78 -14 96 -28 Z" fill="#f3b53c"/>
+    <ellipse cx="-62" cy="-29" rx="6" ry="10" fill="#120d05"/>
+    <ellipse cx="62" cy="-29" rx="6" ry="10" fill="#120d05"/>
+    <circle cx="-64" cy="-33" r="2.4" fill="#fff6d6"/>
+    <circle cx="60" cy="-33" r="2.4" fill="#fff6d6"/>
+    <!-- brow -->
+    <path d="M-112 -44 L-48 -26" stroke="#0d1120" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <path d="M112 -44 L48 -26" stroke="#0d1120" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+    <!-- nose -->
+    <path d="M-26 86 C-16 74 16 74 26 86 C26 104 12 116 0 116 C-12 116 -26 104 -26 86 Z" fill="#07090f"/>
+    <path d="M-9 110 L-22 150 M9 110 L22 150" stroke="#0b0e19" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- vignette -->
+  <rect width="600" height="800" fill="none" stroke="#000" stroke-width="36" opacity="0.28"/>
+</svg>

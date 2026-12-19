@@ -3284,3 +3284,2234 @@ body {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* ---------- شبكة الألعاب ---------- */
+.zma-games-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.zma-loup-card {
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.zma-loup-card-shade {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 48%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(4, 5, 8, 0.74) 0%,
+    rgba(4, 5, 8, 0.36) 46%,
+    rgba(4, 5, 8, 0) 100%);
+}
+
+.zma-loup-card-title {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: calc(100% - 150px);
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(8, 9, 13, 0.52);
+  color: #f7ecd7;
+  font-family: "Cairo", "Space Grotesk", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.zma-loup-card-badge {
+  top: 16px;
+  inset-inline-start: auto;
+  inset-inline-end: 16px;
+  z-index: 4;
+}
+
+.zma-loup-card-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 30%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(255, 255, 255, 0) 72%,
+    rgba(255, 255, 255, 0.08) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+  transition: opacity 0.4s ease;
+}
+
+.zma-loup-card-sheen {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: 0;
+  width: 34%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 35%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.1) 65%,
+    rgba(255, 255, 255, 0) 100%);
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-140%) skewX(-18deg);
+  animation: zmaChessSweep 7.2s ease-in-out infinite;
+  animation-delay: 2.1s;
+}
+
+@media (hover: hover) {
+  .zma-loup-card:hover .zma-loup-card-glass { opacity: 1; }
+  .zma-loup-card:hover .zma-loup-card-sheen { animation-duration: 3.8s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-loup-card-glass { transition: none; }
+  .zma-loup-card-sheen { animation: none; opacity: 0; }
+}
+
+/* ---------- لوب غارو: طاولة وورقة ---------- */
+body.is-loup-open { overflow: hidden; }
+
+.zma-loup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1850;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  direction: ltr;
+  color: #f8fafc;
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  background:
+    radial-gradient(120% 90% at 50% -12%, rgba(255, 255, 255, 0.1), transparent 58%),
+    radial-gradient(85% 65% at 50% 112%, rgba(176, 132, 58, 0.16), transparent 62%),
+    radial-gradient(60% 45% at 12% 30%, rgba(255, 255, 255, 0.035), transparent 70%),
+    #08090b;
+}
+
+.zma-loup.is-open {
+  display: flex;
+  animation: zmaLoupFade 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* نسيج خفيف فوق الطاولة */
+.zma-loup::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.05) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.035) 0 0.8px, transparent 1.4px);
+  background-size: 7px 7px, 11px 11px;
+  opacity: 0.55;
+}
+
+@keyframes zmaLoupFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.zma-loup-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 4px;
+  direction: ltr;
+}
+
+.zma-loup-back {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #08090d;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.26);
+  transition: transform 0.18s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.zma-loup-back svg { width: 20px; height: 20px; }
+
+.zma-loup-back:hover { box-shadow: 0 0 32px rgba(255, 255, 255, 0.46); }
+.zma-loup-back:active { transform: scale(0.94); }
+
+.zma-loup-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.2);
+}
+
+.zma-loup-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 18px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.zma-loup-scroll::-webkit-scrollbar { width: 8px; height: 0; }
+.zma-loup-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.zma-loup-stage {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin: auto 0;
+}
+
+/* بطاقة الملف الخشبية المتناسقة مع إطارات الصور */
+.zma-loup-paper {
+  position: relative;
+  width: 100%;
+  padding: 22px;
+  border-radius: 20px;
+  color: #f3e6cf;
+  background:
+    radial-gradient(130% 130% at 14% -12%, rgba(255, 224, 170, 0.16), transparent 55%),
+    linear-gradient(145deg, #35291d 0%, #2a2017 48%, #1c1510 100%);
+  border: 1px solid rgba(226, 195, 142, 0.22);
+  box-shadow:
+    0 2px 0 rgba(255, 231, 190, 0.1) inset,
+    0 0 0 1px rgba(0, 0, 0, 0.35) inset,
+    0 34px 64px rgba(0, 0, 0, 0.62),
+    0 12px 24px rgba(0, 0, 0, 0.45);
+  transform: rotate(-0.7deg);
+}
+
+.zma-loup-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 220, 170, 0.03) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 30px),
+    radial-gradient(90% 80% at 88% 108%, rgba(0, 0, 0, 0.36), transparent 62%),
+    radial-gradient(60% 60% at 0% 0%, rgba(255, 222, 172, 0.1), transparent 60%);
+  opacity: 0.85;
+}
+
+.zma-loup-profile {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.zma-loup-portrait {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(1.4deg);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.48));
+}
+
+.zma-loup-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.zma-loup-meta {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+
+.zma-loup-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: rgba(232, 207, 166, 0.62);
+}
+
+.zma-loup-name {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #f8edda;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.zma-loup-gender {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f4e2bd;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zma-loup-gender-ic {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.zma-loup-gender[data-gender="female"] {
+  border: 0;
+  background: transparent;
+  color: #f6c6d3;
+}
+
+.zma-loup-edit-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 195, 142, 0.26);
+  background: rgba(255, 240, 214, 0.08);
+  color: #f2e3c8;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zma-loup-edit-btn svg { width: 20px; height: 20px; }
+
+.zma-loup-edit-btn:hover {
+  background: rgba(255, 240, 214, 0.16);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
+}
+
+.zma-loup-edit-btn:active { transform: scale(0.94); }
+
+.zma-loup-hint {
+  margin: 0;
+  max-width: 420px;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* أزرار أسفل الشاشة */
+.zma-loup-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.zma-loup-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zma-loup-action svg { width: 20px; height: 20px; flex: none; }
+
+.zma-loup-action.is-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0a0b0d;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 255, 255, 0.16);
+}
+
+.zma-loup-action.is-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.zma-loup-action:hover { transform: translateY(-1px); }
+.zma-loup-action:active { transform: scale(0.985); }
+
+.zma-loup-action:focus-visible,
+.zma-loup-back:focus-visible,
+.zma-loup-edit-btn:focus-visible,
+.zma-loup-edit-close:focus-visible,
+.zma-loup-image:focus-visible,
+.zma-loup-seg button:focus-visible,
+.zma-loup-edit-actions button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+}
+
+/* لوحة التعديل */
+.zma-loup-edit {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(3, 4, 6, 0.66);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  direction: inherit;
+}
+
+.zma-loup-edit.is-open {
+  display: flex;
+  animation: zmaLoupFade 0.22s ease both;
+}
+
+.zma-loup-edit-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100% - 8px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #171a20, #0b0d11);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.62);
+  color: #f8fafc;
+  animation: zmaLoupSheetIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes zmaLoupSheetIn {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.zma-loup-edit-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.zma-loup-edit-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: -6px;
+  padding-inline: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.zma-loup-edit-body::-webkit-scrollbar { width: 6px; height: 0; }
+.zma-loup-edit-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.zma-loup-edit-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.zma-loup-edit-close {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+.zma-loup-edit-close:hover { background: rgba(255, 255, 255, 0.12); }
+.zma-loup-edit-close:active { transform: scale(0.94); }
+
+.zma-loup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.zma-loup-field > span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+#zmaLoupNameInput {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+#zmaLoupNameInput::placeholder { color: rgba(255, 255, 255, 0.34); }
+
+#zmaLoupNameInput:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.zma-loup-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.zma-loup-seg button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zma-loup-seg button.is-active {
+  background: #ffffff;
+  color: #0a0b0d;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.zma-loup-images {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zma-loup-image {
+  position: relative;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: transparent;
+  overflow: visible;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
+}
+
+.zma-loup-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.zma-loup-image:hover { transform: scale(1.06); }
+
+.zma-loup-image.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14), 0 8px 18px rgba(0, 0, 0, 0.42);
+}
+
+.zma-loup-image.is-active::after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #0b0d11;
+  background: #ffffff;
+  color: #0a0b0d;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.zma-loup-edit-actions {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.zma-loup-edit-actions button {
+  flex: 1;
+  min-height: 50px;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease;
+}
+
+.zma-loup-edit-actions button:active { transform: scale(0.98); }
+
+[data-loup-edit-cancel] {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+[data-loup-edit-save] {
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #0a0b0d;
+}
+
+html[dir="rtl"] .zma-loup-scroll,
+html[dir="rtl"] .zma-loup-actions,
+html[dir="rtl"] .zma-loup-edit {
+  direction: rtl;
+}
+
+@media (max-width: 480px) {
+  .zma-loup-top { padding-inline: 14px; }
+  .zma-loup-scroll { padding: 24px 14px 16px; }
+  .zma-loup-paper { padding: 18px 16px; border-radius: 16px; }
+  .zma-loup-profile { gap: 12px; }
+  .zma-loup-portrait { width: 92px; height: 92px; }
+  .zma-loup-images { gap: 8px; }
+  .zma-loup-name { font-size: 1.24rem; }
+  .zma-loup-edit-btn { width: 40px; height: 40px; }
+  .zma-loup-edit-btn svg { width: 18px; height: 18px; }
+  .zma-loup-actions { padding-inline: 14px; }
+  .zma-loup-edit { padding-inline: 10px; }
+  .zma-loup-edit-card { padding: 16px; border-radius: 20px; }
+  .zma-loup-edit-head { margin-bottom: 12px; }
+  .zma-loup-field { margin-bottom: 12px; }
+  #zmaLoupNameInput { min-height: 46px; }
+  .zma-loup-seg button { min-height: 40px; }
+  .zma-loup-edit-actions button { min-height: 46px; }
+}
+
+@media (max-height: 560px) {
+  .zma-loup-scroll { align-items: flex-start; }
+  .zma-loup-stage { margin: 0; }
+  .zma-loup-portrait { width: 80px; height: 80px; }
+  .zma-loup-hint { display: none; }
+  .zma-loup-action { min-height: 48px; padding: 11px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zma-loup.is-open,
+  .zma-loup-edit.is-open,
+  .zma-loup-edit-card { animation: none; }
+  .zma-loup-paper,
+  .zma-loup-portrait { transform: none; }
+  .zma-loup-action,
+  .zma-loup-edit-btn,
+  .zma-loup-back { transition: none; }
+}
+
+/* ============================================================
+   LOUP-GAROU · الغرف واللعب
+   ============================================================ */
+
+body.is-loup-game-open { overflow: hidden; }
+
+.loup-room {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  color: #f8fafc;
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  background:
+    radial-gradient(120% 80% at 50% -18%, rgba(255, 255, 255, 0.11), transparent 58%),
+    radial-gradient(90% 60% at 50% 115%, rgba(176, 132, 58, 0.18), transparent 64%),
+    radial-gradient(60% 45% at 8% 32%, rgba(96, 165, 250, 0.06), transparent 72%),
+    #07080b;
+}
+
+.loup-room.is-open {
+  display: block;
+  animation: loupFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loup-room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.05) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.035) 0 0.8px, transparent 1.4px);
+  background-size: 7px 7px, 11px 11px;
+  opacity: 0.5;
+}
+
+@keyframes loupFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.loup-screen {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.loup-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.loup-icon-btn svg { width: 20px; height: 20px; }
+.loup-icon-btn.is-sm { width: 34px; height: 34px; border-radius: 10px; }
+.loup-icon-btn.is-sm svg { width: 16px; height: 16px; }
+.loup-icon-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); }
+.loup-icon-btn:active { transform: scale(0.93); }
+
+.loup-head-text-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.loup-head-text-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); }
+.loup-head-text-btn:active { transform: scale(0.95); }
+.loup-head-text-btn.is-danger { border-color: rgba(248, 113, 113, 0.36); background: rgba(248, 113, 113, 0.12); color: #fecaca; }
+.loup-head-text-btn.is-danger:hover { background: rgba(248, 113, 113, 0.2); border-color: rgba(248, 113, 113, 0.55); }
+
+.loup-head-spacer { width: 42px; height: 42px; flex: 0 0 auto; }
+
+/* ---------- إنشاء / انضمام ---------- */
+
+.loup-form-view,
+.loup-reveal,
+.loup-lobby,
+.loup-game {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.loup-form-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 8px;
+  direction: ltr;
+}
+
+.loup-form-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+.loup-kicker {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(248, 250, 252, 0.5);
+}
+
+.loup-form-heading h1 {
+  margin: 2px 0 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.loup-form-heading p {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: rgba(248, 250, 252, 0.62);
+}
+
+.loup-form-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.loup-form-scroll::-webkit-scrollbar,
+.loup-lobby-scroll::-webkit-scrollbar,
+.loup-reveal-scroll::-webkit-scrollbar,
+.loup-grid-scroll::-webkit-scrollbar,
+.loup-chat-list::-webkit-scrollbar { width: 6px; height: 0; }
+
+.loup-form-scroll::-webkit-scrollbar-thumb,
+.loup-lobby-scroll::-webkit-scrollbar-thumb,
+.loup-reveal-scroll::-webkit-scrollbar-thumb,
+.loup-grid-scroll::-webkit-scrollbar-thumb,
+.loup-chat-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.loup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.loup-field { display: flex; flex-direction: column; gap: 8px; }
+
+.loup-field > span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.74);
+}
+
+.loup-field input,
+.loup-chat-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 13px;
+  background: rgba(6, 8, 12, 0.62);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.loup-field input::placeholder,
+.loup-chat-form input::placeholder { color: rgba(248, 250, 252, 0.34); }
+
+.loup-field input:focus,
+.loup-chat-form input:focus {
+  border-color: rgba(255, 210, 74, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 210, 74, 0.12);
+}
+
+.loup-code-input {
+  text-align: center;
+  font-family: "Space Grotesk", "Cairo", monospace !important;
+  font-size: 1.35rem !important;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+}
+
+.loup-pass-row { display: flex; gap: 8px; }
+.loup-pass-row input { flex: 1 1 auto; min-width: 0; }
+
+.loup-mini-btn {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.loup-mini-btn:hover { background: rgba(255, 255, 255, 0.13); }
+.loup-mini-btn:active { transform: scale(0.96); }
+.loup-mini-btn.is-danger { border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.14); color: #fecaca; }
+
+.loup-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.loup-chip {
+  min-width: 52px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(248, 250, 252, 0.78);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.loup-chip:hover { background: rgba(255, 255, 255, 0.1); }
+
+.loup-chip.is-active {
+  border-color: rgba(255, 210, 74, 0.65);
+  background: linear-gradient(180deg, rgba(255, 210, 74, 0.24), rgba(255, 210, 74, 0.1));
+  color: #ffe9a6;
+  box-shadow: 0 8px 22px rgba(255, 210, 74, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.loup-fixed-tag {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(248, 250, 252, 0.55);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.loup-submit {
+  min-height: 52px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffd873, #d9a63a);
+  color: #241a06;
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(217, 166, 58, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.loup-submit:hover { filter: brightness(1.04); box-shadow: 0 18px 36px rgba(217, 166, 58, 0.36); }
+.loup-submit:active { transform: scale(0.985); }
+.loup-submit:disabled { opacity: 0.55; cursor: default; filter: grayscale(0.3); }
+
+.loup-loading-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  color: rgba(248, 250, 252, 0.7);
+  font-size: 0.88rem;
+}
+
+.loup-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #ffd24a;
+  border-radius: 50%;
+  animation: loupSpin 0.9s linear infinite;
+}
+
+@keyframes loupSpin { to { transform: rotate(360deg); } }
+
+/* ---------- الانتظار ---------- */
+
+.loup-lobby-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 8px;
+  direction: ltr;
+}
+
+.loup-lobby-heading { flex: 1 1 auto; min-width: 0; text-align: center; }
+.loup-lobby-heading h1 { margin: 2px 0 0; font-size: 1.18rem; font-weight: 800; }
+
+.loup-lobby-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 16px 18px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.loup-room-card {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.loup-room-name {
+  margin: 0 0 14px;
+  font-size: 1.18rem;
+  font-weight: 900;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.loup-room-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 280px;
+  margin: 0 auto;
+  gap: 10px;
+}
+
+.loup-fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.loup-fact > span { width: 100%; font-size: 0.64rem; font-weight: 700; color: rgba(248, 250, 252, 0.5); }
+.loup-fact > b { font-size: 1rem; font-weight: 800; word-break: break-word; }
+
+.loup-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.loup-copy-btn svg { width: 14px; height: 14px; }
+
+.loup-room-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.loup-room-pills span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.loup-start-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 16px;
+  background: rgba(127, 29, 29, 0.24);
+  color: #fecaca;
+  font-size: 0.8rem;
+  font-weight: 700;
+  animation: loupStartGlow 1s ease-in-out infinite;
+}
+
+.loup-start-number {
+  min-width: 46px;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #fff;
+  animation: loupStartPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes loupStartGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(248, 113, 113, 0); }
+  50% { box-shadow: 0 0 26px rgba(248, 113, 113, 0.28); }
+}
+
+@keyframes loupStartPop {
+  0% { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.loup-waiting-note,
+.loup-share-note {
+  max-width: 520px;
+  margin: 12px auto 0;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.loup-waiting-note { color: rgba(248, 250, 252, 0.72); font-weight: 700; }
+.loup-share-note { color: rgba(248, 250, 252, 0.42); margin-top: 4px; }
+
+.loup-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+  margin: 14px auto 0;
+}
+
+.loup-slot-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 70px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  color: rgba(248, 250, 252, 0.34);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.loup-slot-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.loup-slot-plus svg { width: 14px; height: 14px; }
+
+.loup-lobby-actions {
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(6, 7, 10, 0.7);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.loup-ghost-btn,
+.loup-danger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 13px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.loup-ghost-btn { border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: #f1f5f9; }
+.loup-danger-btn { border: 1px solid rgba(248, 113, 113, 0.36); background: rgba(248, 113, 113, 0.12); color: #fecaca; }
+.loup-start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #ffe08a, #d9a63a);
+  color: #1a1305;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(217, 166, 58, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.loup-start-btn:hover { filter: brightness(1.05); }
+.loup-start-btn:active { transform: scale(0.97); }
+.loup-start-btn:disabled { opacity: 0.48; cursor: default; filter: grayscale(0.25); }
+.loup-ghost-btn svg, .loup-danger-btn svg { width: 17px; height: 17px; }
+.loup-ghost-btn:active, .loup-danger-btn:active { transform: scale(0.97); }
+
+/* ---------- بطاقة اللاعب ---------- */
+
+.loup-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 8px;
+  font: inherit;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  color: #f8fafc;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease, opacity 0.25s ease;
+}
+
+.loup-lobby-card { min-height: 70px; padding: 10px; flex-direction: row; gap: 10px; justify-content: flex-start; }
+.loup-lobby-card.is-me { border-color: rgba(255, 210, 74, 0.42); background: linear-gradient(170deg, rgba(255, 210, 74, 0.16), rgba(255, 210, 74, 0.04)); }
+
+.loup-card-avatar {
+  display: block;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: #111318;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.loup-card-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.loup-card-name {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loup-you { font-size: 0.6rem; font-weight: 700; color: rgba(255, 224, 138, 0.8); }
+
+.loup-card-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(8, 9, 13, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
+.loup-card-badge svg { width: 12px; height: 12px; }
+.loup-card-badge.is-host { top: 5px; inset-inline-end: 5px; color: #ffd24a; border-color: rgba(255, 210, 74, 0.42); }
+.loup-card-badge.is-mayor { top: 5px; inset-inline-start: 5px; color: #ffd24a; border-color: rgba(255, 210, 74, 0.5); background: rgba(61, 45, 8, 0.85); }
+.loup-card-badge.is-offline { bottom: 5px; inset-inline-end: 5px; color: #f87171; border-color: rgba(248, 113, 113, 0.48); background: rgba(52, 10, 10, 0.9); }
+
+/* ---------- كشف الدور ---------- */
+
+.loup-reveal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 4px;
+  direction: ltr;
+}
+
+.loup-reveal-tag {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(248, 250, 252, 0.7);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.loup-reveal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 18px calc(26px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+}
+
+.loup-reveal-title { margin: 6px 0 0; font-size: 1.4rem; font-weight: 900; text-align: center; }
+.loup-reveal-sub { margin: 4px 0 14px; font-size: 0.78rem; color: rgba(248, 250, 252, 0.58); text-align: center; }
+
+.loup-role-card {
+  position: relative;
+  width: min(78vw, 310px);
+  aspect-ratio: 3 / 4;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #101216;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  animation: loupRoleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes loupRoleIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.loup-role-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.loup-role-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.06) 38%, rgba(0, 0, 0, 0.82) 100%);
+  pointer-events: none;
+}
+
+.loup-role-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 14px 18px;
+  text-align: center;
+}
+
+.loup-role-caption small { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.66); }
+.loup-role-caption b { font-size: 1.35rem; font-weight: 900; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7); }
+
+.loup-ability-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 340px);
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.loup-ability-caret { display: inline-flex; transform: rotate(-90deg); transition: transform 0.2s ease; }
+.loup-ability-caret.is-open { transform: rotate(90deg); }
+.loup-ability-caret svg { width: 14px; height: 14px; }
+
+.loup-ability-text {
+  width: min(100%, 340px);
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(248, 250, 252, 0.74);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.loup-confirm-role { width: min(100%, 340px); margin-top: 14px; }
+
+/* ---------- اللعب ---------- */
+
+.loup-game-head {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 8px;
+  direction: ltr;
+}
+
+.loup-head-settings { justify-self: start; }
+
+.loup-phase {
+  min-width: 0;
+  text-align: center;
+  direction: inherit;
+}
+
+.loup-phase-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.loup-phase-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+
+.loup-phase-icon svg { width: 20px; height: 20px; }
+.loup-phase-icon.is-day { filter: drop-shadow(0 0 8px rgba(255, 210, 74, 0.4)); }
+.loup-phase-icon.is-night { filter: drop-shadow(0 0 8px rgba(226, 232, 240, 0.35)); }
+
+.loup-phase-name {
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.loup-phase-timer {
+  margin-top: 2px;
+  font-family: "Space Grotesk", "Cairo", monospace;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  transition: color 0.2s ease;
+}
+
+.loup-phase-timer.is-idle { font-size: 1rem; color: rgba(248, 250, 252, 0.4); }
+.loup-phase-timer.is-danger { color: #f87171; animation: loupDangerPulse 1s ease-in-out infinite; }
+
+@keyframes loupDangerPulse {
+  0%, 100% { transform: scale(1); text-shadow: 0 0 0 rgba(248, 113, 113, 0); }
+  50% { transform: scale(1.08); text-shadow: 0 0 18px rgba(248, 113, 113, 0.55); }
+}
+
+.loup-phase-sub { margin-top: 1px; font-size: 0.66rem; font-weight: 700; color: rgba(248, 250, 252, 0.58); }
+.loup-vote-note { margin-top: 2px; font-size: 0.6rem; font-weight: 600; color: rgba(248, 250, 252, 0.4); }
+
+.loup-count {
+  justify-self: end;
+  min-width: 54px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: "Space Grotesk", "Cairo", monospace;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.loup-ended-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 14px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 210, 74, 0.34);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 210, 74, 0.18), rgba(255, 210, 74, 0.06));
+  color: #ffe9a6;
+  font-size: 0.82rem;
+}
+
+.loup-ended-icon { display: inline-flex; }
+.loup-ended-icon svg { width: 20px; height: 20px; }
+
+.loup-hint-wrap { padding: 8px 14px 4px; }
+
+.loup-hint {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+}
+
+.loup-hint-main { margin: 0; font-size: 0.78rem; font-weight: 800; line-height: 1.5; color: rgba(248, 250, 252, 0.9); }
+.loup-hint-sub { margin: 3px 0 0; font-size: 0.68rem; line-height: 1.5; color: rgba(248, 250, 252, 0.5); }
+
+.loup-skill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+
+.loup-skill-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(248, 250, 252, 0.78);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.loup-skill-btn.is-active { border-color: rgba(255, 210, 74, 0.6); background: rgba(255, 210, 74, 0.18); color: #ffe9a6; }
+.loup-skill-btn:disabled { opacity: 0.4; cursor: default; }
+
+.loup-grid-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 12px 12px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.loup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.loup-game-card {
+  min-height: 112px;
+  padding: 10px 8px 9px;
+  cursor: default;
+}
+
+.loup-game-card[data-loup-act="target"]:not([disabled]) { cursor: pointer; }
+
+.loup-game-card.is-selectable { border-color: rgba(255, 255, 255, 0.18); }
+.loup-game-card.is-selectable:active { transform: scale(0.97); }
+
+.loup-game-card.is-me {
+  border-color: rgba(255, 210, 74, 0.34);
+  background: linear-gradient(170deg, rgba(255, 210, 74, 0.12), rgba(255, 210, 74, 0.03));
+}
+
+.loup-game-card.is-target {
+  border-color: rgba(255, 210, 74, 0.75);
+  box-shadow: 0 0 0 2px rgba(255, 210, 74, 0.22), 0 10px 26px rgba(255, 210, 74, 0.14);
+  background: linear-gradient(170deg, rgba(255, 210, 74, 0.2), rgba(255, 210, 74, 0.06));
+}
+
+.loup-game-card.is-wolfmate {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: linear-gradient(170deg, rgba(127, 29, 29, 0.34), rgba(127, 29, 29, 0.12));
+}
+
+.loup-game-card.is-out {
+  opacity: 0.46;
+  filter: grayscale(0.72);
+}
+
+.loup-game-card.is-out .loup-card-avatar { border-color: rgba(248, 113, 113, 0.35); }
+
+.loup-game-card .loup-card-avatar {
+  width: 52px;
+  height: 52px;
+  border-width: 2px;
+}
+
+.loup-game-card .loup-card-name { font-size: 0.78rem; }
+
+.loup-card-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 14px;
+  width: 100%;
+}
+
+.loup-eq { display: none; align-items: flex-end; justify-content: center; gap: 3px; height: 12px; }
+.loup-eq i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+}
+
+.loup-game-card.is-speaking .loup-eq { display: flex; }
+.loup-game-card.is-speaking .loup-eq i:nth-child(1) { animation: loupEq 0.7s ease-in-out infinite; }
+.loup-game-card.is-speaking .loup-eq i:nth-child(2) { animation: loupEq 0.55s ease-in-out infinite 0.12s; }
+.loup-game-card.is-speaking .loup-eq i:nth-child(3) { animation: loupEq 0.82s ease-in-out infinite 0.24s; }
+
+@keyframes loupEq {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+.loup-card-out {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(127, 29, 29, 0.88);
+  color: #fecaca;
+  font-size: 0.56rem;
+  font-weight: 800;
+}
+
+.loup-card-wolf {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(127, 29, 29, 0.8);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.loup-card-wolf svg { width: 12px; height: 12px; }
+
+.loup-card-picked {
+  position: absolute;
+  bottom: 6px;
+  inset-inline-end: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd24a;
+  color: #241a06;
+}
+
+.loup-card-picked svg { width: 11px; height: 11px; stroke-width: 3; }
+
+/* ---------- الشريط السفلي ---------- */
+
+.loup-bar {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 7, 10, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  direction: ltr;
+}
+
+.loup-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.loup-bar-btn svg { width: 21px; height: 21px; }
+.loup-bar-btn:active { transform: scale(0.93); }
+
+.loup-mic.is-on {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: linear-gradient(180deg, rgba(74, 222, 128, 0.28), rgba(74, 222, 128, 0.12));
+  color: #bbf7d0;
+  box-shadow: 0 0 22px rgba(74, 222, 128, 0.2);
+}
+
+.loup-mic.is-blocked { opacity: 0.45; }
+
+.loup-bar-role {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  justify-self: center;
+}
+
+.loup-bar-role-art {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.loup-bar-role span {
+  min-width: 0;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- الدردشة ---------- */
+
+.loup-chat-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.55);
+  animation: loupFadeIn 0.2s ease both;
+}
+
+.loup-chat {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  max-height: 68%;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px 22px 0 0;
+  background: #0b0d12;
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.6);
+  animation: loupSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loup-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.loup-chat-head b { font-size: 0.9rem; }
+
+.loup-chat-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  overscroll-behavior: contain;
+}
+
+.loup-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 84%;
+  align-self: flex-start;
+}
+
+.loup-msg.is-own { align-self: flex-end; align-items: flex-end; }
+
+.loup-msg-name { font-size: 0.62rem; font-weight: 700; color: rgba(248, 250, 252, 0.46); }
+
+.loup-msg-body {
+  padding: 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px 12px 12px 4px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.loup-msg.is-own .loup-msg-body {
+  border-radius: 12px 12px 4px 12px;
+  border-color: rgba(255, 210, 74, 0.32);
+  background: rgba(255, 210, 74, 0.14);
+  color: #ffeec2;
+}
+
+.loup-chat-empty { margin: auto; font-size: 0.76rem; color: rgba(248, 250, 252, 0.36); text-align: center; }
+
+.loup-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.loup-chat-form input { flex: 1 1 auto; min-height: 44px; font-size: 0.86rem; }
+
+.loup-chat-form button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffd873, #d9a63a);
+  color: #241a06;
+  cursor: pointer;
+}
+
+.loup-chat-form button svg { width: 18px; height: 18px; }
+.loup-chat-form input:disabled { opacity: 0.5; }
+.loup-chat-form button:disabled { opacity: 0.4; filter: grayscale(0.5); cursor: default; }
+
+/* ---------- الإعدادات والتأكيد ---------- */
+
+.loup-modal-host { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+.loup-modal-host > * { pointer-events: auto; }
+
+.loup-sheet-backdrop,
+.loup-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  animation: loupFadeIn 0.2s ease both;
+}
+
+.loup-confirm-backdrop { align-items: center; padding: 18px; }
+
+.loup-sheet {
+  width: 100%;
+  max-width: 520px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px 22px 0 0;
+  background: #0b0d12;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.6);
+  animation: loupSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes loupSheetIn {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.loup-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.loup-sheet-head h3 { margin: 0; font-size: 1rem; font-weight: 900; }
+
+.loup-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+}
+
+.loup-set-row > svg { width: 16px; height: 16px; opacity: 0.4; transform: rotate(180deg); }
+.loup-set-label { display: flex; align-items: center; gap: 10px; }
+.loup-set-label svg { width: 19px; height: 19px; opacity: 0.78; }
+.loup-set-value { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: rgba(248, 250, 252, 0.5); }
+.loup-set-row.is-danger { color: #fca5a5; }
+.loup-set-row.is-danger .loup-set-label svg { opacity: 1; }
+
+.loup-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease;
+}
+
+.loup-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f8fafc;
+  transition: transform 0.2s ease;
+}
+
+.loup-switch.is-on { background: rgba(74, 222, 128, 0.6); }
+.loup-switch.is-on i { transform: translateX(18px); }
+
+.loup-confirm {
+  width: min(100%, 360px);
+  padding: 20px 18px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: #0d0f14;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  animation: loupConfirmIn 0.26s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes loupConfirmIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.loup-confirm-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.loup-confirm-ic svg { width: 21px; height: 21px; }
+.loup-seer-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(226, 232, 240, 0.28);
+}
+.loup-seer-eye svg { width: 22px; height: 22px; }
+.loup-seer-line { font-size: 0.94rem !important; font-weight: 800; color: #ffe9a6 !important; }
+.loup-seer-modal h3 { margin: 10px 0 6px; font-size: 1rem; font-weight: 900; }
+.loup-confirm p { margin: 0 0 16px; font-size: 0.78rem; line-height: 1.6; color: rgba(248, 250, 252, 0.6); }
+
+.loup-confirm-actions { display: flex; gap: 8px; }
+.loup-confirm-actions button {
+  flex: 1 1 0;
+  min-height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.loup-confirm-actions button.is-danger {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.16);
+  color: #fecaca;
+}
+
+.loup-confirm-actions button:disabled { opacity: 0.55; }
+
+/* ---------- التوست ---------- */
+
+.loup-toasts {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  z-index: 2050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.loup-float-toast {
+  max-width: min(92vw, 420px);
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(12, 14, 19, 0.92);
+  color: #f8fafc;
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: loupToastRise 4.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loup-float-toast.is-ok { border-color: rgba(74, 222, 128, 0.4); color: #bbf7d0; }
+.loup-float-toast.is-error { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+.loup-float-toast.is-event { border-color: rgba(255, 210, 74, 0.4); color: #ffe9a6; }
+
+@keyframes loupToastRise {
+  0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+  9% { opacity: 1; transform: translateY(0) scale(1); }
+  82% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-26px) scale(0.98); }
+}
+
+/* ---------- زر العودة إلى الغرفة بجانب الإشعارات ---------- */
+
+.zma-loup-return-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 210, 74, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(42, 35, 20, 0.92), rgba(18, 16, 12, 0.92));
+  color: #ffe9a6;
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 233, 166, 0.12);
+  transition: background-color 0.2s ease, transform 0.18s ease, border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zma-loup-return-btn[hidden] { display: none !important; }
+.zma-loup-return-btn:hover { background: rgba(255, 210, 74, 0.14); border-color: rgba(255, 210, 74, 0.65); }
+.zma-loup-return-btn:active { transform: scale(0.95); }
+
+.loup-audio-sink { position: fixed; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; inset: auto 0 0 0; }
+.loup-remote-audio { width: 1px; height: 1px; }
+
+/* ---------- الاستجابة ---------- */
+
+@media (min-width: 700px) {
+  .loup-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .loup-lobby-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1000px) {
+  .loup-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 900px; }
+  .loup-lobby-grid { max-width: 700px; }
+}
+
+@media (max-width: 380px) {
+  .loup-form-head, .loup-lobby-head, .loup-reveal-head { padding-inline: 12px; }
+  .loup-head-text-btn { padding: 0 9px; font-size: 0.64rem; }
+  .loup-form-scroll { padding-inline: 12px; }
+  .loup-form { padding: 14px; gap: 13px; border-radius: 18px; }
+  .loup-field input { min-height: 46px; }
+  .loup-mini-btn { padding-inline: 10px; font-size: 0.72rem; }
+  .loup-game-head { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px; padding-inline: 10px; }
+  .loup-icon-btn { width: 38px; height: 38px; border-radius: 11px; }
+  .loup-head-spacer { width: 38px; height: 38px; }
+  .loup-phase-name { font-size: 0.84rem; }
+  .loup-phase-timer { font-size: 1.32rem; }
+  .loup-count { min-width: 46px; padding: 5px 7px; font-size: 0.76rem; }
+  .zma-loup-return-btn { min-height: 38px; padding: 0 11px; font-size: 0.7rem; }
+  .loup-hint-wrap { padding-inline: 10px; }
+  .loup-hint { padding: 8px 10px; }
+  .loup-hint-main { font-size: 0.72rem; }
+  .loup-grid-scroll { padding-inline: 9px; }
+  .loup-grid { gap: 7px; }
+  .loup-game-card { min-height: 102px; }
+  .loup-game-card .loup-card-avatar { width: 46px; height: 46px; }
+  .loup-game-card .loup-card-name { font-size: 0.72rem; }
+  .loup-bar { grid-template-columns: 44px minmax(0, 1fr) 44px; padding-inline: 10px; gap: 7px; }
+  .loup-bar-btn { width: 44px; height: 44px; }
+  .loup-bar-role { padding: 5px 9px; }
+  .loup-bar-role-art { width: 23px; height: 23px; }
+  .loup-bar-role span { font-size: 0.7rem; }
+  .loup-room-facts { grid-template-columns: 1fr; }
+  .loup-lobby-grid { gap: 8px; }
+  .loup-card-name { font-size: 0.76rem; }
+  .loup-card-avatar { width: 42px; height: 42px; }
+  .loup-lobby-card { min-height: 64px; }
+}
+
+@media (max-height: 620px) {
+  .loup-hint-wrap { padding-top: 4px; }
+  .loup-hint { padding: 7px 10px; }
+  .loup-hint-sub { display: none; }
+  .loup-game-card { min-height: 92px; }
+  .loup-game-card .loup-card-avatar { width: 42px; height: 42px; }
+  .loup-phase-timer { font-size: 1.25rem; }
+  .loup-reveal-sub { margin-bottom: 8px; }
+  .loup-role-card { width: min(58vw, 210px); }
+  .loup-ability-btn { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loup-room.is-open,
+  .loup-role-card,
+  .loup-start-countdown,
+  .loup-start-number,
+  .loup-phase-timer.is-danger,
+  .loup-game-card.is-speaking .loup-eq i,
+  .loup-float-toast,
+  .loup-chat,
+  .loup-sheet,
+  .loup-confirm {
+    animation: none !important;
+  }
+  .loup-float-toast { opacity: 1; }
+}

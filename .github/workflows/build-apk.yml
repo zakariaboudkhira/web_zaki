@@ -35,12 +35,19 @@ jobs:
           cp -R index.html style.css manifest.json sw.js \
             logo-renzer.png icon-192.png icon-512.png icon-maskable-512.png \
             apple-touch-icon.png favicon-32.png chess-card.png \
-            loading.webp intro.webp css js chess-pieces www/
+            loading.webp intro.webp css js chess-pieces loupgarou www/
           # المقدمة ومؤشر التحميل يجب أن يكونا داخل الحزمة المحلية
           test -s www/intro.webp
           test -s www/loading.webp
           test -s www/js/brand-ui.js
           test -s www/js/app.js
+          test -s www/js/loup-garou.js
+          test -s www/loupgarou/loupgarou.jpg
+          test -s www/loupgarou/avatars/01.png
+          test -s www/loupgarou/avatars/18.png
+          test -s www/loupgarou/wolf.jpg
+          test -s www/loupgarou/wolf-fallback.svg
+          test -s www/loupgarou/witchermale.jpg
           ls -la www | head -40
 
       - name: Sync Capacitor Android (config + web assets)
