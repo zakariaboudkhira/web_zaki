@@ -154,6 +154,7 @@
     muted_by_phase: "loup.mutedByPhase",
     already_acted: "loup.errAlreadyActed",
     silenced: "loup.silenced",
+    not_wolf_leader: "loup.errNotLeader",
     no_role: "loup.errAction",
     "could not find the function": "loup.errNotReady",
     "schema cache": "loup.errNotReady",
@@ -840,7 +841,7 @@
       h: state.room.hunter_id,
       me: [me.user_id, me.name, me.role, me.confirmed, me.is_mayor, me.alive, me.mic, me.can_speak,
         me.audio, me.actions, me.potions, me.seer, me.wolf_teammates, me.silenced,
-        me.silence_used, me.infect_used],
+        me.silence_used, me.infect_used, me.is_wolf_leader, me.wolf_leader_id],
       pl: (state.players || []).map(function (p) {
         return [p.user_id, p.name, p.gender, p.avatar, p.alive, p.is_mayor, p.is_host,
           p.confirmed, p.disconnected, p.silenced, p.voice, p.mic];
@@ -1216,7 +1217,10 @@
       '<div class="loup-grid-scroll" id="loupGridScroll"><div class="loup-grid" id="loupGrid">' + cards + '</div></div>' +
       '<footer class="loup-bar" dir="ltr">' +
         '<button type="button" class="loup-bar-btn" data-loup-act="toggle-chat" aria-label="' + esc(t("loup.chat")) + '">' + ICON.chat + '</button>' +
-        '<div class="loup-bar-role">' + roleImgHtml(me.role, me.gender, "loup-bar-role-art") + '<span>' + esc(t("loup.role." + (me.role || "villager"))) + '</span></div>' +
+        '<div class="loup-bar-center">' +
+          '<div class="loup-bar-role">' + roleImgHtml(me.role, me.gender, "loup-bar-role-art") + '<span>' + esc(t("loup.role." + (me.role || "villager"))) + '</span></div>' +
+          barAbilityHtml() +
+        '</div>' +
         '<button type="button" class="loup-bar-btn loup-mic' + (micOn ? ' is-on' : '') + (micBlocked ? ' is-blocked' : '') + '" data-loup-act="toggle-mic" aria-label="' + esc(t(micOn ? "loup.micOff" : "loup.micOn")) + '">' + (micOn ? ICON.mic : ICON.micOff) + '</button>' +
       '</footer>' +
       chatHtml() +
@@ -1230,14 +1234,15 @@
     var mine = uid === String(me.user_id);
     var selected = selectedTarget() === uid;
     var selectable = canSelect(uid);
-    var wolfmate = phase === "night" && isWolfRole(me.role) && me.alive && arrHas(me.wolf_teammates, uid);
+    var viewerWolfNight = phase === "night" && isWolfRole(me.role) && me.alive;
+    var wolfCard = viewerWolfNight && (uid === String(me.user_id) || arrHas(me.wolf_teammates, uid));
     var silenced = !!p.silenced;
     var classes = ["loup-card", "loup-game-card"];
     if (mine) classes.push("is-me");
     if (!p.alive) classes.push("is-out");
     if (selected) classes.push("is-target");
     if (selectable) classes.push("is-selectable");
-    if (wolfmate) classes.push("is-wolfmate");
+    if (wolfCard) classes.push("is-wolfmate");
     if (silenced) classes.push("is-silenced");
 
     return '<button type="button" class="' + classes.join(" ") + '" data-uid="' + esc(uid) + '" data-loup-act="target" data-target="' + esc(uid) + '"' + (selectable ? '' : ' disabled') + ' aria-label="' + esc(p.name) + '">' +
@@ -1247,7 +1252,6 @@
       (!p.alive ? '<span class="loup-card-out">' + esc(t("loup.eliminated")) + '</span>' : '') +
       (p.is_mayor ? '<span class="loup-card-badge is-mayor" title="' + esc(t("loup.mayor")) + '" aria-label="' + esc(t("loup.mayor")) + '">' + ICON.crown + '</span>' : '') +
       (p.disconnected ? '<span class="loup-card-badge is-offline" title="' + esc(t("loup.disconnected")) + '" aria-label="' + esc(t("loup.disconnected")) + '">' + ICON.offline + '</span>' : '') +
-      (wolfmate ? '<span class="loup-card-wolf" title="' + esc(t("loup.teammates")) + '" aria-label="' + esc(t("loup.teammates")) + '">' + ICON.wolf + '</span>' : '') +
       (silenced ? '<span class="loup-card-silenced" title="' + esc(t("loup.silenced")) + '" aria-label="' + esc(t("loup.silenced")) + '">' + ICON.micOff + '</span>' : '') +
       (selected ? '<span class="loup-card-picked" aria-hidden="true">' + ICON.check + '</span>' : '') +
     '</button>';
@@ -1325,6 +1329,7 @@
       return uid !== String(me.user_id) && !arrHas(me.wolf_teammates, uid);
     }
     if (isWolfRole(me.role)) {
+      if (me.is_wolf_leader === false) return false;
       return uid !== String(me.user_id) && !arrHas(me.wolf_teammates, uid);
     }
     if (me.role === "salva") return true;
@@ -1388,15 +1393,22 @@
       if (!me.alive) {
         main = t("loup.hint.nightVillager");
       } else if (isWolfRole(me.role)) {
+        var leaderName = me.wolf_leader_name || "";
+        var hasLeader = typeof me.is_wolf_leader === "boolean";
         if (S.silenceMode) main = t("loup.hint.whiteChoose");
         else if (S.infectMode) main = t("loup.hint.blackChoose");
-        else main = nightAction && nightAction.type === "wolf_vote" && pickedName
+        else if (!hasLeader) main = nightAction && nightAction.type === "wolf_vote" && pickedName
           ? t("loup.hint.nightWolfVoted", { name: pickedName })
           : t("loup.hint.nightWolf");
+        else if (me.is_wolf_leader) main = nightAction && nightAction.type === "wolf_vote" && pickedName
+          ? t("loup.hint.nightWolfVoted", { name: pickedName })
+          : t("loup.hint.wolfLeaderChoose");
+        else main = t("loup.hint.wolfLeaderWait", { name: leaderName || "?" });
         var mates = (me.wolf_teammates || []).map(function (id) { return playerName(id); }).filter(Boolean);
-        sub = mates.length ? t("loup.hint.wolfmates", { names: mates.join("، ") }) : t("loup.hint.noWolfmates");
-        if (me.role === "whitewolf") extra = whiteWolfRowHtml();
-        else if (me.role === "blackwolf") extra = blackWolfRowHtml();
+        var subParts = [];
+        if (leaderName) subParts.push(t("loup.hint.wolfLeader", { name: leaderName }));
+        subParts.push(mates.length ? t("loup.hint.wolfmates", { names: mates.join("، ") }) : t("loup.hint.noWolfmates"));
+        sub = subParts.join(" · ");
       } else if (me.role === "salva") {
         main = nightAction && nightAction.type === "protect" && pickedName
           ? t("loup.hint.picked", { name: pickedName })
@@ -1427,7 +1439,6 @@
       else if (me.role === "whitewolf" && S.silenceMode) main = t("loup.hint.whiteChoose");
       else if (me.silenced) main = t("loup.hint.silenced");
       else main = t("loup.hint.day");
-      if (me.alive && me.role === "whitewolf") extra = whiteWolfRowHtml();
     } else if (phase === "voting") {
       if (!me.alive) main = t("loup.hint.voteDead");
       else {
@@ -1468,22 +1479,24 @@
     '</div>';
   }
 
-  function whiteWolfRowHtml() {
-    var used = !!(S.state.me && S.state.me.silence_used);
-    return '<div class="loup-skill-row">' +
-      '<button type="button" class="loup-skill-btn' + (S.silenceMode ? ' is-active' : '') + '" data-loup-act="silence-mode"' + (used && !S.silenceMode ? ' disabled' : '') + '>' +
-        esc(used ? t("loup.btn.silenceUsed") : t("loup.btn.silence")) +
-      '</button>' +
-    '</div>';
-  }
-
-  function blackWolfRowHtml() {
-    var used = !!(S.state.me && S.state.me.infect_used);
-    return '<div class="loup-skill-row">' +
-      '<button type="button" class="loup-skill-btn' + (S.infectMode ? ' is-active' : '') + '" data-loup-act="infect-mode"' + (used && !S.infectMode ? ' disabled' : '') + '>' +
-        esc(used ? t("loup.btn.infectUsed") : t("loup.btn.infect")) +
-      '</button>' +
-    '</div>';
+  function barAbilityHtml() {
+    if (!S.state || !S.state.me) return "";
+    var me = S.state.me;
+    var phase = S.state.room.phase;
+    if (!me.alive) return "";
+    if (me.role === "whitewolf" && (phase === "night" || phase === "day")) {
+      var silenceUsed = !!me.silence_used;
+      return '<button type="button" class="loup-bar-ability' + (S.silenceMode ? ' is-active' : '') + '" data-loup-act="silence-mode"' + (silenceUsed && !S.silenceMode ? ' disabled' : '') + '>' +
+        esc(silenceUsed ? t("loup.btn.silenceUsed") : t("loup.btn.silence")) +
+      '</button>';
+    }
+    if (me.role === "blackwolf" && phase === "night") {
+      var infectUsed = !!me.infect_used;
+      return '<button type="button" class="loup-bar-ability' + (S.infectMode ? ' is-active' : '') + '" data-loup-act="infect-mode"' + (infectUsed && !S.infectMode ? ' disabled' : '') + '>' +
+        esc(infectUsed ? t("loup.btn.infectUsed") : t("loup.btn.infect")) +
+      '</button>';
+    }
+    return "";
   }
 
   function canChatNow() {
@@ -2037,12 +2050,13 @@
         confirmed: false
       };
     });
-    return {
+    var model = {
       selectedIndex: 0,
       phase: "night",
       round: 1,
       winner: null,
       hunter_id: null,
+      wolfLeaderId: null,
       phase_ends_at: new Date(Date.now() + sandboxPhaseDuration("night")).toISOString(),
       players: players,
       actions: [],
@@ -2056,6 +2070,15 @@
       silencedRound: {},
       confirmations: {}
     };
+    model.wolfLeaderId = pickSandboxWolfLeader(model);
+    return model;
+  }
+
+  function pickSandboxWolfLeader(m) {
+    if (!m || !m.players) return null;
+    var wolves = m.players.filter(function (p) { return p.alive && isWolfRole(p.role); });
+    if (!wolves.length) return null;
+    return String(wolves[Math.floor(Math.random() * wolves.length)].user_id);
   }
 
   function sandboxIdList(ids) {
@@ -2162,11 +2185,18 @@
     }
 
     var wolfmates = [];
-    if (isWolfRole(selected.role) && selected.alive && phase === "night") {
+    var leaderId = (phase === "night" && m.wolfLeaderId) ? String(m.wolfLeaderId) : null;
+    var leaderP = leaderId ? m.players.filter(function (p) {
+      return p.alive && isWolfRole(p.role) && String(p.user_id) === leaderId;
+    })[0] : null;
+    if (!leaderP) leaderId = null;
+    var viewerWolfNight = phase === "night" && isWolfRole(selected.role) && selected.alive;
+    if (viewerWolfNight) {
       wolfmates = sandboxIdList(m.players.filter(function (p) {
         return p.alive && isWolfRole(p.role) && String(p.user_id) !== selectedId;
       }).map(function (p) { return p.user_id; }));
     }
+    var isLeader = !!(viewerWolfNight && leaderId && leaderId === selectedId);
 
     var silenceUsed = (m.actions || []).some(function (a) {
       return a.round === round && a.actor_id === selectedId && a.type === "silence";
@@ -2225,7 +2255,10 @@
         silence_used: silenceUsed,
         infect_used: !!m.infectUsed[selectedId],
         infected: !!m.infected[selectedId],
-        wolf_teammates: wolfmates
+        wolf_teammates: wolfmates,
+        is_wolf_leader: isLeader,
+        wolf_leader_id: viewerWolfNight ? leaderId : null,
+        wolf_leader_name: (viewerWolfNight && leaderP) ? leaderP.name : null
       },
       players: players,
       events: [],
@@ -2338,6 +2371,7 @@
     m.actions = [];
     if (phase === "reveal" || phase === "mayor") m.round = 0;
     else if (!m.round) m.round = 1;
+    m.wolfLeaderId = phase === "night" ? pickSandboxWolfLeader(m) : null;
     m.winner = phase === "ended" ? "wolves" : null;
     if (phase === "reveal") m.confirmations = {};
     if (phase === "hunter") {
@@ -2473,6 +2507,7 @@
       }
       if (atype === "wolf_vote") {
         if (!isWolfRole(me.role)) return fail("loup.errAction");
+        if (String(m.wolfLeaderId || "") !== meId) return fail("loup.errNotLeader");
         if (!aliveTarget() || targetId === meId || isWolfRole(targetPlayer.role)) return fail("loup.errTarget");
         addAction("wolf_vote", targetId);
         return finish();
