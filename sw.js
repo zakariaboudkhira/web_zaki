@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaki-pwa-v86";
+const CACHE_NAME = "zaki-pwa-v87";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -35,6 +35,8 @@ const CORE_ASSETS = [
   "./loupgarou/villagermale.jpg",
   "./loupgarou/witcherfemale.jpg",
   "./loupgarou/witchermale.jpg",
+  "./loupgarou/whitewolf.jpg",
+  "./loupgarou/blackwolf.jpg",
   "./loupgarou/wolf.jpg",
   "./loupgarou/wolf-fallback.svg",
   "./loupgarou/avatars/01.png",

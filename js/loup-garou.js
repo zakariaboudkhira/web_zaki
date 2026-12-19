@@ -153,6 +153,7 @@
     game_ended: "loup.errEnded",
     muted_by_phase: "loup.mutedByPhase",
     already_acted: "loup.errAlreadyActed",
+    silenced: "loup.silenced",
     no_role: "loup.errAction",
     "could not find the function": "loup.errNotReady",
     "schema cache": "loup.errNotReady",
@@ -194,6 +195,11 @@
     seerResult: null,
     confirmBusy: false,
     leaving: false,
+    silenceMode: false,
+    infectMode: false,
+    sandbox: false,
+    sandboxModel: null,
+    sandboxSaved: null,
     draft: {
       createName: "",
       createPass: "",
@@ -272,6 +278,10 @@
 
   /* ---------- أدوار وصور ---------- */
 
+  function isWolfRole(role) {
+    return role === "wolf" || role === "whitewolf" || role === "blackwolf";
+  }
+
   function roleCandidates(role, gender) {
     var g = gender === "female" ? "female" : "male";
     var other = g === "female" ? "male" : "female";
@@ -279,16 +289,23 @@
     function add(path) {
       if (list.indexOf(path) === -1) list.push(path);
     }
-    ROLE_EXT.forEach(function (ext) { add("loupgarou/" + role + g + ext); });
-    if (role === "wolf") {
-      ROLE_EXT.forEach(function (ext) { add("loupgarou/wolf" + other + ext); });
-      ROLE_EXT.forEach(function (ext) { add("loupgarou/wolf" + ext); });
-      add("loupgarou/wolf-fallback.svg");
-    } else {
+    if (role === "wolf" || role === "whitewolf" || role === "blackwolf") {
       ROLE_EXT.forEach(function (ext) { add("loupgarou/" + role + ext); });
-      ROLE_EXT.forEach(function (ext) { add("loupgarou/" + role + other + ext); });
-      add("loupgarou/loupgarou.jpg");
+      if (role === "wolf") {
+        ROLE_EXT.forEach(function (ext) { add("loupgarou/wolf" + g + ext); });
+        ROLE_EXT.forEach(function (ext) { add("loupgarou/wolf" + other + ext); });
+        add("loupgarou/wolf-fallback.svg");
+      } else {
+        add("loupgarou/" + role + g + ".jpg");
+        add("loupgarou/" + role + other + ".jpg");
+        add("loupgarou/loupgarou.jpg");
+      }
+      return list;
     }
+    ROLE_EXT.forEach(function (ext) { add("loupgarou/" + role + g + ext); });
+    ROLE_EXT.forEach(function (ext) { add("loupgarou/" + role + ext); });
+    ROLE_EXT.forEach(function (ext) { add("loupgarou/" + role + other + ext); });
+    add("loupgarou/loupgarou.jpg");
     return list;
   }
 
@@ -590,6 +607,8 @@
     S.confirmLeave = false;
     S.confirmCloseRoom = false;
     S.chatOpen = false;
+    S.silenceMode = false;
+    S.infectMode = false;
     showRoot();
     render();
     setTimeout(function () {
@@ -606,6 +625,8 @@
     S.confirmLeave = false;
     S.confirmCloseRoom = false;
     S.chatOpen = false;
+    S.silenceMode = false;
+    S.infectMode = false;
     showRoot();
     render();
     setTimeout(function () {
@@ -616,6 +637,17 @@
 
   function showRoom() {
     ensureInit();
+    if (S.sandbox) {
+      if (!S.state) return false;
+      S.minimized = false;
+      S.open = true;
+      S.view = "room";
+      hidePill();
+      closeProfileOverlay();
+      showRoot();
+      render();
+      return true;
+    }
     if (!S.roomId || !S.state) return false;
     S.minimized = false;
     S.open = true;
@@ -630,7 +662,7 @@
   }
 
   function minimizeRoom() {
-    if (!S.roomId) return;
+    if (!S.roomId && !S.sandbox) return;
     S.minimized = true;
     S.settingsOpen = false;
     S.confirmLeave = false;
@@ -646,6 +678,9 @@
 
   function enterRoom(state) {
     if (!state || !state.room) return;
+    S.sandbox = false;
+    S.sandboxModel = null;
+    S.sandboxSaved = null;
     S.roomId = state.room.id;
     S.state = state;
     S.clockOffset = Date.parse(state.server_now) - Date.now();
@@ -662,6 +697,8 @@
     S.chatDraft = "";
     S.roleAbilityOpen = false;
     S.witcherMode = null;
+    S.silenceMode = false;
+    S.infectMode = false;
     S.seerShown = "";
     S.seerResult = null;
     S.micWanted = false;
@@ -682,7 +719,7 @@
   }
 
   function restoreSession() {
-    if (S.roomId || S.view) return;
+    if (S.sandbox || S.roomId || S.view) return;
     var saved = readSession();
     if (!saved || !saved.roomId) return;
     rawRpc("loup_get_state", { p_room_id: saved.roomId }).then(function (state) {
@@ -801,11 +838,12 @@
       t: state.room.total_count,
       a: state.room.alive_count,
       h: state.room.hunter_id,
-      me: [me.role, me.confirmed, me.is_mayor, me.alive, me.mic, me.can_speak,
-        me.audio, me.actions, me.potions, me.seer, me.wolf_teammates],
+      me: [me.user_id, me.name, me.role, me.confirmed, me.is_mayor, me.alive, me.mic, me.can_speak,
+        me.audio, me.actions, me.potions, me.seer, me.wolf_teammates, me.silenced,
+        me.silence_used, me.infect_used],
       pl: (state.players || []).map(function (p) {
         return [p.user_id, p.name, p.gender, p.avatar, p.alive, p.is_mayor, p.is_host,
-          p.confirmed, p.disconnected, p.voice, p.mic];
+          p.confirmed, p.disconnected, p.silenced, p.voice, p.mic];
       }),
       ev: (state.events || []).length,
       evl: (state.events && state.events.length) ? state.events[state.events.length - 1].id : 0,
@@ -841,6 +879,8 @@
         S.confirmCloseRoom = false;
       }
       S.witcherMode = null;
+      S.silenceMode = false;
+      S.infectMode = false;
       S.lastTransmit = null;
       if (state.room.phase === "reveal") S.roleAbilityOpen = false;
       if (state.me && state.me.audio && !state.me.audio.can_speak) {
@@ -875,10 +915,12 @@
     if (S.open && changed) render();
     else updateTick();
 
-    applyLocalTransmitState();
-    reconcileVoice();
-    applyRemoteGating();
-    syncServerMic();
+    if (!S.sandbox) {
+      applyLocalTransmitState();
+      reconcileVoice();
+      applyRemoteGating();
+      syncServerMic();
+    }
     updateReturnPill();
     updateSpeakingClasses();
   }
@@ -1065,14 +1107,27 @@
     '</div>';
   }
 
+  function sandboxSwitchBtnHtml() {
+    if (!S.sandbox || !S.sandboxModel) return "";
+    var total = (S.sandboxModel.players || []).length;
+    var idx = S.sandboxModel.selectedIndex || 0;
+    var me = S.state && S.state.me;
+    var tip = me ? (me.name + " · " + t("loup.role." + me.role)) : t("loup.sandbox.switch");
+    return '<button type="button" class="loup-sandbox-switch" data-loup-act="sandbox-switch" title="' + esc(tip) + '" aria-label="' + esc(t("loup.sandbox.switch")) + '">' +
+      ICON.users + '<span>' + esc(t("loup.sandbox.switchBtn", { n: idx + 1, total: total })) + '</span>' +
+    '</button>';
+  }
+
   function revealViewHtml() {
     var me = S.state.me;
     var role = me.role || "villager";
     var ability = S.roleAbilityOpen;
     return '<div class="loup-reveal">' +
       '<header class="loup-reveal-head" dir="ltr">' +
-        '<button type="button" class="loup-icon-btn" data-loup-act="open-settings" aria-label="' + esc(t("loup.settings")) + '">' + ICON.gear + '</button>' +
-        '<span class="loup-head-spacer" aria-hidden="true"></span>' +
+        '<div class="loup-head-left">' +
+          '<button type="button" class="loup-icon-btn" data-loup-act="open-settings" aria-label="' + esc(t("loup.settings")) + '">' + ICON.gear + '</button>' +
+          sandboxSwitchBtnHtml() +
+        '</div>' +
         '<span class="loup-reveal-tag">' + esc(t("loup.roleYou")) + '</span>' +
       '</header>' +
       '<div class="loup-reveal-scroll">' +
@@ -1105,7 +1160,7 @@
     var phase = state.room.phase;
     var me = state.me;
     if (phase === "mayor") return t("loup.phase.mayorSub");
-    if (phase === "night") return (me.role === "wolf" && me.alive) ? t("loup.phase.nightWolfSub") : "";
+    if (phase === "night") return (isWolfRole(me.role) && me.alive) ? t("loup.phase.nightWolfSub") : "";
     if (phase === "voting") return t("loup.phase.votingSub");
     if (phase === "day") return t("loup.phase.daySub");
     if (phase === "hunter") return t("loup.phase.hunterSub");
@@ -1141,7 +1196,10 @@
 
     return '<div class="loup-game" data-phase="' + esc(phase) + '" data-night="' + (night ? "1" : "0") + '">' +
       '<header class="loup-game-head" dir="ltr">' +
-        '<button type="button" class="loup-icon-btn loup-head-settings" data-loup-act="open-settings" aria-label="' + esc(t("loup.settings")) + '">' + ICON.gear + '</button>' +
+        '<div class="loup-head-left">' +
+          '<button type="button" class="loup-icon-btn loup-head-settings" data-loup-act="open-settings" aria-label="' + esc(t("loup.settings")) + '">' + ICON.gear + '</button>' +
+          sandboxSwitchBtnHtml() +
+        '</div>' +
         '<div class="loup-phase">' +
           '<div class="loup-phase-row">' +
             '<span class="loup-phase-icon' + (night ? ' is-night' : ' is-day') + '">' + (night ? ICON.moon : ICON.sun) + '</span>' +
@@ -1172,13 +1230,15 @@
     var mine = uid === String(me.user_id);
     var selected = selectedTarget() === uid;
     var selectable = canSelect(uid);
-    var wolfmate = phase === "night" && me.role === "wolf" && me.alive && arrHas(me.wolf_teammates, uid);
+    var wolfmate = phase === "night" && isWolfRole(me.role) && me.alive && arrHas(me.wolf_teammates, uid);
+    var silenced = !!p.silenced;
     var classes = ["loup-card", "loup-game-card"];
     if (mine) classes.push("is-me");
     if (!p.alive) classes.push("is-out");
     if (selected) classes.push("is-target");
     if (selectable) classes.push("is-selectable");
     if (wolfmate) classes.push("is-wolfmate");
+    if (silenced) classes.push("is-silenced");
 
     return '<button type="button" class="' + classes.join(" ") + '" data-uid="' + esc(uid) + '" data-loup-act="target" data-target="' + esc(uid) + '"' + (selectable ? '' : ' disabled') + ' aria-label="' + esc(p.name) + '">' +
       '<span class="loup-card-avatar"><img src="' + esc(p.avatar || DEFAULT_AVATAR) + '" alt="" draggable="false" /></span>' +
@@ -1188,6 +1248,7 @@
       (p.is_mayor ? '<span class="loup-card-badge is-mayor" title="' + esc(t("loup.mayor")) + '" aria-label="' + esc(t("loup.mayor")) + '">' + ICON.crown + '</span>' : '') +
       (p.disconnected ? '<span class="loup-card-badge is-offline" title="' + esc(t("loup.disconnected")) + '" aria-label="' + esc(t("loup.disconnected")) + '">' + ICON.offline + '</span>' : '') +
       (wolfmate ? '<span class="loup-card-wolf" title="' + esc(t("loup.teammates")) + '" aria-label="' + esc(t("loup.teammates")) + '">' + ICON.wolf + '</span>' : '') +
+      (silenced ? '<span class="loup-card-silenced" title="' + esc(t("loup.silenced")) + '" aria-label="' + esc(t("loup.silenced")) + '">' + ICON.micOff + '</span>' : '') +
       (selected ? '<span class="loup-card-picked" aria-hidden="true">' + ICON.check + '</span>' : '') +
     '</button>';
   }
@@ -1249,9 +1310,21 @@
     if (phase === "hunter") {
       return String(room.hunter_id || "") === String(me.user_id) && uid !== String(me.user_id);
     }
+    if (phase === "day") {
+      if (me.role === "whitewolf" && me.alive && S.silenceMode && !me.silence_used) {
+        return uid !== String(me.user_id);
+      }
+      return false;
+    }
     if (phase !== "night" || !me.alive) return false;
 
-    if (me.role === "wolf") {
+    if (me.role === "whitewolf" && S.silenceMode && !me.silence_used) {
+      return uid !== String(me.user_id);
+    }
+    if (me.role === "blackwolf" && S.infectMode && !me.infect_used) {
+      return uid !== String(me.user_id) && !arrHas(me.wolf_teammates, uid);
+    }
+    if (isWolfRole(me.role)) {
       return uid !== String(me.user_id) && !arrHas(me.wolf_teammates, uid);
     }
     if (me.role === "salva") return true;
@@ -1275,8 +1348,14 @@
     if (phase === "mayor") return { type: "mayor_vote", target_id: uid };
     if (phase === "voting") return { type: "day_vote", target_id: uid };
     if (phase === "hunter") return { type: "hunter_shoot", target_id: uid };
+    if (phase === "day") {
+      if (me.role === "whitewolf" && S.silenceMode) return { type: "silence", target_id: uid };
+      return null;
+    }
     if (phase !== "night") return null;
-    if (me.role === "wolf") return { type: "night_action", action: "wolf_vote", target_id: uid };
+    if (me.role === "whitewolf" && S.silenceMode) return { type: "silence", target_id: uid };
+    if (me.role === "blackwolf" && S.infectMode) return { type: "night_action", action: "infect", target_id: uid };
+    if (isWolfRole(me.role)) return { type: "night_action", action: "wolf_vote", target_id: uid };
     if (me.role === "salva") return { type: "night_action", action: "protect", target_id: uid };
     if (me.role === "araf") return { type: "night_action", action: "seer", target_id: uid };
     if (me.role === "witcher") {
@@ -1308,12 +1387,16 @@
     } else if (phase === "night") {
       if (!me.alive) {
         main = t("loup.hint.nightVillager");
-      } else if (me.role === "wolf") {
-        main = nightAction && nightAction.type === "wolf_vote" && pickedName
+      } else if (isWolfRole(me.role)) {
+        if (S.silenceMode) main = t("loup.hint.whiteChoose");
+        else if (S.infectMode) main = t("loup.hint.blackChoose");
+        else main = nightAction && nightAction.type === "wolf_vote" && pickedName
           ? t("loup.hint.nightWolfVoted", { name: pickedName })
           : t("loup.hint.nightWolf");
         var mates = (me.wolf_teammates || []).map(function (id) { return playerName(id); }).filter(Boolean);
         sub = mates.length ? t("loup.hint.wolfmates", { names: mates.join("، ") }) : t("loup.hint.noWolfmates");
+        if (me.role === "whitewolf") extra = whiteWolfRowHtml();
+        else if (me.role === "blackwolf") extra = blackWolfRowHtml();
       } else if (me.role === "salva") {
         main = nightAction && nightAction.type === "protect" && pickedName
           ? t("loup.hint.picked", { name: pickedName })
@@ -1340,7 +1423,11 @@
         main = t("loup.hint.nightVillager");
       }
     } else if (phase === "day") {
-      main = me.alive ? t("loup.hint.day") : t("loup.hint.dayDead");
+      if (!me.alive) main = t("loup.hint.dayDead");
+      else if (me.role === "whitewolf" && S.silenceMode) main = t("loup.hint.whiteChoose");
+      else if (me.silenced) main = t("loup.hint.silenced");
+      else main = t("loup.hint.day");
+      if (me.alive && me.role === "whitewolf") extra = whiteWolfRowHtml();
     } else if (phase === "voting") {
       if (!me.alive) main = t("loup.hint.voteDead");
       else {
@@ -1381,14 +1468,32 @@
     '</div>';
   }
 
+  function whiteWolfRowHtml() {
+    var used = !!(S.state.me && S.state.me.silence_used);
+    return '<div class="loup-skill-row">' +
+      '<button type="button" class="loup-skill-btn' + (S.silenceMode ? ' is-active' : '') + '" data-loup-act="silence-mode"' + (used && !S.silenceMode ? ' disabled' : '') + '>' +
+        esc(used ? t("loup.btn.silenceUsed") : t("loup.btn.silence")) +
+      '</button>' +
+    '</div>';
+  }
+
+  function blackWolfRowHtml() {
+    var used = !!(S.state.me && S.state.me.infect_used);
+    return '<div class="loup-skill-row">' +
+      '<button type="button" class="loup-skill-btn' + (S.infectMode ? ' is-active' : '') + '" data-loup-act="infect-mode"' + (used && !S.infectMode ? ' disabled' : '') + '>' +
+        esc(used ? t("loup.btn.infectUsed") : t("loup.btn.infect")) +
+      '</button>' +
+    '</div>';
+  }
+
   function canChatNow() {
     if (!S.state || !S.state.me) return false;
     var me = S.state.me;
     var room = S.state.room;
     var phase = room.phase;
     if (phase === "waiting" || phase === "starting" || phase === "reveal" || phase === "mayor") return true;
-    if (phase === "night") return me.role === "wolf" && !!me.alive;
-    if (phase === "day" || phase === "voting") return !!me.alive;
+    if (phase === "night") return isWolfRole(me.role) && !!me.alive;
+    if (phase === "day" || phase === "voting") return !!me.alive && !me.silenced;
     if (phase === "hunter") return !!me.alive || String(room.hunter_id || "") === String(me.user_id);
     return false;
   }
@@ -1419,6 +1524,22 @@
       '</div>';
   }
 
+  function sandboxPhasePanelHtml() {
+    var phases = ["reveal", "mayor", "night", "day", "voting", "hunter", "ended"];
+    var current = S.sandboxModel ? S.sandboxModel.phase : "";
+    var chips = phases.map(function (p) {
+      return '<button type="button" class="loup-skill-btn' + (current === p ? ' is-active' : '') + '" data-loup-act="sandbox-phase" data-phase="' + p + '">' +
+        esc(t("loup.phase." + p)) + '</button>';
+    }).join("");
+    var me = S.state && S.state.me;
+    return '<div class="loup-sandbox-panel">' +
+      '<p class="loup-sandbox-note">' + esc(t("loup.sandbox.sub")) + '</p>' +
+      (me ? '<p class="loup-sandbox-now">' + esc(me.name + " · " + t("loup.role." + me.role)) + '</p>' : '') +
+      '<span class="loup-sandbox-label">' + esc(t("loup.sandbox.phase")) + '</span>' +
+      '<div class="loup-sandbox-phases">' + chips + '</div>' +
+    '</div>';
+  }
+
   function modalHtml() {
     var html = "";
     if (S.settingsOpen && S.state) {
@@ -1428,6 +1549,11 @@
           '<div class="loup-sheet-head"><h3>' + esc(t("loup.settings")) + '</h3>' +
             '<button type="button" class="loup-icon-btn is-sm" data-loup-act="close-settings" aria-label="' + esc(t("common.close")) + '">' + ICON.close + '</button>' +
           '</div>' +
+          (S.sandbox ? sandboxPhasePanelHtml() : (
+            '<button type="button" class="loup-set-row" data-loup-act="sandbox-enter">' +
+              '<span class="loup-set-label">' + ICON.users + '<span>' + esc(t("loup.sandbox.enter")) + '</span></span>' + ICON.back +
+            '</button>'
+          )) +
           '<button type="button" class="loup-set-row" data-loup-act="toggle-music">' +
             '<span class="loup-set-label">' + ICON.music + '<span>' + esc(t("loup.music")) + '</span></span>' +
             '<span class="loup-set-value"><span class="loup-switch' + (S.musicOn ? ' is-on' : '') + '"><i></i></span>' + esc(t(S.musicOn ? "loup.musicOn" : "loup.musicOff")) + '</span>' +
@@ -1435,9 +1561,18 @@
           '<button type="button" class="loup-set-row" data-loup-act="minimize">' +
             '<span class="loup-set-label">' + ICON.minimize + '<span>' + esc(t("loup.minimizeGame")) + '</span></span>' + ICON.back +
           '</button>' +
-          '<button type="button" class="loup-set-row is-danger" data-loup-act="ask-leave">' +
-            '<span class="loup-set-label">' + ICON.leave + '<span>' + esc(t(lobby ? "loup.leaveRoom" : "loup.leaveMatch")) + '</span></span>' + ICON.back +
-          '</button>' +
+          (S.sandbox ? (
+            '<button type="button" class="loup-set-row" data-loup-act="sandbox-switch">' +
+              '<span class="loup-set-label">' + ICON.users + '<span>' + esc(t("loup.sandbox.switch")) + '</span></span>' + ICON.back +
+            '</button>' +
+            '<button type="button" class="loup-set-row is-danger" data-loup-act="sandbox-exit">' +
+              '<span class="loup-set-label">' + ICON.leave + '<span>' + esc(t("loup.sandbox.exit")) + '</span></span>' + ICON.back +
+            '</button>'
+          ) : (
+            '<button type="button" class="loup-set-row is-danger" data-loup-act="ask-leave">' +
+              '<span class="loup-set-label">' + ICON.leave + '<span>' + esc(t(lobby ? "loup.leaveRoom" : "loup.leaveMatch")) + '</span></span>' + ICON.back +
+            '</button>'
+          )) +
         '</div>' +
       '</div>';
     }
@@ -1529,6 +1664,26 @@
       return;
     }
     if (act === "minimize") { minimizeRoom(); return; }
+    if (act === "sandbox-enter") { enterSandbox(); return; }
+    if (act === "sandbox-exit") { exitSandbox(); return; }
+    if (act === "sandbox-switch") { cycleSandboxPlayer(1); return; }
+    if (act === "sandbox-phase") { setSandboxPhase(el.getAttribute("data-phase")); return; }
+    if (act === "silence-mode") {
+      if (!S.state || !S.state.me || S.state.me.role !== "whitewolf" || !S.state.me.alive) return;
+      if (S.state.me.silence_used && !S.silenceMode) return;
+      S.silenceMode = !S.silenceMode;
+      S.infectMode = false;
+      render();
+      return;
+    }
+    if (act === "infect-mode") {
+      if (!S.state || !S.state.me || S.state.me.role !== "blackwolf" || !S.state.me.alive) return;
+      if (S.state.me.infect_used && !S.infectMode) return;
+      S.infectMode = !S.infectMode;
+      S.silenceMode = false;
+      render();
+      return;
+    }
     if (act === "open-settings") { S.settingsOpen = true; S.confirmLeave = false; S.confirmCloseRoom = false; render(); return; }
     if (act === "close-settings") { S.settingsOpen = false; render(); return; }
     if (act === "toggle-music") { toggleMusic(); return; }
@@ -1547,7 +1702,11 @@
       if (!uid || !canSelect(uid)) return;
       var payload = targetPayload(uid);
       if (!payload) return;
-      if (selectedTarget() === String(uid) && payload.type !== "night_action") return;
+      if (selectedTarget() === String(uid) && payload.type !== "night_action" && payload.type !== "silence") return;
+      if (payload.type === "silence" || (payload.type === "night_action" && payload.action === "infect")) {
+        S.silenceMode = false;
+        S.infectMode = false;
+      }
       sendAction(payload);
       return;
     }
@@ -1687,6 +1846,7 @@
 
   async function sendAction(payload, options) {
     options = options || {};
+    if (S.sandbox) return sandboxSendAction(payload, options);
     if (!S.roomId) return null;
     try {
       var result = await rawRpc("loup_action", { p_room_id: S.roomId, p_action: payload });
@@ -1743,6 +1903,7 @@
   }
 
   async function closeRoomFlow() {
+    if (S.sandbox) { exitSandbox(); return; }
     if (S.leaving) return;
     var me = S.state && S.state.me ? S.state.me : {};
     if (!me.is_host) {
@@ -1797,6 +1958,7 @@
   }
 
   async function leaveRoomFlow() {
+    if (S.sandbox) { exitSandbox(); return; }
     if (S.leaving) return;
     S.leaving = true;
     S.confirmLeave = true;
@@ -1833,6 +1995,11 @@
     S.confirmCloseRoom = false;
     S.micWanted = false;
     S.witcherMode = null;
+    S.silenceMode = false;
+    S.infectMode = false;
+    S.sandbox = false;
+    S.sandboxModel = null;
+    S.sandboxSaved = null;
     S.seerShown = "";
     S.seerResult = null;
     S.leaving = false;
@@ -1841,6 +2008,536 @@
     hidePill();
     closeProfileOverlay();
     floatToast(t(messageKey || "loup.left"), "ok");
+  }
+
+  /* ---------- وضع التجريب (محلي بالكامل) ---------- */
+
+  function sandboxPhaseDuration(phase) {
+    if (phase === "mayor") return 45000;
+    if (phase === "night") return 40000;
+    if (phase === "day") return 25000;
+    if (phase === "voting") return 30000;
+    if (phase === "hunter") return 25000;
+    return 0;
+  }
+
+  function createSandboxModel() {
+    var roles = ["wolf", "whitewolf", "blackwolf", "hunter", "witcher", "salva", "araf", "villager", "villager", "villager"];
+    var players = roles.map(function (role, i) {
+      var n = i + 1;
+      return {
+        user_id: "sandbox-" + n,
+        name: t("loup.sandbox.player", { n: n }),
+        gender: i % 2 === 0 ? "male" : "female",
+        avatar: "loupgarou/avatars/" + (n < 10 ? "0" + n : String(n)) + ".png",
+        role: role,
+        alive: true,
+        is_mayor: false,
+        is_host: i === 0,
+        confirmed: false
+      };
+    });
+    return {
+      selectedIndex: 0,
+      phase: "night",
+      round: 1,
+      winner: null,
+      hunter_id: null,
+      phase_ends_at: new Date(Date.now() + sandboxPhaseDuration("night")).toISOString(),
+      players: players,
+      actions: [],
+      messages: [],
+      nextMsgId: 1,
+      micOn: {},
+      infected: {},
+      infectUsed: {},
+      usedHeal: {},
+      usedPoison: {},
+      silencedRound: {},
+      confirmations: {}
+    };
+  }
+
+  function sandboxIdList(ids) {
+    return ids.map(function (id) { return String(id); });
+  }
+
+  function rebuildSandboxState() {
+    var m = S.sandboxModel;
+    if (!m) return null;
+    var phase = m.phase;
+    var round = m.round || 0;
+    var selected = m.players[m.selectedIndex] || m.players[0];
+    var selectedId = String(selected.user_id);
+    var viewerWolf = isWolfRole(selected.role) && selected.alive;
+    var allIds = sandboxIdList(m.players.map(function (p) { return p.user_id; }));
+    var aliveIds = sandboxIdList(m.players.filter(function (p) { return p.alive; }).map(function (p) { return p.user_id; }));
+    var deadIds = sandboxIdList(m.players.filter(function (p) { return !p.alive; }).map(function (p) { return p.user_id; }));
+    var wolfIds = sandboxIdList(m.players.filter(function (p) { return p.alive && isWolfRole(p.role); }).map(function (p) { return p.user_id; }));
+    var meSilenced = (phase === "day" || phase === "voting") && m.silencedRound[selectedId] === round;
+
+    var canSpeak = false;
+    var canHear = [];
+    var heardBy = [];
+    if (phase === "waiting" || phase === "starting" || phase === "reveal" || phase === "mayor") {
+      canSpeak = true;
+      canHear = allIds;
+      heardBy = allIds;
+    } else if (phase === "night") {
+      if (viewerWolf) {
+        canSpeak = true;
+        canHear = wolfIds;
+        heardBy = wolfIds;
+      }
+    } else if (phase === "day" || phase === "voting") {
+      var voiceIds = sandboxIdList(m.players.filter(function (p) {
+        return p.alive && m.silencedRound[String(p.user_id)] !== round;
+      }).map(function (p) { return p.user_id; }));
+      if (selected.alive) {
+        canSpeak = !meSilenced;
+        canHear = voiceIds;
+        heardBy = meSilenced ? [] : aliveIds.concat(deadIds);
+      } else {
+        canHear = voiceIds;
+      }
+    } else if (phase === "hunter") {
+      if (selected.alive || m.hunter_id === selectedId) {
+        var activeIds = m.players.filter(function (p) { return p.alive || p.user_id === m.hunter_id; })
+          .map(function (p) { return String(p.user_id); });
+        canSpeak = true;
+        canHear = activeIds;
+        heardBy = activeIds;
+      }
+    }
+
+    var players = m.players.map(function (p) {
+      var uid = String(p.user_id);
+      var silenced = (phase === "day" || phase === "voting") && m.silencedRound[uid] === round;
+      var voice = false;
+      if (phase === "waiting" || phase === "starting" || phase === "reveal" || phase === "mayor") voice = true;
+      else if (phase === "night") voice = viewerWolf && isWolfRole(p.role) && p.alive;
+      else if (phase === "day" || phase === "voting") voice = p.alive && !silenced;
+      else if (phase === "hunter") voice = p.alive || uid === m.hunter_id;
+      return {
+        user_id: uid,
+        name: p.name,
+        gender: p.gender,
+        avatar: p.avatar,
+        alive: p.alive,
+        is_mayor: p.is_mayor,
+        is_host: p.is_host,
+        confirmed: phase === "reveal" ? !!m.confirmations[uid] : true,
+        mic: !!(m.micOn[uid] && voice),
+        disconnected: false,
+        silenced: silenced,
+        voice: voice
+      };
+    });
+
+    var actions = (m.actions || []).filter(function (a) {
+      return a.round === round && a.phase === phase && a.actor_id === selectedId;
+    }).map(function (a) {
+      return { type: a.type, target_id: a.target_id || null };
+    });
+
+    var potions = null;
+    if (selected.role === "witcher") {
+      potions = { heal: !m.usedHeal[selectedId], poison: !m.usedPoison[selectedId] };
+    }
+
+    var seer = null;
+    if (selected.role === "araf") {
+      var seerAction = null;
+      (m.actions || []).some(function (a) {
+        if (a.round === round && a.phase === "night" && a.actor_id === selectedId && a.type === "seer" && a.target_id) {
+          seerAction = a;
+          return true;
+        }
+        return false;
+      });
+      if (seerAction) {
+        var targetP = m.players.filter(function (p) { return String(p.user_id) === String(seerAction.target_id); })[0];
+        if (targetP) seer = { target_id: targetP.user_id, name: targetP.name, role: targetP.role };
+      }
+    }
+
+    var wolfmates = [];
+    if (isWolfRole(selected.role) && selected.alive && phase === "night") {
+      wolfmates = sandboxIdList(m.players.filter(function (p) {
+        return p.alive && isWolfRole(p.role) && String(p.user_id) !== selectedId;
+      }).map(function (p) { return p.user_id; }));
+    }
+
+    var silenceUsed = (m.actions || []).some(function (a) {
+      return a.round === round && a.actor_id === selectedId && a.type === "silence";
+    });
+
+    var visibleMessages = (m.messages || []).filter(function (msg) {
+      return msg.phase !== "night" || (phase === "night" && viewerWolf && msg.round === round);
+    });
+
+    var hunterId = m.hunter_id || null;
+    if (phase === "hunter" && !hunterId) {
+      var hp = m.players.filter(function (p) { return p.role === "hunter"; })[0];
+      if (hp) hunterId = String(hp.user_id);
+    }
+
+    return {
+      server_now: new Date().toISOString(),
+      room: {
+        id: "sandbox-room",
+        code: "DEMO",
+        name: t("loup.sandbox.roomName"),
+        password: "",
+        max_players: 10,
+        wolves: 3,
+        phase: phase,
+        round: round,
+        phase_ends_at: m.phase_ends_at,
+        countdown_ends_at: null,
+        winner: m.winner,
+        hunter_id: hunterId,
+        host_id: String(m.players[0].user_id),
+        total_count: m.players.length,
+        alive_count: m.players.filter(function (p) { return p.alive; }).length
+      },
+      me: {
+        user_id: selectedId,
+        name: selected.name,
+        gender: selected.gender,
+        avatar: selected.avatar,
+        is_host: !!selected.is_host,
+        is_mayor: !!selected.is_mayor,
+        alive: !!selected.alive,
+        role: selected.role,
+        confirmed: phase === "reveal" ? !!m.confirmations[selectedId] : true,
+        mic: !!(m.micOn[selectedId] && canSpeak),
+        can_speak: canSpeak,
+        audio: {
+          can_speak: canSpeak,
+          can_hear: canHear,
+          heard_by: heardBy
+        },
+        actions: actions,
+        potions: potions,
+        seer: seer,
+        silenced: meSilenced,
+        silence_used: silenceUsed,
+        infect_used: !!m.infectUsed[selectedId],
+        infected: !!m.infected[selectedId],
+        wolf_teammates: wolfmates
+      },
+      players: players,
+      events: [],
+      messages: visibleMessages
+    };
+  }
+
+  function enterSandbox() {
+    if (S.sandbox) return;
+    S.sandboxSaved = { roomId: S.roomId, state: S.state };
+    stopPolling();
+    cleanupVoiceEngine();
+    S.roomId = null;
+    S.sandbox = true;
+    S.sandboxModel = createSandboxModel();
+    S.view = "room";
+    S.open = true;
+    S.minimized = false;
+    S.settingsOpen = false;
+    S.confirmLeave = false;
+    S.confirmCloseRoom = false;
+    S.chatOpen = false;
+    S.chatDraft = "";
+    S.roleAbilityOpen = false;
+    S.witcherMode = null;
+    S.silenceMode = false;
+    S.infectMode = false;
+    S.seerShown = "";
+    S.seerResult = null;
+    S.micWanted = false;
+    S.lastTransmit = null;
+    S.lastEventId = 0;
+    S.lastPhaseKey = "";
+    S.lastSig = "";
+    hidePill();
+    closeProfileOverlay();
+    showRoot();
+    applyState(rebuildSandboxState());
+  }
+
+  function exitSandbox() {
+    if (!S.sandbox) return;
+    var saved = S.sandboxSaved;
+    S.sandbox = false;
+    S.sandboxModel = null;
+    S.sandboxSaved = null;
+    S.settingsOpen = false;
+    S.confirmLeave = false;
+    S.confirmCloseRoom = false;
+    S.chatOpen = false;
+    S.chatDraft = "";
+    S.silenceMode = false;
+    S.infectMode = false;
+    S.witcherMode = null;
+    S.seerShown = "";
+    S.seerResult = null;
+    S.micWanted = false;
+    S.lastTransmit = null;
+    S.leaving = false;
+    S.busy = false;
+    if (saved && saved.roomId && saved.state) {
+      S.roomId = saved.roomId;
+      S.state = saved.state;
+      S.clockOffset = Date.parse(saved.state.server_now) - Date.now();
+      if (!isFinite(S.clockOffset)) S.clockOffset = 0;
+      S.lastEventId = maxId(saved.state.events);
+      S.lastPhaseKey = saved.state.room.phase + ":" + saved.state.room.round;
+      S.lastSig = stateSignature(saved.state);
+      S.view = "room";
+      S.minimized = false;
+      S.open = true;
+      hidePill();
+      closeProfileOverlay();
+      showRoot();
+      ensureVoiceEngine();
+      startMusicIfNeeded();
+      startPolling();
+      render();
+      applyLocalTransmitState();
+      reconcileVoice();
+      applyRemoteGating();
+      updateTick();
+    } else {
+      hideRoot();
+      hidePill();
+    }
+  }
+
+  function cycleSandboxPlayer(delta) {
+    if (!S.sandbox || !S.sandboxModel) return;
+    var m = S.sandboxModel;
+    var total = m.players.length || 1;
+    m.selectedIndex = ((m.selectedIndex + (delta || 1)) % total + total) % total;
+    var uid = String(m.players[m.selectedIndex].user_id);
+    S.micWanted = !!m.micOn[uid];
+    S.silenceMode = false;
+    S.infectMode = false;
+    S.witcherMode = null;
+    S.seerShown = "";
+    S.seerResult = null;
+    S.chatDraft = "";
+    applyState(rebuildSandboxState());
+  }
+
+  function setSandboxPhase(phase) {
+    if (!S.sandbox || !S.sandboxModel) return;
+    if (["reveal", "mayor", "night", "day", "voting", "hunter", "ended"].indexOf(phase) === -1) return;
+    var m = S.sandboxModel;
+    m.phase = phase;
+    m.actions = [];
+    if (phase === "reveal" || phase === "mayor") m.round = 0;
+    else if (!m.round) m.round = 1;
+    m.winner = phase === "ended" ? "wolves" : null;
+    if (phase === "reveal") m.confirmations = {};
+    if (phase === "hunter") {
+      var hp = m.players.filter(function (p) { return p.role === "hunter"; })[0];
+      m.hunter_id = hp ? String(hp.user_id) : null;
+    } else {
+      m.hunter_id = null;
+    }
+    m.phase_ends_at = new Date(Date.now() + sandboxPhaseDuration(phase)).toISOString();
+    S.micWanted = false;
+    S.silenceMode = false;
+    S.infectMode = false;
+    S.witcherMode = null;
+    S.seerShown = "";
+    S.seerResult = null;
+    S.chatDraft = "";
+    applyState(rebuildSandboxState());
+  }
+
+  function sandboxSendAction(payload, options) {
+    if (!S.sandbox || !S.sandboxModel || !payload) return null;
+    var m = S.sandboxModel;
+    var me = m.players[m.selectedIndex] || m.players[0];
+    var meId = String(me.user_id);
+    var phase = m.phase;
+    var round = m.round || 0;
+    var type = payload.type || "";
+    var targetId = payload.target_id ? String(payload.target_id) : null;
+    var targetPlayer = targetId ? m.players.filter(function (p) { return String(p.user_id) === targetId; })[0] : null;
+
+    function fail(key) {
+      if (!options || !options.silent) floatToast(t(key || "loup.errGeneric"), "error");
+      return null;
+    }
+    function finish() {
+      var st = rebuildSandboxState();
+      applyState(st);
+      return st;
+    }
+    function addAction(atype, tid, actPhase) {
+      var ap = actPhase || phase;
+      m.actions = (m.actions || []).filter(function (a) {
+        return !(a.round === round && a.phase === ap && a.actor_id === meId && a.type === atype);
+      });
+      m.actions.push({ round: round, phase: ap, type: atype, actor_id: meId, target_id: tid || null });
+    }
+    function hasAction(atype, actRound) {
+      var r = actRound === undefined ? round : actRound;
+      return (m.actions || []).some(function (a) {
+        return a.round === r && a.actor_id === meId && a.type === atype;
+      });
+    }
+    function removeOtherActions(keep) {
+      var keepTypes = ["protect", "seer", "heal", "poison"];
+      m.actions = (m.actions || []).filter(function (a) {
+        return !(a.round === round && a.phase === phase && a.actor_id === meId && keepTypes.indexOf(a.type) !== -1 && a.type !== keep);
+      });
+    }
+    function aliveTarget() {
+      return targetPlayer && targetPlayer.alive;
+    }
+
+    if (type === "ping") return finish();
+
+    if (type === "set_mic") {
+      m.micOn[meId] = !!payload.on;
+      return finish();
+    }
+
+    if (type === "chat") {
+      if (phase === "ended") return fail("loup.errEnded");
+      if ((phase === "day" || phase === "voting") && me.alive && m.silencedRound[meId] === round) return fail("loup.silenced");
+      var canChat = phase === "waiting" || phase === "starting" || phase === "reveal" || phase === "mayor" ||
+        (phase === "night" && isWolfRole(me.role) && me.alive) ||
+        ((phase === "day" || phase === "voting") && me.alive) ||
+        (phase === "hunter" && (me.alive || String(m.hunter_id || "") === meId));
+      if (!canChat) return fail("loup.mutedByPhase");
+      var body = String(payload.body || "").trim().slice(0, 300);
+      if (!body) return fail("loup.errEmptyMsg");
+      m.messages.push({
+        id: m.nextMsgId++,
+        user_id: meId,
+        name: me.name,
+        body: body,
+        phase: phase,
+        round: round,
+        created_at: new Date().toISOString()
+      });
+      return finish();
+    }
+
+    if (type === "confirm_role") {
+      if (phase !== "reveal") return fail("loup.errPhase");
+      if (!me.role) return fail("loup.errAction");
+      m.confirmations[meId] = true;
+      me.confirmed = true;
+      return finish();
+    }
+
+    if (type === "mayor_vote") {
+      if (phase !== "mayor") return fail("loup.errPhase");
+      if (!me.alive) return fail("loup.errDeadVote");
+      if (!aliveTarget()) return fail("loup.errTarget");
+      addAction("mayor_vote", targetId);
+      return finish();
+    }
+
+    if (type === "day_vote") {
+      if (phase !== "voting") return fail("loup.errPhase");
+      if (!me.alive) return fail("loup.errDeadVote");
+      if (!aliveTarget() || targetId === meId) return fail("loup.errTarget");
+      addAction("day_vote", targetId);
+      return finish();
+    }
+
+    if (type === "hunter_shoot") {
+      if (phase !== "hunter" || String(m.hunter_id || "") !== meId) return fail("loup.errPhase");
+      if (!aliveTarget() || targetId === meId) return fail("loup.errTarget");
+      addAction("hunter_shoot", targetId);
+      return finish();
+    }
+
+    if (type === "night_action") {
+      if (phase !== "night") return fail("loup.errPhase");
+      if (!me.alive) return fail("loup.errDeadAct");
+      var atype = payload.action || "";
+      if (atype === "skip") {
+        if (["salva", "araf", "witcher"].indexOf(me.role) === -1) return fail("loup.errAction");
+        if (me.role === "araf" && hasAction("seer")) return fail("loup.errAlreadyActed");
+        removeOtherActions("skip");
+        addAction("skip", null);
+        return finish();
+      }
+      if (atype === "wolf_vote") {
+        if (!isWolfRole(me.role)) return fail("loup.errAction");
+        if (!aliveTarget() || targetId === meId || isWolfRole(targetPlayer.role)) return fail("loup.errTarget");
+        addAction("wolf_vote", targetId);
+        return finish();
+      }
+      if (atype === "infect") {
+        if (me.role !== "blackwolf") return fail("loup.errAction");
+        if (m.infectUsed[meId]) return fail("loup.errAlreadyActed");
+        if (!aliveTarget() || targetId === meId || targetPlayer.role !== "villager") return fail("loup.sandbox.notVillager");
+        targetPlayer.role = "wolf";
+        m.infected[targetId] = true;
+        m.infectUsed[meId] = true;
+        addAction("infect", targetId);
+        var infectedState = finish();
+        floatToast(t("loup.infectDone", { name: targetPlayer.name }), "event");
+        return infectedState;
+      }
+      if (atype === "protect") {
+        if (me.role !== "salva") return fail("loup.errAction");
+        if (!aliveTarget()) return fail("loup.errTarget");
+        removeOtherActions("protect");
+        addAction("protect", targetId);
+        return finish();
+      }
+      if (atype === "seer") {
+        if (me.role !== "araf") return fail("loup.errAction");
+        if (hasAction("seer")) return fail("loup.errAlreadyActed");
+        if (!aliveTarget() || targetId === meId) return fail("loup.errTarget");
+        removeOtherActions("seer");
+        addAction("seer", targetId);
+        return finish();
+      }
+      if (atype === "heal") {
+        if (me.role !== "witcher") return fail("loup.errAction");
+        if (m.usedHeal[meId]) return fail("loup.errPotion");
+        if (!aliveTarget()) return fail("loup.errTarget");
+        m.usedHeal[meId] = true;
+        removeOtherActions("heal");
+        addAction("heal", targetId);
+        return finish();
+      }
+      if (atype === "poison") {
+        if (me.role !== "witcher") return fail("loup.errAction");
+        if (m.usedPoison[meId]) return fail("loup.errPotion");
+        if (!aliveTarget() || targetId === meId) return fail("loup.errTarget");
+        m.usedPoison[meId] = true;
+        removeOtherActions("poison");
+        addAction("poison", targetId);
+        return finish();
+      }
+      return fail("loup.errAction");
+    }
+
+    if (type === "silence") {
+      if (phase !== "night" && phase !== "day") return fail("loup.errPhase");
+      if (me.role !== "whitewolf" || !me.alive) return fail("loup.errAction");
+      if (hasAction("silence")) return fail("loup.errAlreadyActed");
+      if (!aliveTarget() || targetId === meId) return fail("loup.errTarget");
+      m.silencedRound[targetId] = round;
+      addAction("silence", targetId);
+      var silencedState = finish();
+      floatToast(t("loup.silenceDone", { name: targetPlayer.name }), "event");
+      return silencedState;
+    }
+
+    return fail("loup.errAction");
   }
 
   /* ---------- المؤقت ---------- */
@@ -1889,6 +2586,7 @@
   }
 
   function applyLocalTransmitState() {
+    if (S.sandbox) return;
     var transmit = shouldTransmit();
     if (S.micTrack) {
       try { S.micTrack.enabled = transmit; } catch (err) {}
@@ -2006,7 +2704,9 @@
 
   function canHearPeer(uid) {
     if (!S.state || !S.state.me || !S.state.me.audio) return false;
-    return arrHas(S.state.me.audio.can_hear, uid);
+    if (!arrHas(S.state.me.audio.can_hear, uid)) return false;
+    var p = playerById(uid);
+    return !!(p && p.voice);
   }
 
   function updateSpeakingClasses() {
@@ -2021,6 +2721,17 @@
 
   async function toggleMic() {
     if (!S.state) return;
+    if (S.sandbox) {
+      var me = S.state.me;
+      if (!me || !me.audio || !me.audio.can_speak) {
+        floatToast(t(me && me.silenced ? "loup.silenced" : "loup.mutedByPhase"), "error");
+        return;
+      }
+      S.micWanted = !S.micWanted;
+      if (S.sandboxModel) S.sandboxModel.micOn[me.user_id] = S.micWanted;
+      applyState(rebuildSandboxState());
+      return;
+    }
     ensureAudioCtx();
     if (S.micWanted) {
       S.micWanted = false;
@@ -2031,7 +2742,7 @@
       return;
     }
     if (!S.state.me.audio || !S.state.me.audio.can_speak) {
-      floatToast(t("loup.mutedByPhase"), "error");
+      floatToast(t(S.state.me.silenced ? "loup.silenced" : "loup.mutedByPhase"), "error");
       return;
     }
     if (S.micRequesting) return;
@@ -2076,7 +2787,7 @@
   }
 
   function syncServerMic() {
-    if (S.micSyncing || !S.state || !S.roomId) return;
+    if (S.sandbox || S.micSyncing || !S.state || !S.roomId) return;
     var me = S.state.me;
     if (!me || !me.audio || !me.audio.can_speak) return;
     var desired = !!(S.micWanted && S.micTrack);
@@ -2095,6 +2806,7 @@
   /* ---------- WebRTC mesh ---------- */
 
   function ensureVoiceEngine() {
+    if (S.sandbox) return;
     ensureAudioCtx();
     subscribeVoice();
     startMusicIfNeeded();
@@ -2153,7 +2865,7 @@
   }
 
   function reconcileVoice() {
-    if (!S.voiceReady || !S.state) return;
+    if (S.sandbox || !S.voiceReady || !S.state) return;
     var wanted = desiredPeers();
     var peerIds = Object.keys(S.peers);
     peerIds.forEach(function (id) {
@@ -2402,6 +3114,7 @@
   }
 
   function applyRemoteGating() {
+    if (S.sandbox) return;
     Object.keys(S.audioEls).forEach(function (peerId) {
       var audio = S.audioEls[peerId];
       if (!audio) return;
@@ -2613,6 +3326,11 @@
     S.confirmLeave = false;
     S.confirmCloseRoom = false;
     S.micWanted = false;
+    S.silenceMode = false;
+    S.infectMode = false;
+    S.sandbox = false;
+    S.sandboxModel = null;
+    S.sandboxSaved = null;
     S.seerShown = "";
     S.seerResult = null;
     S.leaving = false;
@@ -2627,7 +3345,7 @@
     openJoin: openJoin,
     showRoom: showRoom,
     minimize: minimizeRoom,
-    hasRoom: function () { return !!(S.roomId && S.state); },
+    hasRoom: function () { return !!((S.roomId || S.sandbox) && S.state); },
     refresh: refresh,
     dispose: dispose,
     leave: function () {

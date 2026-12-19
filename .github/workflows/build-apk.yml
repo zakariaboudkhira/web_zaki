@@ -45,6 +45,8 @@ jobs:
           test -s www/loupgarou/loupgarou.jpg
           test -s www/loupgarou/avatars/01.png
           test -s www/loupgarou/avatars/18.png
+          test -s www/loupgarou/whitewolf.jpg
+          test -s www/loupgarou/blackwolf.jpg
           test -s www/loupgarou/wolf.jpg
           test -s www/loupgarou/wolf-fallback.svg
           test -s www/loupgarou/witchermale.jpg
