@@ -1178,7 +1178,6 @@
     var secs = hasTimer ? secondsLeft(room.phase_ends_at) : null;
     var danger = hasTimer && secs != null && secs <= 10;
     var phaseLabel = phase === "reveal" ? t("loup.hint.revealWait") : t("loup.phase." + phase);
-    var ring = [6, 8, 10].indexOf(players.length) !== -1;
     var cards = players.map(function (p) { return gameCardHtml(p); }).join("");
 
     var ended = "";
@@ -1210,7 +1209,7 @@
       '</header>' +
       ended +
       '<div class="loup-hint-wrap" id="loupHintWrap">' + hintHtml() + '</div>' +
-      '<div class="loup-grid-scroll" id="loupGridScroll"><div class="loup-grid" id="loupGrid" data-count="' + players.length + '" data-layout="' + (ring ? "ring" : "grid") + '">' + cards + '</div></div>' +
+      '<div class="loup-grid-scroll" id="loupGridScroll"><div class="loup-grid" id="loupGrid" data-count="' + players.length + '">' + cards + '</div></div>' +
       '<footer class="loup-bar" dir="ltr">' +
         '<button type="button" class="loup-bar-btn" data-loup-act="toggle-chat" aria-label="' + esc(t("loup.chat")) + '">' + ICON.chat + '</button>' +
         '<div class="loup-bar-center">' +

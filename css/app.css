@@ -4691,15 +4691,64 @@ body.is-loup-game-open { overflow: hidden; }
   overflow: hidden;
   background: #101216;
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  animation: loupRoleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 50% 58%;
+  animation: loupRoleIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.loup-role-card::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.26) 47%, rgba(255, 238, 170, 0.55) 51%, transparent 65%);
+  transform: translateX(-120%) skewX(-12deg);
+  animation: loupRoleSheen 1.15s ease-out 0.55s both;
 }
 
 @keyframes loupRoleIn {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
-  to { opacity: 1; transform: none; }
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translateY(28px) rotateY(78deg) rotateZ(-3deg) scale(0.82);
+    filter: blur(8px) brightness(0.72);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1100px) translateY(-8px) rotateY(-8deg) rotateZ(1deg) scale(1.04);
+    filter: blur(0) brightness(1.08);
+    box-shadow: 0 34px 80px rgba(0, 0, 0, 0.62), 0 0 46px rgba(255, 210, 74, 0.26);
+  }
+  78% {
+    transform: perspective(1100px) translateY(2px) rotateY(2deg) scale(0.998);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  }
 }
 
-.loup-role-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@keyframes loupRoleSheen {
+  0% { transform: translateX(-120%) skewX(-12deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateX(120%) skewX(-12deg); opacity: 0; }
+}
+
+.loup-role-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: loupRoleArtIn 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes loupRoleArtIn {
+  0% { transform: scale(1.18) translateY(8px); filter: saturate(0.65) brightness(0.65) blur(4px); }
+  60% { filter: saturate(1.08) brightness(1.08) blur(0); }
+  100% { transform: scale(1); filter: none; }
+}
 
 .loup-role-vignette {
   position: absolute;
@@ -4711,12 +4760,19 @@ body.is-loup-game-open { overflow: hidden; }
 .loup-role-caption {
   position: absolute;
   inset: auto 0 0 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   padding: 16px 14px 18px;
   text-align: center;
+  animation: loupRoleCaptionIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+}
+
+@keyframes loupRoleCaptionIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
 
 .loup-role-caption small { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.66); }
@@ -4939,85 +4995,57 @@ body.is-loup-game-open { overflow: hidden; }
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 4px 10px 6px;
   overscroll-behavior: contain;
 }
 
 .loup-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(5px, 1vh, 9px);
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.loup-grid[data-layout="ring"] {
-  position: relative;
-  display: block;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(4px, 0.9vh, 9px);
   width: 100%;
-  max-width: 560px;
   height: 100%;
-  max-height: 560px;
+  max-width: 720px;
   margin: 0 auto;
 }
-
-.loup-grid[data-layout="ring"] .loup-game-card {
-  position: absolute;
-  left: var(--ring-x);
-  top: var(--ring-y);
-  width: var(--ring-w);
-  min-height: 0;
-  padding: clamp(4px, 0.8vh, 8px) 4px clamp(3px, 0.6vh, 7px);
-  gap: clamp(2px, 0.45vh, 5px);
-  transform: translate(-50%, -50%);
-  cursor: default;
-}
-
-.loup-grid[data-layout="ring"] .loup-game-card.is-selectable:active {
-  transform: translate(-50%, -50%) scale(0.95);
-}
-
-.loup-grid[data-count="10"] { --ring-w: min(22%, 118px); }
-.loup-grid[data-count="8"] { --ring-w: min(25%, 128px); }
-.loup-grid[data-count="6"] { --ring-w: min(29%, 146px); }
-
-.loup-grid[data-count="10"] .loup-game-card:nth-child(1) { --ring-x: 13%; --ring-y: 15%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(2) { --ring-x: 37.5%; --ring-y: 15%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(3) { --ring-x: 62.5%; --ring-y: 15%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(4) { --ring-x: 87%; --ring-y: 15%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(5) { --ring-x: 87%; --ring-y: 50%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(6) { --ring-x: 87%; --ring-y: 85%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(7) { --ring-x: 62.5%; --ring-y: 85%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(8) { --ring-x: 37.5%; --ring-y: 85%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(9) { --ring-x: 13%; --ring-y: 85%; }
-.loup-grid[data-count="10"] .loup-game-card:nth-child(10) { --ring-x: 13%; --ring-y: 50%; }
-
-.loup-grid[data-count="8"] .loup-game-card:nth-child(1) { --ring-x: 22%; --ring-y: 15%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(2) { --ring-x: 50%; --ring-y: 15%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(3) { --ring-x: 78%; --ring-y: 15%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(4) { --ring-x: 78%; --ring-y: 50%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(5) { --ring-x: 78%; --ring-y: 85%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(6) { --ring-x: 50%; --ring-y: 85%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(7) { --ring-x: 22%; --ring-y: 85%; }
-.loup-grid[data-count="8"] .loup-game-card:nth-child(8) { --ring-x: 22%; --ring-y: 50%; }
-
-.loup-grid[data-count="6"] .loup-game-card:nth-child(1) { --ring-x: 32%; --ring-y: 15%; }
-.loup-grid[data-count="6"] .loup-game-card:nth-child(2) { --ring-x: 68%; --ring-y: 15%; }
-.loup-grid[data-count="6"] .loup-game-card:nth-child(3) { --ring-x: 85%; --ring-y: 50%; }
-.loup-grid[data-count="6"] .loup-game-card:nth-child(4) { --ring-x: 68%; --ring-y: 85%; }
-.loup-grid[data-count="6"] .loup-game-card:nth-child(5) { --ring-x: 32%; --ring-y: 85%; }
-.loup-grid[data-count="6"] .loup-game-card:nth-child(6) { --ring-x: 15%; --ring-y: 50%; }
-
-.loup-grid[data-layout="ring"] .loup-card-name { max-width: 100%; }
 
 .loup-game-card {
-  min-height: clamp(76px, 13.4vh, 112px);
-  padding: clamp(5px, 0.9vh, 10px) 6px clamp(4px, 0.8vh, 9px);
-  gap: clamp(3px, 0.55vh, 6px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: clamp(6px, 2.4vw, 14px);
+  padding: clamp(4px, 0.7vh, 8px) clamp(7px, 2vw, 13px);
+  text-align: start;
+  border-radius: clamp(12px, 1.8vh, 18px);
   cursor: default;
+}
+
+.loup-grid .loup-game-card .loup-card-avatar {
+  width: auto;
+  height: 76%;
+  max-height: 74px;
+  aspect-ratio: 1 / 1;
+  border-width: 2px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+
+.loup-game-card .loup-card-avatar img { object-position: center; }
+
+.loup-grid .loup-game-card .loup-card-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: start;
+  font-size: clamp(0.72rem, 1.9vh, 0.92rem);
+}
+
+.loup-game-card .loup-card-slot {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 100%;
+  margin-inline-start: auto;
 }
 
 .loup-game-card[data-loup-act="target"]:not([disabled]) { cursor: pointer; }
@@ -5048,25 +5076,6 @@ body.is-loup-game-open { overflow: hidden; }
 }
 
 .loup-game-card.is-out .loup-card-avatar { border-color: rgba(248, 113, 113, 0.35); }
-
-.loup-game-card .loup-card-avatar {
-  width: clamp(48px, 10.6vh, 68px);
-  height: clamp(48px, 10.6vh, 68px);
-  border-width: 2px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-}
-
-.loup-game-card .loup-card-avatar img { object-position: center; }
-
-.loup-grid[data-layout="ring"] .loup-game-card .loup-card-avatar {
-  width: min(78%, 72px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-  border-width: 2px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-}
-
-.loup-game-card .loup-card-name { font-size: clamp(0.68rem, 1.7vh, 0.82rem); }
 
 .loup-card-slot {
   display: flex;
@@ -5620,7 +5629,6 @@ body.is-loup-game-open { overflow: hidden; }
   .loup-hint { padding: 6px 9px; }
   .loup-hint-main { font-size: 0.72rem; }
   .loup-grid-scroll { padding-inline: 7px; }
-  .loup-game-card .loup-card-name { font-size: clamp(0.66rem, 1.7vh, 0.72rem); }
   .loup-bar { grid-template-columns: 42px minmax(0, 1fr) 42px; padding: 5px 8px calc(7px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
   .loup-bar-btn { width: 42px; height: 42px; border-radius: 12px; }
   .loup-bar-center { gap: 5px; }
@@ -5639,8 +5647,6 @@ body.is-loup-game-open { overflow: hidden; }
   .loup-hint-wrap { padding-top: 3px; }
   .loup-hint { padding: 6px 10px; }
   .loup-hint-sub { font-size: 0.62rem; }
-  .loup-game-card { min-height: clamp(68px, 12.8vh, 92px); }
-  .loup-game-card .loup-card-avatar { width: clamp(44px, 10.2vh, 60px); height: clamp(44px, 10.2vh, 60px); }
   .loup-phase-timer { font-size: 1.25rem; }
   .loup-reveal-sub { margin-bottom: 8px; }
   .loup-role-card { width: min(68vw, 260px, 50vh); }
@@ -5650,6 +5656,9 @@ body.is-loup-game-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .loup-room.is-open,
   .loup-role-card,
+  .loup-role-art,
+  .loup-role-caption,
+  .loup-role-card::after,
   .loup-start-countdown,
   .loup-start-number,
   .loup-phase-timer.is-danger,
@@ -5660,5 +5669,7 @@ body.is-loup-game-open { overflow: hidden; }
   .loup-confirm {
     animation: none !important;
   }
+  .loup-role-card::after { display: none; }
+  .loup-role-art, .loup-role-caption { opacity: 1; transform: none; filter: none; }
   .loup-float-toast { opacity: 1; }
 }
