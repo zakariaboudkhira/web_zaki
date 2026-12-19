@@ -203,11 +203,9 @@
     sandboxSaved: null,
     draft: {
       createName: "",
-      createPass: "",
       createPlayers: 6,
       createWolves: 1,
-      joinCode: "",
-      joinPass: ""
+      joinCode: ""
     },
     roleSrcCache: {},
     lastTransmit: null,
@@ -495,13 +493,11 @@
     if (!field) return;
     var value = event.target.value;
     if (field === "create-name") S.draft.createName = value;
-    else if (field === "create-pass") S.draft.createPass = value;
     else if (field === "join-code") {
       var code = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
       event.target.value = code;
       S.draft.joinCode = code;
-    } else if (field === "join-pass") S.draft.joinPass = value;
-    else if (field === "chat") S.chatDraft = value;
+    } else if (field === "chat") S.chatDraft = value;
   }
 
   function onRootSubmit(event) {
@@ -985,7 +981,7 @@
     var max = S.draft.createPlayers;
     var wolves = allowedWolves(max).indexOf(S.draft.createWolves) !== -1 ? S.draft.createWolves : allowedWolves(max)[0];
     S.draft.createWolves = wolves;
-    var playerBtns = [6, 8, 10].map(function (n) {
+    var playerBtns = [3, 6, 8, 10].map(function (n) {
       return '<button type="button" class="loup-chip' + (max === n ? ' is-active' : '') + '" data-loup-act="set-players" data-count="' + n + '" aria-pressed="' + (max === n ? 'true' : 'false') + '">' + n + '</button>';
     }).join("");
     var wolfBtns = allowedWolves(max).map(function (n) {
@@ -999,18 +995,12 @@
           '<label class="loup-field"><span>' + esc(t("loup.roomName")) + '</span>' +
             '<input type="text" maxlength="40" autocomplete="off" data-loup-field="create-name" placeholder="' + esc(t("loup.roomNamePh")) + '" value="' + esc(S.draft.createName) + '" />' +
           '</label>' +
-          '<label class="loup-field"><span>' + esc(t("loup.roomPassword")) + '</span>' +
-            '<div class="loup-pass-row">' +
-              '<input type="text" maxlength="32" autocomplete="off" spellcheck="false" data-loup-field="create-pass" placeholder="' + esc(t("loup.passwordPh")) + '" value="' + esc(S.draft.createPass) + '" />' +
-              '<button type="button" class="loup-mini-btn" data-loup-act="gen-pass">' + esc(t("loup.generatePass")) + '</button>' +
-            '</div>' +
-          '</label>' +
           '<div class="loup-field"><span>' + esc(t("loup.playerCount")) + '</span>' +
             '<div class="loup-chips" role="group" aria-label="' + esc(t("loup.playerCount")) + '">' + playerBtns + '</div>' +
           '</div>' +
           '<div class="loup-field"><span>' + esc(t("loup.wolves")) + '</span>' +
             '<div class="loup-chips" role="group" aria-label="' + esc(t("loup.wolves")) + '">' + wolfBtns +
-              (max === 6 ? '<span class="loup-fixed-tag">' + esc(t("loup.wolvesFixed")) + '</span>' : '') +
+              (max === 3 || max === 6 ? '<span class="loup-fixed-tag">' + esc(t("loup.wolvesFixed")) + '</span>' : '') +
             '</div>' +
           '</div>' +
           '<button type="submit" class="loup-submit"' + (S.busy ? ' disabled' : '') + '>' + esc(S.busy ? t("loup.working") : t("loup.createSubmit")) + '</button>' +
@@ -1026,9 +1016,6 @@
         '<form class="loup-form" data-loup-form="join" novalidate>' +
           '<label class="loup-field"><span>' + esc(t("loup.roomCode")) + '</span>' +
             '<input class="loup-code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" data-loup-field="join-code" placeholder="' + esc(t("loup.roomCodePh")) + '" value="' + esc(S.draft.joinCode) + '" />' +
-          '</label>' +
-          '<label class="loup-field"><span>' + esc(t("loup.roomPassword")) + '</span>' +
-            '<input type="text" maxlength="32" autocomplete="off" spellcheck="false" data-loup-field="join-pass" placeholder="' + esc(t("loup.passwordPh")) + '" value="' + esc(S.draft.joinPass) + '" />' +
           '</label>' +
           '<button type="submit" class="loup-submit"' + (S.busy ? ' disabled' : '') + '>' + esc(S.busy ? t("loup.working") : t("loup.joinSubmit")) + '</button>' +
         '</form>' +
@@ -1620,7 +1607,7 @@
   /* ---------- الأحداث ---------- */
 
   function allowedWolves(max) {
-    if (max === 6) return [1];
+    if (max === 3 || max === 6) return [1];
     if (max === 8) return [1, 2];
     return [1, 2, 3];
   }
@@ -1633,7 +1620,7 @@
     }
     if (act === "set-players") {
       var count = Number(el.getAttribute("data-count"));
-      if ([6, 8, 10].indexOf(count) === -1) return;
+      if ([3, 6, 8, 10].indexOf(count) === -1) return;
       S.draft.createPlayers = count;
       var list = allowedWolves(count);
       if (list.indexOf(S.draft.createWolves) === -1) S.draft.createWolves = list[0];
@@ -1647,16 +1634,10 @@
       render();
       return;
     }
-    if (act === "gen-pass") {
-      S.draft.createPass = randomPassword();
-      var input = document.querySelector('[data-loup-field="create-pass"]');
-      if (input) input.value = S.draft.createPass;
-      return;
-    }
-    if (act === "copy-code" || act === "copy-pass") {
+    if (act === "copy-code") {
       if (!S.state) return;
-      var value = act === "copy-code" ? S.state.room.code : (S.state.room.password || "");
-      if (!value) { floatToast(t("loup.noPassword"), "error"); return; }
+      var value = S.state.room.code;
+      if (!value) return;
       copyText(value).then(function (ok) {
         floatToast(t(ok ? "loup.copied" : "loup.copy"), ok ? "ok" : "error");
       });
@@ -1739,28 +1720,13 @@
     if (act === "toggle-mic") { toggleMic(); return; }
   }
 
-  function randomPassword() {
-    var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    var out = "";
-    try {
-      var buf = new Uint8Array(6);
-      (window.crypto || window.msCrypto).getRandomValues(buf);
-      for (var i = 0; i < buf.length; i++) out += alphabet[buf[i] % alphabet.length];
-    } catch (err) {
-      for (var j = 0; j < 6; j++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
-    }
-    return out;
-  }
-
   async function submitCreate() {
     if (S.busy) return;
     var name = String(S.draft.createName || "").replace(/\s+/g, " ").trim();
-    var password = String(S.draft.createPass || "");
     var max = Number(S.draft.createPlayers);
     var wolves = Number(S.draft.createWolves);
     if (!name) { floatToast(t("loup.errName"), "error"); return; }
-    if (password.length > 32) { floatToast(t("loup.errPassword"), "error"); return; }
-    if ([6, 8, 10].indexOf(max) === -1) max = 6;
+    if ([3, 6, 8, 10].indexOf(max) === -1) max = 6;
     if (allowedWolves(max).indexOf(wolves) === -1) wolves = allowedWolves(max)[0];
 
     var profile = readProfile();
@@ -1769,7 +1735,7 @@
     try {
       var state = await rawRpc("loup_create_room", {
         p_name: name,
-        p_password: password,
+        p_password: "",
         p_max_players: max,
         p_wolves: wolves,
         p_nick: profile.name,
@@ -1789,16 +1755,14 @@
   async function submitJoin() {
     if (S.busy) return;
     var code = String(S.draft.joinCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-    var password = String(S.draft.joinPass || "");
     if (!code) { floatToast(t("loup.errCode"), "error"); return; }
-    if (password.length > 32) { floatToast(t("loup.errPassword"), "error"); return; }
     var profile = readProfile();
     S.busy = true;
     render();
     try {
       var state = await rawRpc("loup_join_room", {
         p_code: code,
-        p_password: password,
+        p_password: "",
         p_nick: profile.name,
         p_gender: profile.gender,
         p_avatar: profile.avatar
@@ -2022,6 +1986,10 @@
 
   function createSandboxModel() {
     var roles = ["wolf", "whitewolf", "blackwolf", "hunter", "witcher", "salva", "araf", "villager", "villager", "villager"];
+    for (var sh = roles.length - 1; sh > 0; sh--) {
+      var rj = Math.floor(Math.random() * (sh + 1));
+      var rtmp = roles[sh]; roles[sh] = roles[rj]; roles[rj] = rtmp;
+    }
     var players = roles.map(function (role, i) {
       var n = i + 1;
       return {
